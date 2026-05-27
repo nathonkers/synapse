@@ -14,9 +14,9 @@ If EITHER is below threshold, the image is flagged as low quality.
 import cv2
 import numpy as np
 
-# Starting thresholds (we'll tune these later on real CT scans)
-BLUR_THRESHOLD = 80.0      # below this = blurry
-CONTRAST_THRESHOLD = 25.0  # below this = foggy / low contrast
+# Starting thresholds
+BLUR_THRESHOLD = 80.0      
+CONTRAST_THRESHOLD = 25.0  
 
 
 def quality_metrics(image):
@@ -34,7 +34,7 @@ def is_low_quality(image, blur_thresh=BLUR_THRESHOLD, contrast_thresh=CONTRAST_T
     return m["blur"] < blur_thresh or m["contrast"] < contrast_thresh
 
 
-# ---------- Self-test: run this file directly to see it work ----------
+# ---------- Self-test ----------
 if __name__ == "__main__":
     print("Running quality gate self-test...\n")
 
