@@ -15,7 +15,7 @@ Why MobileNetV4-Conv-Small:
 import timm
 import torch.nn as nn
 
-# Available backbones (you can swap to compare in your paper)
+# Available backbones 
 VALID_BACKBONES = {
     "mnv4_small":  "mobilenetv4_conv_small.e2400_r224_in1k",
     "mnv4_medium": "mobilenetv4_conv_medium.e500_r224_in1k",
