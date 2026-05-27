@@ -101,3 +101,5 @@ synapse/
 ## Disclaimer
 
 Sistem ini merupakan prototype PENELITIAN OPSI. Keputusan klinis harus melibatkan ahli medis yang terkualifikasi.
+
+massive shoutout to claude lopyu so much
