@@ -1,0 +1,36 @@
+# Virtual environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Dataset & processed images (terlalu besar untuk GitHub)
+data/raw/
+data/processed/images/
+data/processed/metadata.csv
+
+# Model checkpoints (terlalu besar)
+checkpoints/
+*.pt
+*.pth
+
+# TensorBoard logs
+results/*/events.out.tfevents.*
+results/*/tensorboard/
+
+# Experiment logs (terlalu noisy)
+results/experiment_logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Hugging Face cache
+.cache/
+
+# Kaggle credentials
+kaggle.json

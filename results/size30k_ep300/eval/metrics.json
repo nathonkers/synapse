@@ -1,0 +1,33 @@
+{
+  "checkpoint": "checkpoints\\size30k_ep300\\size30k_ep300_best.pt",
+  "split": "test",
+  "n_samples": 7500,
+  "n_positive": 3750,
+  "n_negative": 3750,
+  "metrics_threshold_0.5": {
+    "auc": 0.9462131199999999,
+    "accuracy": 0.8689333333333333,
+    "precision": 0.9116334424278488,
+    "recall_sensitivity": 0.8170666666666667,
+    "specificity": 0.9207999999997545,
+    "f1": 0.8617634650541415,
+    "true_positive": 3064,
+    "false_positive": 297,
+    "true_negative": 3453,
+    "false_negative": 686,
+    "threshold": 0.5
+  },
+  "metrics_threshold_0.25_best_F1": {
+    "auc": 0.9462131199999999,
+    "accuracy": 0.8722666666666666,
+    "precision": 0.8563042368555386,
+    "recall_sensitivity": 0.8946666666666667,
+    "specificity": 0.8498666666664401,
+    "f1": 0.8750652060511216,
+    "true_positive": 3355,
+    "false_positive": 563,
+    "true_negative": 3187,
+    "false_negative": 395,
+    "threshold": 0.25
+  }
+}
