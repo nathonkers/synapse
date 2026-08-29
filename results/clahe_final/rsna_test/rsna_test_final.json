@@ -1,0 +1,181 @@
+{
+  "tag": "rsna_test",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "test",
+  "n_reference_images": 400,
+  "clahe": {
+    "clip_limit": 2.0,
+    "tile_grid_size": "8x8"
+  },
+  "jenis_degradasi": [
+    "contrast",
+    "noise",
+    "blur",
+    "motion",
+    "combined"
+  ],
+  "tingkat": [
+    "ringan",
+    "sedang",
+    "berat"
+  ],
+  "jenis_utama": "contrast",
+  "tabel_metode": [
+    {
+      "metode": "kontrol",
+      "label": "Kontrol (citra referensi)",
+      "mse": 0.0,
+      "psnr": null,
+      "ssim": 1.0,
+      "entropy": 2.7865,
+      "cii": 1.0,
+      "sharpness": 1127.4917,
+      "contrast": 87.5519
+    },
+    {
+      "metode": "tanpa_enhancement",
+      "label": "Tanpa enhancement",
+      "mse": 1436.8261,
+      "psnr": 18.0905,
+      "ssim": 0.3471,
+      "entropy": 2.5969,
+      "cii": 1.0,
+      "sharpness": 436.3323,
+      "contrast": 52.5293
+    },
+    {
+      "metode": "he",
+      "label": "Histogram Equalization",
+      "mse": 309.2083,
+      "psnr": 23.8127,
+      "ssim": 0.9284,
+      "entropy": 2.5369,
+      "cii": 2.2589,
+      "sharpness": 1614.6267,
+      "contrast": 84.5731
+    },
+    {
+      "metode": "clahe",
+      "label": "CLAHE",
+      "mse": 939.4088,
+      "psnr": 19.7593,
+      "ssim": 0.3656,
+      "entropy": 4.4522,
+      "cii": 1.3256,
+      "sharpness": 677.6053,
+      "contrast": 61.604
+    }
+  ],
+  "tabel_perubahan": [
+    {
+      "metrik": "MSE",
+      "key": "mse",
+      "sebelum": 1436.8261,
+      "sesudah": 939.4088,
+      "perubahan_absolut": -497.4173,
+      "perubahan_persen": -34.6192
+    },
+    {
+      "metrik": "PSNR",
+      "key": "psnr",
+      "sebelum": 18.0905,
+      "sesudah": 19.7593,
+      "perubahan_absolut": 1.6688,
+      "perubahan_persen": 9.2248
+    },
+    {
+      "metrik": "SSIM",
+      "key": "ssim",
+      "sebelum": 0.3471,
+      "sesudah": 0.3656,
+      "perubahan_absolut": 0.0185,
+      "perubahan_persen": 5.3318
+    },
+    {
+      "metrik": "Entropy",
+      "key": "entropy",
+      "sebelum": 2.5969,
+      "sesudah": 4.4522,
+      "perubahan_absolut": 1.8553,
+      "perubahan_persen": 71.4411
+    },
+    {
+      "metrik": "CII",
+      "key": "cii",
+      "sebelum": 1.0,
+      "sesudah": 1.3256,
+      "perubahan_absolut": 0.3256,
+      "perubahan_persen": 32.5634
+    },
+    {
+      "metrik": "Ketajaman",
+      "key": "sharpness",
+      "sebelum": 436.3323,
+      "sesudah": 677.6053,
+      "perubahan_absolut": 241.273,
+      "perubahan_persen": 55.2957
+    }
+  ],
+  "tabel_per_degradasi": [
+    {
+      "jenis": "contrast",
+      "label": "Penurunan kontras",
+      "psnr_sebelum": 18.0905,
+      "psnr_sesudah": 19.7593,
+      "ssim_sebelum": 0.3471,
+      "ssim_sesudah": 0.3656,
+      "cii_sesudah": 1.3256,
+      "delta_psnr": 1.6688,
+      "delta_ssim": 0.0185,
+      "interpretasi": "CLAHE efektif: PSNR dan SSIM sama-sama meningkat"
+    },
+    {
+      "jenis": "noise",
+      "label": "Gaussian noise",
+      "psnr_sebelum": 31.3456,
+      "psnr_sesudah": 22.118,
+      "ssim_sebelum": 0.5184,
+      "ssim_sesudah": 0.2825,
+      "cii_sesudah": 0.8705,
+      "delta_psnr": -9.2276,
+      "delta_ssim": -0.2359,
+      "interpretasi": "Kurang efektif: CLAHE tidak memulihkan degradasi jenis ini"
+    },
+    {
+      "jenis": "blur",
+      "label": "Gaussian blur",
+      "psnr_sebelum": 24.8445,
+      "psnr_sesudah": 22.7075,
+      "ssim_sebelum": 0.8732,
+      "ssim_sesudah": 0.5242,
+      "cii_sesudah": 0.8423,
+      "delta_psnr": -2.137,
+      "delta_ssim": -0.3491,
+      "interpretasi": "Kurang efektif: CLAHE tidak memulihkan degradasi jenis ini"
+    },
+    {
+      "jenis": "motion",
+      "label": "Motion blur",
+      "psnr_sebelum": 23.9106,
+      "psnr_sesudah": 22.3713,
+      "ssim_sebelum": 0.8667,
+      "ssim_sesudah": 0.5191,
+      "cii_sesudah": 0.9332,
+      "delta_psnr": -1.5393,
+      "delta_ssim": -0.3476,
+      "interpretasi": "Kurang efektif: CLAHE tidak memulihkan degradasi jenis ini"
+    },
+    {
+      "jenis": "combined",
+      "label": "Degradasi gabungan",
+      "psnr_sebelum": 17.1524,
+      "psnr_sesudah": 14.6454,
+      "ssim_sebelum": 0.2356,
+      "ssim_sesudah": 0.1938,
+      "cii_sesudah": 1.0622,
+      "delta_psnr": -2.507,
+      "delta_ssim": -0.0418,
+      "interpretasi": "Kurang efektif: CLAHE tidak memulihkan degradasi jenis ini"
+    }
+  ]
+}

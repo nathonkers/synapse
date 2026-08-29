@@ -1,0 +1,49 @@
+{
+  "tag": "rsna_modelA",
+  "slice_patient": "results/patient_census/rsna_40k/rsna_40k_slice_patient.csv",
+  "probs": "results/ablation/A_rsna_probs.npz",
+  "split": "test",
+  "pasien_uji_total": 4778,
+  "pasien_uji_pernah_dilatih": 3624,
+  "pasien_uji_baru": 1154,
+  "kelompok": {
+    "seluruh_data_uji": {
+      "label": "Seluruh data uji",
+      "n_slice": 6000,
+      "n_pasien": 4778,
+      "n_positif": 3000,
+      "n_negatif": 3000,
+      "auc": 0.9655640555555556,
+      "auc_ci95": [
+        0.9614264388888889,
+        0.9695609805555556
+      ]
+    },
+    "pasien_pernah_dilatih": {
+      "label": "Slice dari pasien yang pernah dilatih",
+      "n_slice": 4700,
+      "n_pasien": 3624,
+      "n_positif": 2719,
+      "n_negatif": 1981,
+      "auc": 0.9614580515634088,
+      "auc_ci95": [
+        0.9561029625131282,
+        0.9660780448464161
+      ]
+    },
+    "pasien_baru_bebas_bocor": {
+      "label": "Slice dari pasien baru (bebas kebocoran)",
+      "n_slice": 1300,
+      "n_pasien": 1154,
+      "n_positif": 281,
+      "n_negatif": 1019,
+      "auc": 0.9703777690080639,
+      "auc_ci95": [
+        0.9607418130258192,
+        0.9797391378750362
+      ]
+    }
+  },
+  "selisih_auc_baru_minus_pernah": 0.00891971744465514,
+  "kesimpulan": "Kebocoran pasien TIDAK menggelembungkan hasil: AUC pada pasien yang belum pernah dilatih tidak lebih rendah daripada pada pasien yang pernah dilatih."
+}

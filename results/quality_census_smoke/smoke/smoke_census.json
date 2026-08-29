@@ -1,0 +1,120 @@
+{
+  "tag": "smoke",
+  "csv": "data/processed_384/metadata.csv",
+  "img_dir": "data/processed_384/images",
+  "split": "all",
+  "n_images": 800,
+  "thresholds": {
+    "blur_var_laplacian": 255.0,
+    "contrast_std": 81.0,
+    "noise_sigma": 1.1119,
+    "noise_threshold_source": "ditetapkan manual"
+  },
+  "statistik": {
+    "contrast": {
+      "mean": 77.994,
+      "std": 11.653,
+      "min": 0.0,
+      "p10": 70.18,
+      "median": 78.446,
+      "p90": 89.692,
+      "max": 107.099
+    },
+    "sharpness": {
+      "mean": 888.638,
+      "std": 443.905,
+      "min": 0.0,
+      "p10": 384.766,
+      "median": 832.863,
+      "p90": 1513.759,
+      "max": 4226.164
+    },
+    "noise": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "p10": 0.0,
+      "median": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    }
+  },
+  "kategori_keseluruhan": {
+    "kualitas baik": {
+      "jumlah": 280,
+      "persentase": 35.0
+    },
+    "kontras rendah": {
+      "jumlah": 485,
+      "persentase": 60.62
+    },
+    "blur berat": {
+      "jumlah": 11,
+      "persentase": 1.38
+    },
+    "noise berlebih": {
+      "jumlah": 0,
+      "persentase": 0.0
+    },
+    "kombinasi gangguan": {
+      "jumlah": 24,
+      "persentase": 3.0
+    }
+  },
+  "kategori_per_kelas": {
+    "perdarahan": {
+      "total": 401,
+      "kategori": {
+        "kualitas baik": {
+          "jumlah": 112,
+          "persentase": 27.93
+        },
+        "kontras rendah": {
+          "jumlah": 281,
+          "persentase": 70.07
+        },
+        "blur berat": {
+          "jumlah": 4,
+          "persentase": 1.0
+        },
+        "noise berlebih": {
+          "jumlah": 0,
+          "persentase": 0.0
+        },
+        "kombinasi gangguan": {
+          "jumlah": 4,
+          "persentase": 1.0
+        }
+      },
+      "layak_kontrol": 112,
+      "perlu_enhancement": 289
+    },
+    "non_perdarahan": {
+      "total": 399,
+      "kategori": {
+        "kualitas baik": {
+          "jumlah": 168,
+          "persentase": 42.11
+        },
+        "kontras rendah": {
+          "jumlah": 204,
+          "persentase": 51.13
+        },
+        "blur berat": {
+          "jumlah": 7,
+          "persentase": 1.75
+        },
+        "noise berlebih": {
+          "jumlah": 0,
+          "persentase": 0.0
+        },
+        "kombinasi gangguan": {
+          "jumlah": 20,
+          "persentase": 5.01
+        }
+      },
+      "layak_kontrol": 168,
+      "perlu_enhancement": 231
+    }
+  }
+}

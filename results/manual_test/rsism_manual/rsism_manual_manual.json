@@ -1,0 +1,58 @@
+{
+  "tag": "rsism_manual",
+  "sumber_data": "RS Hj. Siti Muniroh (RSISM)",
+  "jenis_pengujian": "manual, citra dijalankan satu per satu melalui sistem web",
+  "metrik": {
+    "n": 3000,
+    "n_positif": 1500,
+    "n_negatif": 1500,
+    "tp": 1474,
+    "tn": 1361,
+    "fp": 139,
+    "fn": 26,
+    "accuracy": 0.945,
+    "accuracy_ci95": [
+      0.9362582736169496,
+      0.9526035510169766
+    ],
+    "sensitivity": 0.9826666666666667,
+    "sensitivity_ci95": [
+      0.9747233278079933,
+      0.9881441284023039
+    ],
+    "specificity": 0.9073333333333333,
+    "specificity_ci95": [
+      0.8916007201286027,
+      0.9209849369770486
+    ],
+    "precision": 0.9138251704897706,
+    "precision_ci95": [
+      0.8991282441380778,
+      0.9265556797342388
+    ],
+    "npv": 0.9812545061283345,
+    "npv_ci95": [
+      0.9726747311165898,
+      0.987175862588193
+    ],
+    "f1": 0.9469964664310955,
+    "balanced_accuracy": 0.9450000000000001,
+    "error_rate": 0.05500000000000005,
+    "total_kesalahan": 165
+  },
+  "pembanding_otomatis": {
+    "sumber": "data/processed_384/metadata.csv",
+    "n": 6000,
+    "auc": 0.9655640555555556,
+    "sensitivity": 0.911999999999696,
+    "specificity": 0.8943333333330352,
+    "accuracy": 0.9031666666666667,
+    "tp": 2736,
+    "tn": 2683,
+    "fp": 317,
+    "fn": 264
+  },
+  "catatan_success_rate": "Nilai success rate di sini dihitung sebagai proporsi prediksi yang benar sehingga identik dengan accuracy. Definisi pada Bab 3 mengukur kestabilan sistem selama pengujian berulang, yaitu seberapa sering sistem berhasil menghasilkan keluaran. Kedua besaran itu berbeda dan tidak dapat dipertukarkan.",
+  "target_bab3": 0.98,
+  "memenuhi_target": false
+}

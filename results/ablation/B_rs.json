@@ -1,0 +1,41 @@
+{
+  "tag": "B_rs",
+  "checkpoint": "checkpoints/hybrid_large_384_clahe/hybrid_large_384_clahe_best.pt",
+  "csv": "F:/CT SCAN ONLY/DATASET_RS/labels.csv",
+  "split": "all",
+  "clahe_mode": "all",
+  "n_samples": 604,
+  "n_positive": 91,
+  "n_negative": 513,
+  "auc": 0.9260758734442945,
+  "at_0.5": {
+    "thr": 0.5,
+    "sens": 0.6043956043889627,
+    "spec": 0.9649122806998734,
+    "bal_acc": 0.7846539425444181,
+    "tp": 55,
+    "tn": 495,
+    "fp": 18,
+    "fn": 36
+  },
+  "at_youden": {
+    "thr": 0.029475273564457893,
+    "sens": 0.8901098901001087,
+    "spec": 0.8576998050665542,
+    "bal_acc": 0.8739048475833314,
+    "tp": 81,
+    "tn": 440,
+    "fp": 73,
+    "fn": 10
+  },
+  "at_sens>=0.9": {
+    "thr": 0.008391682989895344,
+    "sens": 0.9010989010889989,
+    "spec": 0.8284600389847399,
+    "bal_acc": 0.8647794700368694,
+    "tp": 82,
+    "tn": 425,
+    "fp": 88,
+    "fn": 9
+  }
+}

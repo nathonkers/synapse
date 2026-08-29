@@ -1,0 +1,21 @@
+{
+  "tag": "rs_local_40_subset",
+  "n_images": 40,
+  "baseline": {
+    "contrast": 89.27822477702651,
+    "entropy": 4.180459804879827
+  },
+  "results": [
+    {
+      "clip": 2.0,
+      "tile": 8,
+      "contrast_after": 91.01776531599603,
+      "contrast_gain": 1.7395405389695213,
+      "entropy_after": 4.479233251700601,
+      "entropy_gain": 0.2987734468207739,
+      "ssim": 0.6855085732121861,
+      "psnr": 26.498356126670114,
+      "mse": 173.74957132339478
+    }
+  ]
+}

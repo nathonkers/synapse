@@ -1,0 +1,6 @@
+jenis_kesalahan,kontrol,degradasi,clahe,perubahan_clahe_vs_degradasi
+False positive,122,138,116,-22
+False negative,112,194,139,-55
+True positive,802,720,775,55
+True negative,1095,1079,1101,22
+Total kesalahan,234,332,255,-77

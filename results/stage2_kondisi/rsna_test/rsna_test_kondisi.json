@@ -1,0 +1,326 @@
+{
+  "tag": "rsna_test",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "test",
+  "backbone": "mnv4_hybrid_large",
+  "ckpt_a": "checkpoints/hybrid_large_384_reg/hybrid_large_384_reg_best.pt",
+  "ckpt_b": "checkpoints/hybrid_large_384_clahe/hybrid_large_384_clahe_best.pt",
+  "routing": "Model A untuk jalur tanpa CLAHE, Model B untuk jalur CLAHE",
+  "catatan_kalibrasi_clahe": "Model B + kalibrasi Platt (a=0.464685, b=1.825964), ambang 0.3107",
+  "n_samples": 2131,
+  "n_positive": 914,
+  "n_negative": 1217,
+  "degradasi": {
+    "jenis": "contrast",
+    "tingkat": "sedang"
+  },
+  "clahe": {
+    "clip_limit": 2.0,
+    "tile_grid_size": "8x8"
+  },
+  "performa": {
+    "kontrol": {
+      "threshold": 0.5,
+      "accuracy": 0.8901923979352416,
+      "sensitivity": 0.8774617067833698,
+      "specificity": 0.8997534921939194,
+      "precision": 0.8679653679653679,
+      "recall": 0.8774617067833698,
+      "f1": 0.8726877040261154,
+      "auc": 0.9590654998750379,
+      "auprc": 0.9473702292531814,
+      "tp": 802,
+      "tn": 1095,
+      "fp": 122,
+      "fn": 112,
+      "total_kesalahan": 234
+    },
+    "degradasi": {
+      "threshold": 0.5,
+      "accuracy": 0.8442045987799155,
+      "sensitivity": 0.787746170678337,
+      "specificity": 0.8866064092029581,
+      "precision": 0.8391608391608392,
+      "recall": 0.787746170678337,
+      "f1": 0.8126410835214446,
+      "auc": 0.9227743725378437,
+      "auprc": 0.904625475990892,
+      "tp": 720,
+      "tn": 1079,
+      "fp": 138,
+      "fn": 194,
+      "total_kesalahan": 332
+    },
+    "clahe": {
+      "threshold": 0.3107,
+      "accuracy": 0.8803378695448146,
+      "sensitivity": 0.8479212253829321,
+      "specificity": 0.9046836483155299,
+      "precision": 0.8698092031425365,
+      "recall": 0.8479212253829321,
+      "f1": 0.8587257617728531,
+      "auc": 0.9477487957797001,
+      "auprc": 0.9336310545903701,
+      "tp": 775,
+      "tn": 1101,
+      "fp": 116,
+      "fn": 139,
+      "total_kesalahan": 255
+    }
+  },
+  "auc_ci95": {
+    "kontrol": [
+      0.9515442698172678,
+      0.9664396523358908
+    ],
+    "degradasi": [
+      0.9115959582429082,
+      0.933339956020562
+    ],
+    "clahe": [
+      0.938768634174145,
+      0.9565929600535089
+    ]
+  },
+  "perbandingan_auc": {
+    "degradasi_minus_kontrol": {
+      "selisih_auc": -0.036291127337194196,
+      "ci95": [
+        -0.04387879403562593,
+        -0.029566777364434114
+      ],
+      "p_dua_sisi": 0.0
+    },
+    "clahe_minus_kontrol": {
+      "selisih_auc": -0.011316704095337804,
+      "ci95": [
+        -0.017964009141106428,
+        -0.005240965425976699
+      ],
+      "p_dua_sisi": 0.001
+    },
+    "clahe_minus_degradasi": {
+      "selisih_auc": 0.02497442324185639,
+      "ci95": [
+        0.01696732468008825,
+        0.033435812675643585
+      ],
+      "p_dua_sisi": 0.0
+    }
+  },
+  "titik_youden": {
+    "kontrol": {
+      "threshold": 0.4693022668361664,
+      "sensitivity": 0.8818380743982495,
+      "specificity": 0.8989317995069844
+    },
+    "degradasi": {
+      "threshold": 0.17917969822883606,
+      "sensitivity": 0.8293216630196937,
+      "specificity": 0.8586688578471652
+    },
+    "clahe": {
+      "threshold": 0.29601460695266724,
+      "sensitivity": 0.8555798687089715,
+      "specificity": 0.8997534921939194
+    }
+  },
+  "tabel_performa": [
+    {
+      "kondisi": "Citra berkualitas baik (kontrol)",
+      "key": "kontrol",
+      "accuracy": 0.890192,
+      "sensitivity": 0.877462,
+      "specificity": 0.899753,
+      "precision": 0.867965,
+      "recall": 0.877462,
+      "f1": 0.872688,
+      "auc": 0.959065,
+      "auprc": 0.94737
+    },
+    {
+      "kondisi": "Citra rendah tanpa CLAHE",
+      "key": "degradasi",
+      "accuracy": 0.844205,
+      "sensitivity": 0.787746,
+      "specificity": 0.886606,
+      "precision": 0.839161,
+      "recall": 0.787746,
+      "f1": 0.812641,
+      "auc": 0.922774,
+      "auprc": 0.904625
+    },
+    {
+      "kondisi": "Citra rendah setelah CLAHE",
+      "key": "clahe",
+      "accuracy": 0.880338,
+      "sensitivity": 0.847921,
+      "specificity": 0.904684,
+      "precision": 0.869809,
+      "recall": 0.847921,
+      "f1": 0.858726,
+      "auc": 0.947749,
+      "auprc": 0.933631
+    },
+    {
+      "kondisi": "Selisih: sebelum vs setelah CLAHE",
+      "key": "delta_clahe_degradasi",
+      "accuracy": 0.036133,
+      "sensitivity": 0.060175,
+      "specificity": 0.018077,
+      "precision": 0.030648,
+      "recall": 0.060175,
+      "f1": 0.046085,
+      "auc": 0.024974,
+      "auprc": 0.029006
+    },
+    {
+      "kondisi": "Selisih: citra baik vs setelah CLAHE",
+      "key": "delta_clahe_kontrol",
+      "accuracy": -0.009855,
+      "sensitivity": -0.02954,
+      "specificity": 0.00493,
+      "precision": 0.001844,
+      "recall": -0.02954,
+      "f1": -0.013962,
+      "auc": -0.011317,
+      "auprc": -0.013739
+    }
+  ],
+  "tabel_confusion": [
+    {
+      "jenis_kesalahan": "False positive",
+      "kontrol": 122,
+      "degradasi": 138,
+      "clahe": 116,
+      "perubahan_clahe_vs_degradasi": -22
+    },
+    {
+      "jenis_kesalahan": "False negative",
+      "kontrol": 112,
+      "degradasi": 194,
+      "clahe": 139,
+      "perubahan_clahe_vs_degradasi": -55
+    },
+    {
+      "jenis_kesalahan": "True positive",
+      "kontrol": 802,
+      "degradasi": 720,
+      "clahe": 775,
+      "perubahan_clahe_vs_degradasi": 55
+    },
+    {
+      "jenis_kesalahan": "True negative",
+      "kontrol": 1095,
+      "degradasi": 1079,
+      "clahe": 1101,
+      "perubahan_clahe_vs_degradasi": 22
+    },
+    {
+      "jenis_kesalahan": "Total kesalahan",
+      "kontrol": 234,
+      "degradasi": 332,
+      "clahe": 255,
+      "perubahan_clahe_vs_degradasi": -77
+    }
+  ],
+  "tabel_roc": [
+    {
+      "kondisi": "Citra berkualitas baik (kontrol)",
+      "key": "kontrol",
+      "auc": 0.959065,
+      "ci95_bawah": 0.951544,
+      "ci95_atas": 0.96644,
+      "threshold_terpilih": 0.5,
+      "sensitivity": 0.877462,
+      "specificity": 0.899753,
+      "threshold_youden": 0.469302,
+      "sensitivity_youden": 0.881838,
+      "specificity_youden": 0.898932
+    },
+    {
+      "kondisi": "Citra rendah tanpa CLAHE",
+      "key": "degradasi",
+      "auc": 0.922774,
+      "ci95_bawah": 0.911596,
+      "ci95_atas": 0.93334,
+      "threshold_terpilih": 0.5,
+      "sensitivity": 0.787746,
+      "specificity": 0.886606,
+      "threshold_youden": 0.17918,
+      "sensitivity_youden": 0.829322,
+      "specificity_youden": 0.858669
+    },
+    {
+      "kondisi": "Citra rendah setelah CLAHE",
+      "key": "clahe",
+      "auc": 0.947749,
+      "ci95_bawah": 0.938769,
+      "ci95_atas": 0.956593,
+      "threshold_terpilih": 0.3107,
+      "sensitivity": 0.847921,
+      "specificity": 0.904684,
+      "threshold_youden": 0.296015,
+      "sensitivity_youden": 0.85558,
+      "specificity_youden": 0.899753
+    }
+  ],
+  "tabel_dampak": [
+    {
+      "metrik": "Accuracy",
+      "tanpa_clahe": 0.844205,
+      "setelah_clahe": 0.880338,
+      "perubahan_absolut": 0.036133,
+      "perubahan_persen": 4.280156,
+      "interpretasi": "meningkat"
+    },
+    {
+      "metrik": "Sensitivity",
+      "tanpa_clahe": 0.787746,
+      "setelah_clahe": 0.847921,
+      "perubahan_absolut": 0.060175,
+      "perubahan_persen": 7.638889,
+      "interpretasi": "meningkat"
+    },
+    {
+      "metrik": "Specificity",
+      "tanpa_clahe": 0.886606,
+      "setelah_clahe": 0.904684,
+      "perubahan_absolut": 0.018077,
+      "perubahan_persen": 2.038925,
+      "interpretasi": "meningkat"
+    },
+    {
+      "metrik": "Precision",
+      "tanpa_clahe": 0.839161,
+      "setelah_clahe": 0.869809,
+      "perubahan_absolut": 0.030648,
+      "perubahan_persen": 3.652263,
+      "interpretasi": "meningkat"
+    },
+    {
+      "metrik": "F1-score",
+      "tanpa_clahe": 0.812641,
+      "setelah_clahe": 0.858726,
+      "perubahan_absolut": 0.046085,
+      "perubahan_persen": 5.670976,
+      "interpretasi": "meningkat"
+    },
+    {
+      "metrik": "AUC",
+      "tanpa_clahe": 0.922774,
+      "setelah_clahe": 0.947749,
+      "perubahan_absolut": 0.024974,
+      "perubahan_persen": 2.70645,
+      "interpretasi": "meningkat"
+    },
+    {
+      "metrik": "False negative",
+      "tanpa_clahe": 194.0,
+      "setelah_clahe": 139.0,
+      "perubahan_absolut": -55.0,
+      "perubahan_persen": -28.350515,
+      "interpretasi": "menurun (membaik)"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "n_samples": 40,
+  "labels": {
+    "0": 20,
+    "1": 20
+  },
+  "sources": {
+    "RSNA": 40
+  },
+  "source_csv": "data\\external_rsna\\labels.csv",
+  "img_dir": "data\\external_rsna\\images",
+  "split": "all",
+  "tag": "rsna_40",
+  "seed": 42
+}

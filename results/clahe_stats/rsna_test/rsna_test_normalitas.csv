@@ -1,0 +1,19 @@
+metrik,key,kondisi,shapiro_w,p,n_diuji,distribusi
+MSE,mse,Sebelum CLAHE,0.8787140002199305,1.3827904513832467e-29,1200,Tidak normal
+MSE,mse,Sesudah CLAHE,0.9005923367891899,3.37107565821666e-27,1200,Tidak normal
+MSE,mse,Selisih (sesudah - sebelum),0.9239460486225824,3.746684180435941e-24,1200,Tidak normal
+PSNR,psnr,Sebelum CLAHE,0.8568611052336743,1.1798643260176897e-31,1200,Tidak normal
+PSNR,psnr,Sesudah CLAHE,0.9241288496506033,3.982429447197416e-24,1200,Tidak normal
+PSNR,psnr,Selisih (sesudah - sebelum),0.9711202277548886,9.705360158708465e-15,1200,Tidak normal
+SSIM,ssim,Sebelum CLAHE,0.9935446213196972,4.4847491520250736e-05,1200,Tidak normal
+SSIM,ssim,Sesudah CLAHE,0.9971853261311697,0.03243434050599037,1200,Tidak normal
+SSIM,ssim,Selisih (sesudah - sebelum),0.9691573619340377,2.672542612366363e-15,1200,Tidak normal
+Entropy,entropy,Sebelum CLAHE,0.9966729984059329,0.011807609875181124,1200,Tidak normal
+Entropy,entropy,Sesudah CLAHE,0.9649976348157682,2.0745035905565622e-16,1200,Tidak normal
+Entropy,entropy,Selisih (sesudah - sebelum),0.9930236314857341,1.9738226340377637e-05,1200,Tidak normal
+CII,cii,Sebelum CLAHE,,,1200,tidak dapat diuji
+CII,cii,Sesudah CLAHE,0.9832769931963881,1.5720772577633492e-10,1200,Tidak normal
+CII,cii,Selisih (sesudah - sebelum),0.9832769931963881,1.5720772577633492e-10,1200,Tidak normal
+Ketajaman,sharpness,Sebelum CLAHE,0.6096394818482711,9.285212497570771e-46,1200,Tidak normal
+Ketajaman,sharpness,Sesudah CLAHE,0.36936082301387096,1.8548736643050773e-53,1200,Tidak normal
+Ketajaman,sharpness,Selisih (sesudah - sebelum),0.23395964866018604,9.327650199363131e-57,1200,Tidak normal

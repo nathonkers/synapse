@@ -1,0 +1,65 @@
+{
+  "tag": "rsism_smoke",
+  "sumber": "F:\\RSISM",
+  "img_dir": null,
+  "split": "seluruh folder",
+  "n_images": 2000,
+  "thresholds": {
+    "blur_var_laplacian": 255.0,
+    "contrast_std": 81.0,
+    "noise_sigma": 1.8532,
+    "noise_threshold_source": "ditetapkan manual"
+  },
+  "statistik": {
+    "contrast": {
+      "mean": 68.928,
+      "std": 15.901,
+      "min": 25.773,
+      "p10": 43.973,
+      "median": 74.113,
+      "p90": 85.926,
+      "max": 105.412
+    },
+    "sharpness": {
+      "mean": 5678.365,
+      "std": 839.449,
+      "min": 1858.166,
+      "p10": 4754.594,
+      "median": 5646.404,
+      "p90": 6686.311,
+      "max": 14302.347
+    },
+    "noise": {
+      "mean": 0.032,
+      "std": 0.192,
+      "min": 0.0,
+      "p10": 0.0,
+      "median": 0.0,
+      "p90": 0.0,
+      "max": 2.965
+    }
+  },
+  "kategori_keseluruhan": {
+    "kualitas baik": {
+      "jumlah": 428,
+      "persentase": 21.4
+    },
+    "kontras rendah": {
+      "jumlah": 1570,
+      "persentase": 78.5
+    },
+    "blur berat": {
+      "jumlah": 0,
+      "persentase": 0.0
+    },
+    "noise berlebih": {
+      "jumlah": 1,
+      "persentase": 0.05
+    },
+    "kombinasi gangguan": {
+      "jumlah": 1,
+      "persentase": 0.05
+    }
+  },
+  "kategori_per_kelas": {}
+}

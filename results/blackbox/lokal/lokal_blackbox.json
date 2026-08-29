@@ -1,0 +1,281 @@
+{
+  "tag": "lokal",
+  "base_url": "http://127.0.0.1:8000",
+  "n_skenario": 12,
+  "n_berhasil": 12,
+  "tingkat_keberhasilan_persen": 100.0,
+  "tabel": [
+    {
+      "no": 1,
+      "skenario": "Mengunggah file valid",
+      "data_masukan": "PNG citra CT valid",
+      "hasil_diharapkan": "File diterima dan diproses",
+      "hasil_aktual": "HTTP 200 – diproses, prediksi nonperdarahan (probabilitas 0.0026)",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 2,
+      "skenario": "Mengunggah format tidak valid",
+      "data_masukan": "Berkas .txt",
+      "hasil_diharapkan": "Sistem menolak dan menampilkan pesan",
+      "hasil_aktual": "HTTP 400 – ditolak dengan pesan: Berkas 'format_salah.txt' tidak dapat dibaca sebagai citra. Pastikan berkas tida",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 3,
+      "skenario": "Mengunggah file terlalu besar",
+      "data_masukan": "Berkas 12.0 MB (batas 10 MB)",
+      "hasil_diharapkan": "Sistem menolak unggahan",
+      "hasil_aktual": "HTTP 413 – ditolak dengan pesan: Ukuran berkas 12.0 MB melebihi batas maksimum 10 MB.",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 4,
+      "skenario": "Mengunggah file rusak",
+      "data_masukan": "PNG tidak dapat didekode",
+      "hasil_diharapkan": "Muncul peringatan",
+      "hasil_aktual": "HTTP 400 – ditolak dengan pesan: Berkas 'rusak.png' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 5,
+      "skenario": "Citra berkualitas baik",
+      "data_masukan": "Citra lolos ambang kualitas",
+      "hasil_diharapkan": "Langsung diteruskan ke MobileNetV4",
+      "hasil_aktual": "low_quality=False, blur=650.4, kontras=79.7",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 6,
+      "skenario": "Citra kontras rendah",
+      "data_masukan": "Kontras di bawah ambang",
+      "hasil_diharapkan": "CLAHE dijalankan",
+      "hasil_aktual": "recommend_clahe=True, kontras 31.8 -> 44.1",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 7,
+      "skenario": "Citra blur berat",
+      "data_masukan": "Ketajaman di bawah ambang",
+      "hasil_diharapkan": "Peringatan ditampilkan",
+      "hasil_aktual": "low_quality=True, alasan='ketajaman rendah (buram)', blur=4.6",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 8,
+      "skenario": "Citra dengan noise berlebih",
+      "data_masukan": "Skor noise tinggi",
+      "hasil_diharapkan": "Peringatan / evaluasi tambahan",
+      "hasil_aktual": "noise=9.637 (ambang 1.8532), high_noise=True, alasan='noise berlebih', peringatan ditampilkan; CLAHE tidak dipicu (recommend_clahe=False)",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 9,
+      "skenario": "Inferensi berhasil",
+      "data_masukan": "Citra layak (jalur CLAHE)",
+      "hasil_diharapkan": "Prediksi dan probabilitas tampil",
+      "hasil_aktual": "model=B (CLAHE), hasICH=False, prob=0.2269, confidence=63.5",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 10,
+      "skenario": "Grad-CAM berhasil",
+      "data_masukan": "Hasil inferensi tersedia",
+      "hasil_diharapkan": "Heatmap tampil",
+      "hasil_aktual": "Heatmap terbentuk (43 KB, base64), probabilitas 0.0026",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": 11,
+      "skenario": "Koneksi server terganggu",
+      "data_masukan": "Endpoint tidak tersedia",
+      "hasil_diharapkan": "Pesan kesalahan tampil",
+      "hasil_aktual": "Klien gagal terhubung (ConnectionError) sehingga antarmuka menampilkan pesan kesalahan",
+      "status": "BERHASIL",
+      "catatan": "Sisi antarmuka ditangani index.html melalui tampilkanGalat() yang menampilkan layar galat; sistem sengaja TIDAK menampilkan hasil perkiraan apa pun saat backend gagal dihubungi"
+    },
+    {
+      "no": 12,
+      "skenario": "Pemrosesan diulang",
+      "data_masukan": "Unggah citra baru",
+      "hasil_diharapkan": "Hasil lama diganti hasil baru",
+      "hasil_aktual": "prob 0.0026 -> 0.2269 (model A (tanpa CLAHE) -> B (CLAHE))",
+      "status": "BERHASIL",
+      "catatan": ""
+    },
+    {
+      "no": "Total",
+      "skenario": "12 skenario",
+      "data_masukan": "",
+      "hasil_diharapkan": "",
+      "hasil_aktual": "12/12 sesuai",
+      "status": "100.0%",
+      "catatan": ""
+    }
+  ],
+  "respons_mentah": {
+    "health": {
+      "status": "ok",
+      "backbone": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
+      "device": "cuda",
+      "max_batch": 50,
+      "models": {
+        "A": "no-CLAHE",
+        "B": "CLAHE (Platt-calibrated)"
+      },
+      "threshold_a": 0.5,
+      "threshold_b": 0.3107,
+      "blur_threshold": 255.0,
+      "contrast_threshold": 68.8,
+      "noise_threshold": 1.8532,
+      "max_upload_mb": 10,
+      "allowed_formats": [
+        "BMP",
+        "JPEG",
+        "JPG",
+        "PNG",
+        "TIFF"
+      ]
+    },
+    "s1": {
+      "hasICH": false,
+      "confidence": 99.7,
+      "probability": 0.0026,
+      "model": "A (tanpa CLAHE)",
+      "clahe_applied": false
+    },
+    "s2": {
+      "error": "Berkas 'format_salah.txt' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.",
+      "nama_berkas": "format_salah.txt"
+    },
+    "s3": {
+      "error": "Ukuran berkas 12.0 MB melebihi batas maksimum 10 MB.",
+      "nama_berkas": "terlalu_besar.png",
+      "ukuran_mb": 12.0,
+      "batas_mb": 10
+    },
+    "s4": {
+      "error": "Berkas 'rusak.png' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.",
+      "nama_berkas": "rusak.png"
+    },
+    "s5": {
+      "blur": 650.4,
+      "contrast": 79.7,
+      "noise": 0.0,
+      "blur_threshold": 255.0,
+      "contrast_threshold": 68.8,
+      "noise_threshold": 1.8532,
+      "low_quality": false,
+      "recommend_clahe": false,
+      "high_noise": false,
+      "warnings": [],
+      "reason": "kualitas memadai"
+    },
+    "s6_assess": {
+      "blur": 104.5,
+      "contrast": 31.8,
+      "noise": 0.0,
+      "blur_threshold": 255.0,
+      "contrast_threshold": 68.8,
+      "noise_threshold": 1.8532,
+      "low_quality": true,
+      "recommend_clahe": true,
+      "high_noise": false,
+      "warnings": [
+        "Citra tampak buram. CLAHE tidak memulihkan detail yang hilang akibat blur; pertimbangkan pengambilan ulang."
+      ],
+      "reason": "ketajaman rendah (buram), kontras rendah (pucat)"
+    },
+    "s6_clahe": {
+      "contrast_before": 31.8,
+      "contrast_after": 44.1
+    },
+    "s7": {
+      "blur": 4.6,
+      "contrast": 75.5,
+      "noise": 0.0,
+      "blur_threshold": 255.0,
+      "contrast_threshold": 68.8,
+      "noise_threshold": 1.8532,
+      "low_quality": true,
+      "recommend_clahe": true,
+      "high_noise": false,
+      "warnings": [
+        "Citra tampak buram. CLAHE tidak memulihkan detail yang hilang akibat blur; pertimbangkan pengambilan ulang."
+      ],
+      "reason": "ketajaman rendah (buram)"
+    },
+    "s8": {
+      "blur": 2936.5,
+      "contrast": 76.8,
+      "noise": 9.637,
+      "blur_threshold": 255.0,
+      "contrast_threshold": 68.8,
+      "noise_threshold": 1.8532,
+      "low_quality": true,
+      "recommend_clahe": false,
+      "high_noise": true,
+      "warnings": [
+        "Tingkat noise tinggi. Peningkatan kontras dapat memperkuat derau, sehingga hasil perlu ditinjau ulang."
+      ],
+      "reason": "noise berlebih"
+    },
+    "s9": {
+      "hasICH": false,
+      "confidence": 63.5,
+      "probability": 0.2269,
+      "model": "B (CLAHE)",
+      "clahe_applied": true
+    },
+    "s10": {
+      "hasICH": false,
+      "confidence": 99.7,
+      "probability": 0.0026,
+      "model": "A (tanpa CLAHE)",
+      "clahe_applied": false,
+      "region": {
+        "tersedia": true,
+        "label": "Fokus model berada sebagian besar di LUAR area kepala (kemungkinan artefak atau tepi citra) - region anatomi tidak dapat diperkirakan",
+        "sisi_pasien": "garis tengah",
+        "sisi_citra": "tengah citra",
+        "posisi": "regio frontal (anterior)",
+        "titik_berat_persen": {
+          "x": 44.2,
+          "y": 36.2
+        },
+        "panas_di_dalam_kepala_persen": 25.5,
+        "keandalan": "rendah - sebagian besar panas jatuh di luar area kepala, perkiraan region tidak dapat diandalkan",
+        "catatan": "Perkiraan berdasarkan posisi relatif terhadap kotak batas kepala pada irisan aksial, BUKAN registrasi atlas dan BUKAN segmentasi lesi. Sisi pasien sudah memperhitungkan konvensi radiologi (kiri citra = kanan pasien)."
+      }
+    },
+    "s11": {
+      "_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=59999): Max retries exceeded with url: /detect (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=59999): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it\"))"
+    },
+    "s12": {
+      "pertama": {
+        "hasICH": false,
+        "confidence": 99.7,
+        "probability": 0.0026,
+        "model": "A (tanpa CLAHE)",
+        "clahe_applied": false
+      },
+      "kedua": {
+        "hasICH": false,
+        "confidence": 63.5,
+        "probability": 0.2269,
+        "model": "B (CLAHE)",
+        "clahe_applied": true
+      }
+    }
+  }
+}

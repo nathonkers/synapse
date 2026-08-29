@@ -1,103 +1,182 @@
 # Synapse
 
-**Web-Based Two-Stage AI System Berbasis CLAHE dan MobileNetV4 untuk Peningkatan Kontras dan Deteksi Perdarahan Intrakranial pada Citra CT Scan Otak yang Berkualitas Rendah (Foggy/Blur)**
+**Web-Based Two-Stage AI System Berbasis CLAHE dan MobileNetV4 untuk Peningkatan Kontras dan Deteksi Perdarahan Intrakranial pada Citra CT Scan Otak Berkualitas Rendah**
 
-Sistem AI dua tahap untuk deteksi perdarahan intrakranial (ICH) pada citra CT scan otak, dengan preprocessing CLAHE adaptif untuk citra berkualitas rendah.
+Repositori ini memuat kode, skrip pengujian, dan seluruh berkas hasil pengukuran
+untuk penelitian di atas. Repositori ini menjadi lampiran terbuka dari laporan
+penelitian, sehingga setiap angka yang dikutip pada naskah dapat ditelusuri ke
+berkas asalnya.
 
-## Demo
+- Antarmuka: [synapseamq2026.com](https://synapseamq2026.com)
+- Layanan API: [nathong-synapse-backend.hf.space](https://nathong-synapse-backend.hf.space)
 
-- **Frontend**: [synapseamq2026.com](https://synapseamq2026.com)
-- **Backend API**: [nathong-synapse-backend.hf.space](https://nathong-synapse-backend.hf.space)
+---
 
-## Arsitektur
+## Ketersediaan data
 
-Upload CT Scan
-│
-▼
-┌─────────────────────────┐
-│  Stage 1: Quality Gate  │
-│  Variance of Laplacian  │
-│  + Standard Deviation   │
-└─────────────────────────┘
-│
-├── Baik ─────────────────┐
-│                         │
-▼                         │
-┌─────────────────┐       │
-│  CLAHE          │       │
-│  Enhancement    │       │
-│  (clipLimit=2)  │       │
-└─────────────────┘       │
-│                         │
-▼                         ▼
-┌─────────────────────────────────┐
-│  Stage 2: MobileNetV4 Classifier │
-│  Binary: ICH vs No-ICH           │
-│  Backbone: mnv4_conv_small       │
-│  2.49M parameters                │
-└─────────────────────────────────┘
-│
-▼
-Hasil
+**Repositori ini tidak memuat citra CT scan apa pun dari rumah sakit.**
 
-## Dataset
+| Sumber data | Disertakan? | Alasan |
+|---|---|---|
+| CT scan RS Hj. Siti Muniroh | Tidak | Data pasien; publikasi memerlukan persetujuan pasien dan rumah sakit |
+| RSNA Intracranial Hemorrhage Detection (Kaggle, 2019) | Tidak | Mengikuti ketentuan lisensi penyelenggara yang melarang redistribusi |
+| Hasil pengukuran (CSV/JSON), grafik, kode | Ya | Tidak memuat data pribadi |
 
-- **Source**: RSNA Intracranial Hemorrhage Detection (Kaggle, 2019)
-- **Total slices**: 752,803 DICOM images
-- **Subset used**: 50,000 (25,000 positive + 25,000 negative)
-- **Split**: 70% train / 15% val / 15% test (stratified)
-- **Preprocessing**: Brain window (WL=40, WW=80), 224×224 resize
+Yang tersedia di sini adalah **hasil agregat dan turunannya**: metrik per
+kondisi, hasil uji statistik, probabilitas prediksi (`.npz`), serta grafik.
+Beberapa citra ditampilkan sebagai ilustrasi pada gambar laporan
+(`gambar_laporan/`) dan panel Grad-CAM; jumlahnya terbatas dan seluruhnya
+berasal dari RSNA, dipakai sebagaimana lazimnya gambar dalam publikasi ilmiah.
 
-## Methodology
+Untuk menjalankan ulang seluruh pipeline, dataset RSNA perlu diunduh sendiri
+dari Kaggle, lalu diproses menggunakan `src/build_subset.py`.
 
-### Learning Curve Study
-Mengikuti metodologi Cho et al. (2015) untuk medical image deep learning, kami melakukan studi *dataset size ablation* dengan 5 subset dengan 10k increments:
-- 10,000 / 20,000 / 30,000 / 40,000 / 50,000 images
+---
 
-### Training Configuration
-- **Optimizer**: AdamW (lr=1e-3, weight_decay=1e-4)
-- **Scheduler**: CosineAnnealingLR + warm-up freeze (3 epoch)
-- **Loss**: BCEWithLogitsLoss with class balancing
-- **Batch size**: 64
-- **Mixed precision**: Enabled (AMP)
-- **Hardware**: NVIDIA RTX 4070 Laptop (8GB VRAM)
+## Arsitektur sistem
 
-## Project Structure
+```
+Unggah citra CT
+      │
+      ▼
+┌──────────────────────────────────────────┐
+│ Stage 1 - Penilaian kualitas citra       │
+│   ketajaman : variance of Laplacian      │
+│   kontras   : standar deviasi intensitas │
+│   derau     : MAD-wavelet                │
+└──────────────────────────────────────────┘
+      │
+      ├── kontras ≥ 68,8 ──────────────► Model A (tanpa CLAHE)
+      │
+      └── kontras < 68,8 ──► CLAHE ────► Model B (kalibrasi Platt)
+                             clip 2,0
+                             tile 8×8
+      │
+      ▼
+┌──────────────────────────────────────────┐
+│ Stage 2 - Klasifikasi biner              │
+│   MobileNetV4-Hybrid-Large @ 384 px      │
+│   keluaran: Perdarahan / Tidak Perdarahan│
+└──────────────────────────────────────────┘
+      │
+      ▼
+Hasil + probabilitas + Grad-CAM + perkiraan area anatomi
+```
+
+### Ambang quality gate
+
+Nilainya ditetapkan berbasis data, bukan dipilih secara sembarang
+(lihat `src/quality_gate.py` dan `calibrate_quality_gate.py`):
+
+| Parameter | Nilai | Dasar penetapan |
+|---|---|---|
+| Ketajaman | 255,0 | persentil ke-10 dari 604 citra klinis RS |
+| Kontras | 68,8 | titik ketika Model B mulai mengungguli Model A |
+| Derau | 1,8532 | kalibrasi MAD-wavelet pada citra RS |
+
+---
+
+## Hasil utama
+
+### Model tanpa CLAHE pada data uji RSNA (n = 6.000)
+
+| Metrik | Nilai |
+|---|---|
+| AUC | 0,9656 |
+| Accuracy | 0,9032 |
+| Sensitivity | 0,9120 |
+| Specificity | 0,8943 |
+| F1-score | 0,9040 |
+
+Berkas: `results/final_eval/metrics.json`
+
+### Pengaruh CLAHE pada citra terdegradasi
+
+| Kondisi | AUC | Sensitivity |
+|---|---|---|
+| Citra berkualitas baik | 0,9591 | 0,8775 |
+| Citra rendah tanpa CLAHE | 0,9313 | 0,8162 |
+| Citra rendah setelah CLAHE | 0,9491 | 0,8523 |
+
+Berkas: `results/stage2_kondisi/rsna_test_lokal/`
+
+### Mengapa CLAHE tidak diterapkan pada semua citra
+
+Ketika CLAHE dipaksakan pada seluruh citra nyata tanpa melalui quality gate,
+manfaatnya hilang:
+
+| Data | Tanpa CLAHE | Dengan CLAHE | Selisih |
+|---|---|---|---|
+| RSNA (uji) | 0,9656 | 0,9627 | −0,0029 (p = 0,0500) |
+| RS lokal (n = 604) | 0,9151 | 0,9261 | +0,0110 (p = 0,3470) |
+
+Manfaat CLAHE baru bermakna ketika penurunan kontras cukup berat, yaitu +0,0326
+pada AUC. Temuan inilah yang mendasari rancangan dua tahap.
+
+Berkas: `results/ablation/`
+
+---
+
+## Struktur repositori
+
+```
 synapse/
 ├── src/
-│   ├── quality_gate.py    # tahap 1: blur & contrast detection
-│   ├── clahe.py           # CLAHE preprocessing
-│   ├── build_subset.py    # DICOM → PNG pipeline
-│   ├── dataset.py         # PyTorch Dataset + augmentations
-│   ├── model.py           # MobileNetV4 builder
-│   ├── train.py           # Training loop
-│   └── evaluate.py        # Test set evaluation
-├── index.html             # Frontend (deployed to Rumahweb)
-├── run_all_experiments.ps1
-├── run_all_evaluations.ps1
-└── extract_results.py
+│   ├── quality_gate.py            penilaian kualitas + ambang
+│   ├── degrade.py                 degradasi terkendali & metrik kualitas
+│   ├── build_subset.py            DICOM → PNG (windowing otak WL 40 / WW 80)
+│   ├── dataset.py  model.py  train.py  evaluate.py
+│   ├── clahe_param_sweep.py       pencarian clip limit & tile
+│   ├── clahe_final_eval.py        evaluasi akhir CLAHE
+│   ├── clahe_stats.py             uji normalitas & uji beda berpasangan
+│   ├── blackbox_test.py           pengujian black-box
+│   └── plot_*.py                  grafik untuk laporan
+├── results/                       seluruh berkas hasil pengukuran
+├── gambar_laporan/                gambar siap tempel untuk naskah
+├── deploy_model/app.py            layanan FastAPI
+├── index.html                     antarmuka web
+└── calibrate_quality_gate.py      kalibrasi ambang berbasis data
+```
 
-## 📈 Results
+---
 
-| Dataset Size | Best Val AUC | Best Epoch |
-|---|---|---|
-| 10,000 | 0.9221 | 23 |
-| 20,000 | 0.9437 | 24 |
-| 30,000 | 0.9505 | 16 |
-| **40,000** | **0.9546** ⭐ | 22 |
-| 50,000 | 0.9541 | 28 |
+## Menjalankan ulang
 
-**Key findings**:
-1. Performance plateau di 40,000 images (data saturation)
-2. Model converges di epoch 16-28 epoch across all dataset sizes
-3. hasil AUC sangat competitive with published RSNA single-model results (0.94-0.96)
+```bash
+python -m venv venv && venv/Scripts/activate
+pip install -r requirements.txt
 
-## References
+# 1. Siapkan citra dari DICOM RSNA
+python src/build_subset.py --help
 
-- Cho et al. (2015). *How much data is needed to train a medical image deep learning system?* arXiv:1511.06348
-- Hestness et al. (2017). *Deep Learning Scaling is Predictable, Empirically.* arXiv:1712.00409
-- Mishra et al. (2023). *Epoch and accuracy based empirical study.* PeerJ Computer Science
+# 2. Cari parameter CLAHE terbaik
+python src/clahe_param_sweep.py --help
 
-## Disclaimer
+# 3. Evaluasi akhir CLAHE
+python src/clahe_final_eval.py --help
 
-Sistem ini merupakan prototype PENELITIAN OPSI. Keputusan klinis harus melibatkan ahli medis yang terkualifikasi.
+# 4. Uji statistik berpasangan
+python src/clahe_stats.py --help
+```
+
+Setiap skrip menuliskan hasilnya ke `results/<nama>/` dalam bentuk CSV dan JSON,
+sehingga angka pada laporan dapat dicocokkan langsung dengan berkas keluarannya.
+
+---
+
+## Batasan
+
+- Sistem merupakan prototipe penelitian, **bukan alat diagnosis**, dan tidak
+  ditujukan untuk menggantikan dokter maupun radiolog.
+- Grad-CAM dipakai sebagai alat interpretasi, bukan segmentasi lesi maupun
+  penentu lokasi perdarahan.
+- Dataset RSNA hanya memiliki label pada tingkat citra, tanpa anotasi lokasi
+  lesi, sehingga keluaran Grad-CAM tidak dapat divalidasi terhadap anotasi ahli.
+- Degradasi terkendali yang diuji hanya berupa penurunan kontras lokal.
+
+---
+
+## Penulis
+
+Nathan Arrahman Illia dan Balqis Zalfahira Adenda Arbi
+SMA Al Muttaqin Tasikmalaya, 2026

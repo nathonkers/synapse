@@ -1,0 +1,33 @@
+{
+  "checkpoint": "checkpoints/hybrid_large_384_reg/hybrid_large_384_reg_best.pt",
+  "split": "test",
+  "n_samples": 6000,
+  "n_positive": 3000,
+  "n_negative": 3000,
+  "metrics_threshold_0.5": {
+    "auc": 0.9655635555555555,
+    "accuracy": 0.9031666666666667,
+    "precision": 0.8961677038978054,
+    "recall_sensitivity": 0.912,
+    "specificity": 0.8943333333330352,
+    "f1": 0.904014538245498,
+    "true_positive": 2736,
+    "false_positive": 317,
+    "true_negative": 2683,
+    "false_negative": 264,
+    "threshold": 0.5
+  },
+  "metrics_threshold_0.45_best_F1": {
+    "auc": 0.9655635555555555,
+    "accuracy": 0.9035,
+    "precision": 0.8949429037520391,
+    "recall_sensitivity": 0.9143333333333333,
+    "specificity": 0.8926666666663691,
+    "f1": 0.9045342126957956,
+    "true_positive": 2743,
+    "false_positive": 322,
+    "true_negative": 2678,
+    "false_negative": 257,
+    "threshold": 0.44999999999999996
+  }
+}

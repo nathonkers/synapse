@@ -1,0 +1,277 @@
+{
+  "tag": "rsna_test_lokal",
+  "per_image": "results/clahe_final/rsna_test_lokal/rsna_test_lokal_per_image.csv",
+  "jenis_degradasi": "contrast_local",
+  "n_pasangan": 1200,
+  "alpha": 0.05,
+  "shapiro_subsample_max": 2000,
+  "catatan": "Pemilihan paired t-test vs Wilcoxon didasarkan pada normalitas SELISIH berpasangan (d = sesudah - sebelum).",
+  "tabel_normalitas": [
+    {
+      "metrik": "MSE",
+      "key": "mse",
+      "kondisi": "Sebelum CLAHE",
+      "shapiro_w": 0.9063357909,
+      "p": 1.664533507e-26,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "MSE",
+      "key": "mse",
+      "kondisi": "Sesudah CLAHE",
+      "shapiro_w": 0.9154770159,
+      "p": 2.487042118e-25,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "MSE",
+      "key": "mse",
+      "kondisi": "Selisih (sesudah - sebelum)",
+      "shapiro_w": 0.9252467333,
+      "p": 5.797881432e-24,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "PSNR",
+      "key": "psnr",
+      "kondisi": "Sebelum CLAHE",
+      "shapiro_w": 0.9069419277,
+      "p": 1.978683647e-26,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "PSNR",
+      "key": "psnr",
+      "kondisi": "Sesudah CLAHE",
+      "shapiro_w": 0.9279200187,
+      "p": 1.448652321e-23,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "PSNR",
+      "key": "psnr",
+      "kondisi": "Selisih (sesudah - sebelum)",
+      "shapiro_w": 0.9573073602,
+      "p": 3.078370594e-18,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "SSIM",
+      "key": "ssim",
+      "kondisi": "Sebelum CLAHE",
+      "shapiro_w": 0.9969926209,
+      "p": 0.0221434568,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "SSIM",
+      "key": "ssim",
+      "kondisi": "Sesudah CLAHE",
+      "shapiro_w": 0.9967999196,
+      "p": 0.0151440988,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "SSIM",
+      "key": "ssim",
+      "kondisi": "Selisih (sesudah - sebelum)",
+      "shapiro_w": 0.9850799128,
+      "p": 9e-10,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "Entropy",
+      "key": "entropy",
+      "kondisi": "Sebelum CLAHE",
+      "shapiro_w": 0.9709429017,
+      "p": 0.0,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "Entropy",
+      "key": "entropy",
+      "kondisi": "Sesudah CLAHE",
+      "shapiro_w": 0.9733835209,
+      "p": 0.0,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "Entropy",
+      "key": "entropy",
+      "kondisi": "Selisih (sesudah - sebelum)",
+      "shapiro_w": 0.9944280587,
+      "p": 0.0001927913,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "CII",
+      "key": "cii",
+      "kondisi": "Sebelum CLAHE",
+      "shapiro_w": null,
+      "p": null,
+      "n_diuji": 1200,
+      "distribusi": "tidak dapat diuji"
+    },
+    {
+      "metrik": "CII",
+      "key": "cii",
+      "kondisi": "Sesudah CLAHE",
+      "shapiro_w": 0.9857459374,
+      "p": 1.9e-09,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "CII",
+      "key": "cii",
+      "kondisi": "Selisih (sesudah - sebelum)",
+      "shapiro_w": 0.9857459374,
+      "p": 1.9e-09,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "Ketajaman",
+      "key": "sharpness",
+      "kondisi": "Sebelum CLAHE",
+      "shapiro_w": 0.5903065093,
+      "p": 1.659263911e-46,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "Ketajaman",
+      "key": "sharpness",
+      "kondisi": "Sesudah CLAHE",
+      "shapiro_w": 0.3285970175,
+      "p": 1.648894775e-54,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    },
+    {
+      "metrik": "Ketajaman",
+      "key": "sharpness",
+      "kondisi": "Selisih (sesudah - sebelum)",
+      "shapiro_w": 0.2125648733,
+      "p": 3.121650048e-57,
+      "n_diuji": 1200,
+      "distribusi": "Tidak normal"
+    }
+  ],
+  "tabel_uji_beda": [
+    {
+      "metrik": "MSE",
+      "key": "mse",
+      "sebelum": 1334.7059473052,
+      "sebelum_sd": 936.7362408377,
+      "sesudah": 1140.0390756847,
+      "sesudah_sd": 732.3473477541,
+      "selisih": -194.6668716205,
+      "uji": "Wilcoxon signed-rank test",
+      "statistik": 101481.0,
+      "p": 4.775466795e-103,
+      "effect_size": -0.7183430475,
+      "effect_size_jenis": "Rank-biserial r",
+      "effect_size_kategori": "besar",
+      "n_pasangan": 1200,
+      "interpretasi": "Signifikan (p < 0,05); nilai menurun"
+    },
+    {
+      "metrik": "PSNR",
+      "key": "psnr",
+      "sebelum": 18.2527300086,
+      "sebelum_sd": 3.7334713767,
+      "sesudah": 18.6038435184,
+      "sesudah_sd": 3.1630298976,
+      "selisih": 0.3511135098,
+      "uji": "Wilcoxon signed-rank test",
+      "statistik": 185140.0,
+      "p": 3.370884876e-48,
+      "effect_size": 0.4861504302,
+      "effect_size_jenis": "Rank-biserial r",
+      "effect_size_kategori": "sedang",
+      "n_pasangan": 1200,
+      "interpretasi": "Signifikan (p < 0,05); nilai meningkat"
+    },
+    {
+      "metrik": "SSIM",
+      "key": "ssim",
+      "sebelum": 0.3493758173,
+      "sebelum_sd": 0.0794323138,
+      "sesudah": 0.3580944342,
+      "sesudah_sd": 0.0684200098,
+      "selisih": 0.0087186169,
+      "uji": "Wilcoxon signed-rank test",
+      "statistik": 272409.0,
+      "p": 0.0,
+      "effect_size": 0.2439383847,
+      "effect_size_jenis": "Rank-biserial r",
+      "effect_size_kategori": "kecil",
+      "n_pasangan": 1200,
+      "interpretasi": "Signifikan (p < 0,05); nilai meningkat"
+    },
+    {
+      "metrik": "Entropy",
+      "key": "entropy",
+      "sebelum": 5.7371441319,
+      "sebelum_sd": 0.4863858072,
+      "sesudah": 6.131822489,
+      "sesudah_sd": 0.4899513318,
+      "selisih": 0.3946783571,
+      "uji": "Wilcoxon signed-rank test",
+      "statistik": 82.0,
+      "p": 9.98656209e-198,
+      "effect_size": 0.9997724119,
+      "effect_size_jenis": "Rank-biserial r",
+      "effect_size_kategori": "besar",
+      "n_pasangan": 1200,
+      "interpretasi": "Signifikan (p < 0,05); nilai meningkat"
+    },
+    {
+      "metrik": "CII",
+      "key": "cii",
+      "sebelum": 1.0,
+      "sebelum_sd": 0.0,
+      "sesudah": 1.4045929257,
+      "sesudah_sd": 0.1790466109,
+      "selisih": 0.4045929257,
+      "uji": "Wilcoxon signed-rank test",
+      "statistik": 0.0,
+      "p": 8.13456272e-198,
+      "effect_size": 1.0,
+      "effect_size_jenis": "Rank-biserial r",
+      "effect_size_kategori": "besar",
+      "n_pasangan": 1200,
+      "interpretasi": "Signifikan (p < 0,05); nilai meningkat"
+    },
+    {
+      "metrik": "Ketajaman",
+      "key": "sharpness",
+      "sebelum": 469.5370251706,
+      "sebelum_sd": 424.8444004512,
+      "sesudah": 684.3370328049,
+      "sesudah_sd": 872.2345065895,
+      "selisih": 214.8000076343,
+      "uji": "Wilcoxon signed-rank test",
+      "statistik": 1607.0,
+      "p": 4.491933037e-196,
+      "effect_size": 0.9955398279,
+      "effect_size_jenis": "Rank-biserial r",
+      "effect_size_kategori": "besar",
+      "n_pasangan": 1200,
+      "interpretasi": "Signifikan (p < 0,05); nilai meningkat"
+    }
+  ]
+}

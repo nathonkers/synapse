@@ -3,714 +3,2527 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Synapse — Diagnosis Perdarahan Intrakranial</title>
+<title>Synapse — Deteksi Perdarahan Intrakranial Berbasis AI</title>
+<meta name="description" content="Sistem AI dua tahap berbasis CLAHE dan MobileNetV4 untuk deteksi perdarahan intrakranial pada citra CT scan otak berkualitas rendah.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
-    --bg: #F1F3F7;
-    --card: #FFFFFF;
-    --text: #1A2332;
-    --text-soft: #6B7785;
-    --text-faint: #9AA4B0;
-    --border: #E5E9EF;
-    --brand: #D97757;
-    --brand-hover: #C26442;
-    --brand-soft: #FDF4F0;
-    --brand-tint: #F5DDD2;
-    --success: #10B981;
-    --success-bg: #D1FAE5;
-    --success-text: #065F46;
-    --info-bg: #FEF3EC;
-    --info-text: #8A4A2E;
-    --danger: #EF4444;
-    --danger-soft: rgba(239, 68, 68, 0.5);
+    --void:        #080B14;
+    --void-2:      #0B0F1C;
+    --nebula:      #10162A;
+    --panel:       rgba(20, 27, 48, 0.72);
+    --panel-solid: #141B30;
+    --border:      rgba(217, 119, 87, 0.18);
+    --border-soft: rgba(155, 166, 188, 0.12);
+
+    --orange:        #D97757;
+    --orange-bright: #F0905F;
+    --orange-deep:   #C26442;
+    --ember:         #FF7A45;
+
+    --teal:   #5FD6C8;
+    --danger: #FF5470;
+
+    --text:       #EAEEF7;
+    --text-soft:  #9BA6BC;
+    --text-faint: #586079;
+
+    --r-sm: 10px;
+    --r-md: 16px;
+    --r-lg: 24px;
+    --r-xl: 32px;
+
+    --maxw: 1200px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
   body {
-    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--void);
     color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+
+  /* ---------- Cosmic background ---------- */
+  #starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.5;
+  }
+  .bg-glow.g1 { top: -200px; right: -150px; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(217,119,87,0.35), transparent 70%); }
+  .bg-glow.g2 { top: 40%; left: -250px; width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(95,214,200,0.10), transparent 70%); }
+  .bg-glow.g3 { bottom: -200px; right: 10%; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,122,69,0.18), transparent 70%); }
+
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(217,119,87,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217,119,87,0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 30%, transparent 80%);
+  }
+
+  main, nav, footer { position: relative; z-index: 2; }
+
+  /* ---------- Shared ---------- */
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--orange);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--orange);
+    opacity: 0.6;
+  }
+
+  h1, h2, h3 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+
+  .section { padding: 120px 0; position: relative; }
+  .section-title {
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    margin-bottom: 18px;
+    letter-spacing: -0.03em;
+  }
+  .section-sub {
+    color: var(--text-soft);
+    font-size: 1.08rem;
+    max-width: 600px;
+    margin-bottom: 60px;
+  }
+
+  .accent { color: var(--orange); }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 16px 0;
+    transition: all 0.4s var(--ease);
+  }
+  nav.scrolled {
+    background: rgba(8, 11, 20, 0.78);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 12px 0;
+  }
+  .nav-inner { max-width: var(--maxw); margin: 0 auto; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 11px; text-decoration: none;
+    color: var(--text); font-family: 'Bricolage Grotesque'; font-weight: 800;
+    font-size: 1.35rem; letter-spacing: -0.02em; }
+  .logo-mark { width: 34px; height: 34px; position: relative; }
+  .logo-mark svg { width: 100%; height: 100%; filter: drop-shadow(0 0 8px rgba(217,119,87,0.5)); }
+  .nav-links { display: flex; align-items: center; gap: 34px; }
+  .nav-links a { color: var(--text-soft); text-decoration: none; font-size: 0.92rem;
+    font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--orange);
+    color: #1a0e08 !important;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-weight: 700 !important;
+    font-size: 0.9rem !important;
+    transition: all 0.25s var(--ease) !important;
+    box-shadow: 0 0 0 0 rgba(217,119,87,0.5);
+  }
+  .nav-cta:hover { background: var(--orange-bright); transform: translateY(-1px);
+    box-shadow: 0 8px 24px -6px rgba(217,119,87,0.6); }
+  .nav-toggle { display: none; background: none; border: none; cursor: pointer;
+    flex-direction: column; gap: 5px; padding: 8px; }
+  .nav-toggle span { width: 24px; height: 2px; background: var(--text); border-radius: 2px;
+    transition: 0.3s; }
+
+  /* ---------- Hero ---------- */
+  .hero {
     min-height: 100vh;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 20px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .phone {
-    width: 100%;
-    max-width: 420px;
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
-    overflow: hidden;
-    min-height: 680px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 22px;
-    min-height: 60px;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 8px;
-    color: var(--brand);
-    font-weight: 700;
-    font-size: 16px;
-  }
-  .brand svg { width: 22px; height: 22px; }
-  .brand-hidden { visibility: hidden; }
-  .menu-icon {
-    width: 22px; height: 18px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    cursor: pointer;
-  }
-  .menu-icon span {
-    height: 2px; background: var(--text);
-    border-radius: 2px;
-    width: 100%;
-  }
-
-  .screen {
-    flex: 1;
-    padding: 8px 28px 32px;
-    display: none;
-    flex-direction: column;
-    animation: fadeIn 0.4s ease;
-  }
-  .screen.active { display: flex; }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  #screen-intro {
-    align-items: center;
-    justify-content: center;
-    padding: 40px 32px;
-    text-align: center;
-  }
-  .intro-stage {
+    padding: 140px 0 80px;
     position: relative;
-    height: 140px;
-    width: 100%;
-    display: flex;
+  }
+  .hero-grid {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 50px;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
+    width: 100%;
   }
-  .intro-brain {
-    position: absolute;
-    width: 120px;
-    height: 120px;
-    opacity: 0;
-    animation: brainShow 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-  .intro-brain svg {
-    width: 100%; height: 100%;
-  }
-
-  @keyframes brainShow {
-    0% { opacity: 0; transform: scale(0.3); filter: blur(6px); }
-    18% { opacity: 1; transform: scale(1.08); filter: blur(0); }
-    35% { opacity: 1; transform: scale(1); }
-    78% { opacity: 1; transform: scale(1); filter: blur(0); }
-    92% { opacity: 0; transform: scale(0.4); filter: blur(8px); }
-    100% { opacity: 0; transform: scale(0.2); }
-  }
-
-  .intro-wordmark {
-    position: absolute;
-    font-size: 44px;
-    font-weight: 800;
-    color: var(--brand);
-    letter-spacing: 0.02em;
-    opacity: 0;
-    animation: wordmarkShow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1.85s forwards;
-  }
-
-  @keyframes wordmarkShow {
-    0% { opacity: 0; transform: scale(0.5); letter-spacing: 0.4em; filter: blur(10px); }
-    60% { opacity: 1; transform: scale(1.05); letter-spacing: 0.04em; filter: blur(0); }
-    100% { opacity: 1; transform: scale(1); letter-spacing: 0.02em; }
-  }
-
-  .intro-tagline {
-    font-size: 12px;
-    color: var(--brand);
-    font-weight: 600;
-    margin-top: 4px;
-    margin-bottom: 24px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    opacity: 0;
-    animation: fadeUp 0.7s ease 2.6s forwards;
-  }
-
-  .intro-desc {
-    font-size: 15px;
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 7px 16px 7px 12px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
     color: var(--text-soft);
-    line-height: 1.6;
-    max-width: 320px;
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: fadeUp 0.7s ease 2.85s forwards;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
   }
+  .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+    box-shadow: 0 0 8px var(--teal); animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
 
-  .intro-btn {
-    opacity: 0;
-    animation: fadeUp 0.7s ease 3.1s forwards;
-    width: auto;
-    padding: 14px 36px;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  h1 {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--brand);
-    line-height: 1.3;
+  .hero h1 {
+    font-size: clamp(2.8rem, 6.5vw, 5rem);
     margin-bottom: 24px;
+    letter-spacing: -0.04em;
   }
-
-  .label {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text);
-    margin-bottom: 12px;
+  .hero h1 .grad {
+    background: linear-gradient(120deg, var(--orange-bright), var(--ember) 60%, var(--orange-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
-
-  .file-zone {
-    border: 1.5px dashed #C7CEDB;
-    border-radius: 12px;
-    padding: 18px;
-    background: #FAFBFD;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-bottom: 16px;
-  }
-  .file-zone:hover { border-color: var(--brand); background: var(--brand-soft); }
-  .file-zone-row {
-    display: flex; align-items: center; gap: 10px;
-    color: var(--text-soft); font-size: 13px;
-  }
-  .file-icon {
-    width: 18px; height: 22px;
-    border: 1.5px solid var(--text-soft);
-    border-radius: 2px;
-    position: relative; flex-shrink: 0;
-  }
-  .file-icon::before {
-    content: ''; position: absolute;
-    top: 2px; right: -1px;
-    width: 6px; height: 6px;
-    background: white;
-    border-left: 1.5px solid var(--text-soft);
-    border-bottom: 1.5px solid var(--text-soft);
-  }
-  .file-name {
-    margin-top: 10px;
-    background: var(--brand-tint);
-    color: var(--brand-hover);
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    display: none;
-  }
-  .file-name.show { display: block; }
-
-  input[type="file"] { display: none; }
+  .hero p.lead { font-size: 1.18rem; color: var(--text-soft); max-width: 520px;
+    margin-bottom: 38px; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
 
   .btn {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-bottom: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 1rem;
+    padding: 16px 30px; border-radius: 100px; border: none; cursor: pointer;
+    text-decoration: none; transition: all 0.28s var(--ease); white-space: nowrap;
   }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-brand { background: var(--brand); color: white; }
-  .btn-brand:hover:not(:disabled) { background: var(--brand-hover); }
-  .btn-success { background: var(--success); color: white; }
-  .btn-success:hover:not(:disabled) { background: #0DA271; }
-  .btn-outline {
-    background: white;
-    color: var(--brand);
-    border: 1.5px solid var(--brand-tint);
-  }
-  .btn-outline:hover:not(:disabled) {
-    background: var(--brand-soft);
-    border-color: var(--brand);
-  }
+  .btn-primary { background: var(--orange); color: #1a0e08;
+    box-shadow: 0 10px 30px -10px rgba(217,119,87,0.7); }
+  .btn-primary:hover { background: var(--orange-bright); transform: translateY(-2px);
+    box-shadow: 0 16px 40px -10px rgba(217,119,87,0.8); }
+  .btn-ghost { background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    backdrop-filter: blur(10px); }
+  .btn-ghost:hover { border-color: var(--orange); background: rgba(217,119,87,0.08); }
 
-  .footer-text {
-    text-align: center;
-    font-size: 11px;
-    color: var(--text-faint);
-    margin: 16px 0 0;
+  .hero-floatchips { display: flex; gap: 14px; margin-top: 44px; flex-wrap: wrap; }
+  .float-chip {
+    background: var(--panel); border: 1px solid var(--border-soft);
+    border-radius: var(--r-md); padding: 14px 18px; backdrop-filter: blur(10px);
+    min-width: 110px;
   }
-  .footer-text strong { color: var(--text-soft); font-weight: 600; }
+  .float-chip .num { font-family: 'Bricolage Grotesque'; font-weight: 800;
+    font-size: 1.5rem; color: var(--text); line-height: 1; }
+  .float-chip .num .accent { color: var(--orange); }
+  .float-chip .lbl { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.1em; color: var(--text-faint); text-transform: uppercase; margin-top: 6px; }
 
-  .preview-container {
-    background: #000;
-    border-radius: 12px;
-    aspect-ratio: 1;
-    margin: 12px auto;
-    max-width: 280px;
-    width: 100%;
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* ---------- Hero visual: neural brain ---------- */
+  .hero-visual { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  .brain-stage { position: relative; width: 100%; max-width: 460px; aspect-ratio: 1; }
+  .brain-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(217,119,87,0.15);
+    animation: spin-slow 40s linear infinite;
   }
-  .preview-container img { width: 100%; height: 100%; object-fit: contain; }
-  .preview-placeholder { color: #444; font-size: 12px; }
-  .heatmap {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.6s;
+  .brain-ring::before {
+    content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--orange); box-shadow: 0 0 12px var(--orange);
+    transform: translateX(-50%);
   }
-  .heatmap.show { opacity: 1; }
+  .brain-ring.r2 { inset: 38px; animation-duration: 28s; animation-direction: reverse;
+    border-color: rgba(95,214,200,0.12); }
+  .brain-ring.r2::before { background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
 
-  .status-card {
-    background: var(--success-bg);
-    color: var(--success-text);
-    padding: 14px 16px;
-    border-radius: 10px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 18px;
-    font-size: 13px;
-    line-height: 1.45;
-    font-weight: 500;
+  .brain-core { position: absolute; inset: 70px; }
+  .brain-core svg { width: 100%; height: 100%; overflow: visible; }
+  .brain-glow-bg {
+    position: absolute; inset: 30%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,119,87,0.4), transparent 70%);
+    filter: blur(30px); animation: breathe 4s ease-in-out infinite;
   }
-  .check-circle {
-    width: 20px; height: 20px;
-    background: var(--success);
-    border-radius: 50%;
+  @keyframes breathe { 0%,100%{opacity:0.5;transform:scale(0.9);} 50%{opacity:0.9;transform:scale(1.05);} }
+
+  .node { fill: var(--orange); }
+  .node-t { fill: var(--teal); }
+  .edge { stroke: rgba(217,119,87,0.4); stroke-width: 1; }
+  .edge-t { stroke: rgba(95,214,200,0.3); stroke-width: 1; }
+
+  .hud-label {
+    position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.1em; color: var(--text-faint); text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hud-label .tick { width: 18px; height: 1px; background: var(--orange); opacity: 0.5; }
+  .hud-tl { top: 8%; left: 0; }
+  .hud-br { bottom: 8%; right: 0; flex-direction: row-reverse; }
+  .hud-br .tick { background: var(--teal); }
+
+  /* ---------- Stats strip ---------- */
+  .stats-strip {
+    border-top: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-soft);
+    background: linear-gradient(180deg, rgba(16,22,42,0.5), transparent);
+  }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat-cell { padding: 44px 28px; text-align: center; border-right: 1px solid var(--border-soft); }
+  .stat-cell:last-child { border-right: none; }
+  .stat-cell .v { font-family: 'Bricolage Grotesque'; font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem); color: var(--text); line-height: 1;
+    background: linear-gradient(120deg, #fff, var(--orange-bright));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-cell .k { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin-top: 12px; }
+
+  /* ---------- Pipeline ---------- */
+  .pipeline-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; position: relative; }
+  .pipe-card {
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-lg);
+    padding: 36px 30px; position: relative; overflow: hidden; backdrop-filter: blur(12px);
+    transition: all 0.4s var(--ease);
+  }
+  .pipe-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .pipe-card:hover { border-color: var(--border); transform: translateY(-6px); }
+  .pipe-card:hover::before { opacity: 1; }
+  .pipe-num { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--orange);
+    letter-spacing: 0.15em; margin-bottom: 22px; }
+  .pipe-icon { width: 56px; height: 56px; border-radius: var(--r-sm);
+    background: rgba(217,119,87,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+  .pipe-icon svg { width: 28px; height: 28px; stroke: var(--orange); fill: none; stroke-width: 1.8; }
+  .pipe-card h3 { font-size: 1.4rem; margin-bottom: 12px; }
+  .pipe-card p { color: var(--text-soft); font-size: 0.96rem; }
+  .pipe-tag { display: inline-block; margin-top: 18px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--teal); background: rgba(95,214,200,0.08);
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; }
+  .pipe-connector { position: absolute; top: 50%; font-size: 1.5rem; color: var(--orange); opacity: 0.5; }
+
+  /* ---------- Dataset ---------- */
+  .dataset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .data-viz-card {
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-lg);
+    padding: 40px; backdrop-filter: blur(12px);
+  }
+  .balance-bar { display: flex; height: 56px; border-radius: var(--r-sm); overflow: hidden;
+    margin: 28px 0 14px; border: 1px solid var(--border-soft); }
+  .balance-bar .pos { width: 50%; background: linear-gradient(135deg, var(--orange), var(--orange-deep));
+    display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1a0e08; font-size: 0.9rem; }
+  .balance-bar .neg { width: 50%; background: rgba(95,214,200,0.18);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--teal); font-size: 0.9rem; }
+  .balance-legend { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--text-faint); }
+  .split-rows { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; }
+  .split-row { display: flex; align-items: center; gap: 14px; }
+  .split-row .name { width: 90px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    color: var(--text-soft); }
+  .split-row .track { flex: 1; height: 8px; background: rgba(155,166,188,0.08); border-radius: 100px; overflow: hidden; }
+  .split-row .fill { height: 100%; background: linear-gradient(90deg, var(--orange-deep), var(--orange)); border-radius: 100px; }
+  .split-row .val { width: 64px; text-align: right; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; color: var(--text); }
+
+  .data-points { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+  .data-points li { display: flex; gap: 16px; }
+  .data-points .di { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--r-sm);
+    background: rgba(217,119,87,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; }
+  .data-points .di svg { width: 20px; height: 20px; stroke: var(--orange); fill: none; stroke-width: 1.8; }
+  .data-points .dt strong { display: block; color: var(--text); font-size: 1.02rem; margin-bottom: 2px; }
+  .data-points .dt span { color: var(--text-soft); font-size: 0.9rem; }
+
+  /* ---------- Architecture ---------- */
+  .arch-diagram {
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-xl);
+    padding: 50px 40px; backdrop-filter: blur(12px); margin-bottom: 60px; position: relative; overflow: hidden;
+  }
+  .arch-scanline { position: absolute; left: 0; right: 0; height: 80px;
+    background: linear-gradient(180deg, transparent, rgba(217,119,87,0.06), transparent);
+    animation: scan-move 6s ease-in-out infinite; pointer-events: none; }
+  @keyframes scan-move { 0%,100%{top:-80px;} 50%{top:100%;} }
+  .arch-stages { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+  .arch-stage { flex: 1; min-width: 160px; text-align: center; padding: 0 8px; position: relative; }
+  .arch-box {
+    border: 1px solid var(--border); border-radius: var(--r-md); padding: 24px 16px;
+    background: rgba(217,119,87,0.04); height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .arch-box .ai { width: 48px; height: 48px; margin-bottom: 14px; border-radius: 50%;
+    background: rgba(217,119,87,0.12); display: flex; align-items: center; justify-content: center; }
+  .arch-box .ai svg { width: 24px; height: 24px; stroke: var(--orange); fill: none; stroke-width: 1.8; }
+  .arch-box h4 { font-family: 'Bricolage Grotesque'; font-size: 1.05rem; margin-bottom: 6px; color: var(--text); }
+  .arch-box p { font-size: 0.8rem; color: var(--text-soft); line-height: 1.4; }
+  .arch-arrow { display: flex; align-items: center; padding: 0 4px; color: var(--orange); font-size: 1.4rem; }
+
+  .model-compare { margin-top: 10px; }
+  .compare-bar-row { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+  .compare-bar-row .cn { width: 180px; font-size: 0.92rem; color: var(--text-soft); flex-shrink: 0; }
+  .compare-bar-row .cn b { color: var(--text); font-weight: 600; }
+  .compare-bar-row .cn .pcount { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--text-faint); display: block; }
+  .compare-track { flex: 1; height: 34px; background: rgba(155,166,188,0.06);
+    border-radius: var(--r-sm); position: relative; overflow: hidden; }
+  .compare-fill { height: 100%; border-radius: var(--r-sm); display: flex; align-items: center;
+    justify-content: flex-end; padding-right: 14px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem; font-weight: 700; color: #1a0e08; width: 0; transition: width 1.4s var(--ease); }
+  .compare-fill.dim { background: linear-gradient(90deg, rgba(155,166,188,0.3), rgba(155,166,188,0.45)); color: var(--text); }
+  .compare-fill.win { background: linear-gradient(90deg, var(--orange-deep), var(--orange-bright)); }
+  .winner-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--orange);
+    border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; margin-left: 8px; }
+
+  /* ---------- Results ---------- */
+  .results-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; margin-bottom: 32px; }
+  .result-card {
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-lg);
+    padding: 32px; backdrop-filter: blur(12px);
+  }
+  .result-card h3 { font-size: 1.25rem; margin-bottom: 6px; }
+  .result-card .ch-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 26px; }
+  .chart-svg { width: 100%; height: auto; overflow: visible; }
+  .metric-cards { display: flex; flex-direction: column; gap: 16px; }
+  .metric-cell { display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px; background: rgba(217,119,87,0.05); border: 1px solid var(--border-soft);
+    border-radius: var(--r-md); }
+  .metric-cell .ml { font-size: 0.9rem; color: var(--text-soft); }
+  .metric-cell .mv { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 1.7rem;
+    color: var(--orange); }
+  .metric-cell .mv small { font-size: 0.9rem; color: var(--text-faint); font-weight: 400; }
+
+  .insight-banner {
+    display: flex; gap: 18px; align-items: flex-start;
+    background: linear-gradient(120deg, rgba(217,119,87,0.1), rgba(95,214,200,0.04));
+    border: 1px solid var(--border); border-radius: var(--r-lg); padding: 28px 32px;
+  }
+  .insight-banner .ii { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%;
+    background: rgba(217,119,87,0.15); display: flex; align-items: center; justify-content: center; }
+  .insight-banner .ii svg { width: 22px; height: 22px; stroke: var(--orange); fill: none; stroke-width: 2; }
+  .insight-banner p { color: var(--text-soft); font-size: 0.98rem; }
+  .insight-banner b { color: var(--text); }
+
+  /* ---------- Tutorial ---------- */
+  .tutorial-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  .tut-step { position: relative; padding-top: 20px; }
+  .tut-step .tnum { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 3.2rem;
+    line-height: 1; color: transparent; -webkit-text-stroke: 1.5px rgba(217,119,87,0.4);
+    margin-bottom: 16px; }
+  .tut-step h4 { font-size: 1.12rem; margin-bottom: 8px; }
+  .tut-step p { color: var(--text-soft); font-size: 0.92rem; }
+  .tut-step::before { content: ''; position: absolute; top: 0; left: 0; width: 40px; height: 3px;
+    background: var(--orange); border-radius: 3px; }
+
+  /* ---------- Detection App (Scanner) ---------- */
+  .scanner-section { padding: 120px 0; }
+  .scanner-shell {
+    max-width: 760px; margin: 0 auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--r-xl); overflow: hidden; backdrop-filter: blur(16px);
+    box-shadow: 0 40px 100px -40px rgba(0,0,0,0.8), 0 0 0 1px rgba(217,119,87,0.05);
+  }
+  .scanner-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 26px; border-bottom: 1px solid var(--border-soft);
+    background: rgba(8,11,20,0.4);
+  }
+  .scanner-header .sh-left { display: flex; align-items: center; gap: 12px; }
+  .scanner-header .sh-dots { display: flex; gap: 6px; }
+  .scanner-header .sh-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(155,166,188,0.25); }
+  .scanner-header .sh-dots span:first-child { background: var(--orange); }
+  .scanner-header .sh-title { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: var(--text-soft); letter-spacing: 0.08em; }
+  .scanner-status { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    color: var(--teal); display: flex; align-items: center; gap: 7px; }
+  .scanner-status .sd { width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+    box-shadow: 0 0 8px var(--teal); animation: pulse-dot 2s infinite; }
+
+  .scanner-body { padding: 40px; min-height: 460px; display: flex; flex-direction: column; }
+
+  /* progress steps */
+  .scan-steps { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 36px; }
+  .scan-step { display: flex; align-items: center; gap: 10px; }
+  .scan-step .sdot { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border-soft);
+    display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; color: var(--text-faint); transition: all 0.4s var(--ease); flex-shrink: 0; }
+  .scan-step .slabel { font-size: 0.8rem; color: var(--text-faint); transition: color 0.4s; white-space: nowrap; }
+  .scan-step.active .sdot { border-color: var(--orange); background: var(--orange); color: #1a0e08; box-shadow: 0 0 16px rgba(217,119,87,0.5); }
+  .scan-step.active .slabel { color: var(--text); }
+  .scan-step.done .sdot { border-color: var(--teal); background: rgba(95,214,200,0.15); color: var(--teal); }
+  .scan-step.done .slabel { color: var(--text-soft); }
+  .scan-line { width: 40px; height: 1.5px; background: var(--border-soft); margin: 0 8px; transition: background 0.4s; }
+  .scan-line.lit { background: var(--orange); }
+
+  .scan-view { flex: 1; display: none; flex-direction: column; animation: fade-up 0.5s var(--ease); }
+  .scan-view.active { display: flex; }
+  @keyframes fade-up { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+
+  /* upload zone */
+  .drop-zone {
+    flex: 1; border: 1.5px dashed rgba(217,119,87,0.3); border-radius: var(--r-lg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px; cursor: pointer; transition: all 0.3s; position: relative;
+    background: rgba(217,119,87,0.02);
+  }
+  .drop-zone:hover, .drop-zone.dragover { border-color: var(--orange); background: rgba(217,119,87,0.06); }
+  .drop-zone .dz-icon { width: 64px; height: 64px; margin-bottom: 20px; border-radius: 50%;
+    background: rgba(217,119,87,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; }
+  .drop-zone .dz-icon svg { width: 30px; height: 30px; stroke: var(--orange); fill: none; stroke-width: 1.8; }
+  .drop-zone h4 { font-family: 'Bricolage Grotesque'; font-size: 1.2rem; margin-bottom: 8px; color: var(--text); }
+  .drop-zone p { color: var(--text-soft); font-size: 0.9rem; }
+  .drop-zone .dz-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--text-faint); margin-top: 16px; letter-spacing: 0.05em; }
+  input[type=file] { display: none; }
+
+  .preview-frame {
+    width: 100%; max-width: 320px; margin: 0 auto 24px; aspect-ratio: 1; border-radius: var(--r-md);
+    overflow: hidden; background: #000; position: relative; border: 1px solid var(--border-soft);
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
   }
-  .check-circle::after {
-    content: '';
-    width: 5px; height: 9px;
-    border: solid white;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg) translateY(-1px);
-  }
+  .preview-frame img { width: 100%; height: 100%; object-fit: contain; }
+  .preview-frame .corner { position: absolute; width: 22px; height: 22px; border: 2px solid var(--orange); }
+  .preview-frame .corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .preview-frame .corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .preview-frame .corner.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+  .preview-frame .corner.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+  .scan-beam { position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    box-shadow: 0 0 16px var(--orange); top: 0; opacity: 0; }
+  .scanning .scan-beam { opacity: 1; animation: beam-move 1.8s ease-in-out infinite; }
+  @keyframes beam-move { 0%{top:2%;} 50%{top:96%;} 100%{top:2%;} }
 
-  .pipeline-badges {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-  .badge {
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--text-soft);
-    font-weight: 500;
-  }
-  .badge.active {
-    background: var(--brand-soft);
-    color: var(--brand-hover);
-  }
+  .heatmap-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
+  .heatmap-layer.show { opacity: 1; }
 
-  .result-block { text-align: center; margin-top: 16px; }
-  .confidence { font-size: 16px; font-weight: 600; margin-top: 8px; }
-  .confidence-value { color: var(--brand); }
-  .legend-text { font-size: 12px; color: var(--text-soft); margin-top: 6px; margin-bottom: 18px; }
-  .disclaimer {
-    font-size: 11px;
-    color: var(--text-faint);
-    text-align: center;
-    margin-top: 12px;
-    line-height: 1.5;
-  }
+  /* Mode tabs */
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 26px; background: rgba(255,255,255,0.03);
+    padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); }
+  .mode-tab { flex: 1; padding: 11px 14px; border: none; background: transparent; color: var(--text-soft);
+    font-family: inherit; font-size: 0.9rem; font-weight: 600; border-radius: 8px; cursor: pointer;
+    transition: all 0.25s; }
+  .mode-tab:hover { color: var(--text); }
+  .mode-tab.active { background: rgba(217,119,87,0.16); color: var(--orange); }
+  .bulk-note { font-size: 0.74rem; color: var(--text-faint); margin-top: 18px; line-height: 1.6;
+    text-align: center; max-width: 460px; margin-left: auto; margin-right: auto; }
 
-  #screen-checking {
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 80px 32px;
-  }
-  .checking-spinner {
-    width: 56px; height: 56px;
-    border: 3px solid var(--brand-tint);
-    border-top-color: var(--brand);
-    border-radius: 50%;
-    animation: spin 0.9s linear infinite;
-    margin-bottom: 24px;
-  }
-  .checking-title {
-    font-size: 18px; font-weight: 600;
-    color: var(--text); margin-bottom: 8px;
-  }
-  .checking-sub {
-    font-size: 13px; color: var(--text-soft);
-    line-height: 1.5; max-width: 260px;
-  }
+  /* Bulk progress */
+  .bulk-progress-track { width: 100%; max-width: 360px; height: 8px; background: rgba(255,255,255,0.08);
+    border-radius: 99px; overflow: hidden; margin: 22px auto 0; }
+  .bulk-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg,var(--orange),#F0905F);
+    border-radius: 99px; transition: width 0.4s; }
 
-  .spinner {
-    width: 18px; height: 18px;
-    border: 2.5px solid rgba(255,255,255,0.3);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
+  /* Bulk summary cards */
+  .bulk-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 22px; }
+  .bsum-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; padding: 18px 14px; text-align: center; }
+  .bsum-card .bv { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.9rem; font-weight: 700; line-height: 1; }
+  .bsum-card .bk { font-size: 0.76rem; color: var(--text-faint); margin-top: 7px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .bsum-card.ich .bv { color: var(--danger); }
+  .bsum-card.normal .bv { color: var(--teal); }
+  .bsum-card.total .bv { color: var(--text); }
+
+  /* Bulk table */
+  .bulk-table-wrap { max-height: 380px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; margin-bottom: 20px; }
+  .bulk-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .bulk-table thead th { position: sticky; top: 0; background: #0F1422; color: var(--text-soft);
+    text-align: left; padding: 12px 14px; font-weight: 600; font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.05em; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .bulk-table tbody td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-soft); }
+  .bulk-table tbody tr:last-child td { border-bottom: none; }
+  .bulk-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .bulk-table .fn { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text); word-break: break-all; }
+  .pred-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; }
+  .pred-pill.ich { background: rgba(255,84,112,0.15); color: var(--danger); }
+  .pred-pill.normal { background: rgba(95,214,200,0.13); color: var(--teal); }
+
+  .file-chip { display: inline-flex; align-items: center; gap: 10px; margin: 0 auto 20px;
+    background: rgba(217,119,87,0.1); border: 1px solid var(--border); padding: 8px 16px;
+    border-radius: 100px; font-size: 0.85rem; color: var(--orange-bright);
+    font-family: 'JetBrains Mono', monospace; }
+
+  .scan-actions { display: flex; gap: 12px; margin-top: auto; flex-wrap: wrap; }
+  /* dua tombol per baris dengan lebar sama; tombol terakhir yang sendirian
+     otomatis melebar penuh */
+  .scan-actions .btn { flex: 1 1 calc(50% - 6px); min-width: 150px; }
+  .btn-sm { padding: 13px 20px; font-size: 0.92rem; }
+  .btn-teal { background: var(--teal); color: #04201c; box-shadow: 0 10px 30px -12px rgba(95,214,200,0.6); }
+  .btn-teal:hover { background: #7ce0d3; transform: translateY(-2px); }
+
+  .spinner { width: 18px; height: 18px; border: 2.5px solid rgba(26,14,8,0.3);
+    border-top-color: #1a0e08; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* analyzing view */
+  .analyzing-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .radar { width: 120px; height: 120px; border-radius: 50%; border: 1px solid var(--border);
+    position: relative; margin-bottom: 30px; }
+  .radar::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(217,119,87,0.4) 60deg, transparent 90deg);
+    animation: spin 1.4s linear infinite; }
+  .radar::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: var(--orange);
+    box-shadow: 0 0 16px var(--orange); }
+  .analyzing-wrap h3 { font-size: 1.4rem; margin-bottom: 10px; }
+  .analyzing-wrap p { color: var(--text-soft); font-size: 0.92rem; max-width: 320px; }
+  .analyzing-log { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--teal);
+    margin-top: 20px; min-height: 18px; }
+
+  /* result badges & status */
+  .stage-badges { display: flex; gap: 8px; justify-content: center; margin-bottom: 26px; flex-wrap: wrap; }
+  .sbadge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; padding: 6px 12px;
+    border-radius: 100px; background: rgba(155,166,188,0.08); color: var(--text-faint);
+    border: 1px solid var(--border-soft); }
+  .sbadge.on { background: rgba(217,119,87,0.12); color: var(--orange); border-color: var(--border); }
+  .sbadge.skip { opacity: 0.5; text-decoration: line-through; }
+
+  .verdict { display: flex; gap: 16px; align-items: flex-start; padding: 22px 24px; border-radius: var(--r-md);
+    margin-bottom: 24px; border: 1px solid var(--border-soft); }
+  .verdict.positive { background: rgba(255,84,112,0.08); border-color: rgba(255,84,112,0.3); }
+  .verdict.negative { background: rgba(95,214,200,0.08); border-color: rgba(95,214,200,0.3); }
+  .verdict .vi { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; }
+  .verdict.positive .vi { background: rgba(255,84,112,0.2); }
+  .verdict.negative .vi { background: rgba(95,214,200,0.2); }
+  .verdict .vi svg { width: 22px; height: 22px; fill: none; stroke-width: 2; }
+  .verdict.positive .vi svg { stroke: var(--danger); }
+  .verdict.negative .vi svg { stroke: var(--teal); }
+  .verdict .vt strong { display: block; font-size: 1.05rem; color: var(--text); margin-bottom: 3px; }
+  .verdict .vt span { font-size: 0.88rem; color: var(--text-soft); }
+
+  .confidence-block { text-align: center; margin-bottom: 24px; }
+  .confidence-block .cnum { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 3rem;
+    line-height: 1; }
+  .confidence-block .clbl { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); margin-top: 8px; }
+  .contrast-readout { display: flex; justify-content: center; gap: 28px; margin: 18px 0 26px; }
+  .contrast-readout .cr { text-align: center; }
+  .contrast-readout .cr .crv { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 1.6rem; color: var(--text); }
+  .contrast-readout .cr .crl { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem;
+    color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+  .contrast-arrow { display: flex; align-items: center; color: var(--orange); font-size: 1.3rem; }
+
+  .disclaimer-line { font-size: 0.78rem; color: var(--text-faint); text-align: center; margin-top: 18px;
+    line-height: 1.5; border-top: 1px solid var(--border-soft); padding-top: 18px; }
+
+  /* ---------- Blok informasi hasil: area anatomi & rekomendasi ---------- */
+  .info-title { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint);
+    margin: 0 0 8px; }
+  .info-body { background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .info-row { display: flex; justify-content: space-between; gap: 14px;
+    padding: 6px 0; font-size: 0.86rem; border-bottom: 1px dashed var(--border-soft); }
+  .info-row:last-of-type { border-bottom: none; }
+  .info-k { color: var(--text-faint); flex-shrink: 0; }
+  .info-v { color: var(--text); text-align: right; font-weight: 600; }
+  .info-note { font-size: 0.75rem; color: var(--text-faint); line-height: 1.55;
+    margin: 10px 0 0; }
+  .rek-list { margin: 0; padding-left: 18px; }
+  .rek-list li { font-size: 0.86rem; line-height: 1.6; color: var(--text-soft);
+    margin-bottom: 6px; }
+  .rek-list li:last-child { margin-bottom: 0; }
+  .print-only { display: none; }
+
+  /* ---------- Tampilan CETAK (masukan ahli: tombol cetak hasil) ----------
+     Saat dicetak hanya kartu hasil yang ikut: navigasi, tombol, dan bagian
+     pemasaran disembunyikan, warna dibalik agar hemat tinta dan terbaca. */
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff !important; color: #111 !important; }
+    header, footer, nav, .mode-tabs, .scan-actions, .scan-steps,
+    #scanSteps, .hero, .section-marketing, .disclaimer-line + footer { display: none !important; }
+    .scan-view:not(.active) { display: none !important; }
+    .print-only { display: block !important; }
+    .info-body, .verdict, .preview-frame {
+      background: #fff !important; border: 1px solid #bbb !important;
+      box-shadow: none !important; }
+    .info-k, .info-note, .clbl { color: #444 !important; }
+    .info-v, .cnum, .vt strong { color: #111 !important; }
+    .rek-list li { color: #222 !important; }
+    img { max-width: 82mm !important; height: auto !important; }
+    .disclaimer-line { color: #333 !important; border-top: 1px solid #bbb !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--border-soft); padding: 70px 0 40px; margin-top: 60px;
+    background: linear-gradient(180deg, transparent, rgba(16,22,42,0.4)); }
+  .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 48px; margin-bottom: 50px; }
+  .footer-about .logo { margin-bottom: 18px; }
+  .footer-about p { color: var(--text-soft); font-size: 0.92rem; max-width: 320px; }
+  .footer-col h5 { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text-faint); margin-bottom: 18px; }
+  .footer-col a { display: block; color: var(--text-soft); text-decoration: none; font-size: 0.92rem;
+    margin-bottom: 12px; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--orange); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center;
+    padding-top: 30px; border-top: 1px solid var(--border-soft); flex-wrap: wrap; gap: 16px; }
+  .footer-bottom p { font-size: 0.84rem; color: var(--text-faint); }
+  .footer-bottom .badge-row { display: flex; gap: 10px; }
+  .footer-bottom .fb { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-faint);
+    border: 1px solid var(--border-soft); padding: 4px 10px; border-radius: 6px; }
+
+  /* ---------- Intro / Big Bang ---------- */
+  .intro-active { overflow: hidden; }
+  #intro {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(ellipse at center, #0d1326 0%, #080B14 70%);
+    transition: opacity 0.85s ease;
+  }
+  #introCanvas { display: block; width: 100%; height: 100%; }
+  .intro-title {
+    position: absolute; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 5vw, 3.4rem); letter-spacing: 0.18em; color: #F0905F;
+    text-shadow: 0 0 40px rgba(240,144,95,0.7); opacity: 0; pointer-events: none; white-space: nowrap;
+  }
+  .intro-skip {
+    position: fixed; bottom: 26px; right: 26px; z-index: 10000;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; letter-spacing: 0.06em;
+    color: var(--text-faint); background: rgba(20,27,48,0.6); border: 1px solid var(--border-soft);
+    padding: 9px 16px; border-radius: 100px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; backdrop-filter: blur(10px); transition: all 0.25s;
+  }
+  .intro-skip:hover { color: var(--text); border-color: var(--border); }
+  body.site-reveal nav, body.site-reveal main, body.site-reveal footer {
+    animation: site-in 0.9s var(--ease) both;
+  }
+  @keyframes site-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- Reveal animation ---------- */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal.d1 { transition-delay: 0.1s; } .reveal.d2 { transition-delay: 0.2s; }
+  .reveal.d3 { transition-delay: 0.3s; } .reveal.d4 { transition-delay: 0.4s; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 60px; }
+    .hero-visual { order: -1; max-width: 380px; margin: 0 auto; }
+    .dataset-grid { grid-template-columns: 1fr; gap: 40px; }
+    .results-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .tutorial-steps { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  }
+  @media (max-width: 720px) {
+    .nav-links { position: fixed; top: 0; right: 0; bottom: 0; width: 280px; flex-direction: column;
+      align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 100px 32px 32px;
+      background: rgba(11,15,28,0.97); backdrop-filter: blur(20px); transform: translateX(100%);
+      transition: transform 0.4s var(--ease); border-left: 1px solid var(--border-soft); }
+    .nav-links.open { transform: translateX(0); }
+    .nav-links a { font-size: 1.05rem; padding: 8px 0; }
+    .nav-links .nav-cta { margin-top: 12px; }
+    .nav-toggle { display: flex; z-index: 101; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .stat-cell:nth-child(2) { border-right: none; }
+    .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--border-soft); }
+    .pipeline-flow { grid-template-columns: 1fr; }
+    .arch-stages { flex-direction: column; }
+    .arch-arrow { transform: rotate(90deg); padding: 8px 0; justify-content: center; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .section { padding: 80px 0; }
+    .scanner-body { padding: 26px; }
+    .scan-step .slabel { display: none; }
+    .compare-bar-row .cn { width: 130px; font-size: 0.82rem; }
+  }
 </style>
 </head>
-<body>
+<body class="intro-active">
 
-<div class="phone">
-  <div class="topbar">
-    <div class="brand brand-hidden" id="brand-logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 4 C8 4, 5 7, 5 11 C3.5 11.5, 3 13, 4 14.5 C4 17, 6 19, 9 19 C 10 20, 14 20, 15 19 C18 19, 20 17, 20 14.5 C21 13, 20.5 11.5, 19 11 C19 7, 16 4, 12 4 Z"/>
-        <path d="M12 4 V19"/>
-      </svg>
-      <span>Synapse</span>
-    </div>
-    <div class="menu-icon"><span></span><span></span><span></span></div>
-  </div>
-
-  <div class="screen active" id="screen-intro">
-    <div class="intro-stage">
-      <div class="intro-brain">
-        <svg viewBox="0 0 120 100" fill="none" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M 60 18 C 45 18, 30 25, 26 38 C 18 40, 16 52, 24 58 C 22 70, 32 82, 44 82 C 47 86, 57 86, 60 82 L 60 18 Z"/>
-          <path d="M 60 18 C 75 18, 90 25, 94 38 C 102 40, 104 52, 96 58 C 98 70, 88 82, 76 82 C 73 86, 63 86, 60 82 L 60 18 Z"/>
-          <circle cx="38" cy="42" r="2.5" fill="#D97757"/>
-          <circle cx="82" cy="42" r="2.5" fill="#D97757"/>
-          <circle cx="60" cy="60" r="2.5" fill="#D97757"/>
-        </svg>
-      </div>
-      <div class="intro-wordmark">Synapse</div>
-    </div>
-    <div class="intro-tagline">AI-Powered ICH Detection</div>
-    <p class="intro-desc">
-      Sistem AI dua tahap untuk meningkatkan kontras citra CT scan otak berkualitas rendah dan mendeteksi perdarahan intrakranial menggunakan CLAHE dan MobileNetV4.
-    </p>
-    <button class="btn btn-brand intro-btn" onclick="startApp()">Mulai Deteksi</button>
-  </div>
-
-  <div class="screen" id="screen-upload">
-    <h1>Diagnosis Perdarahan Intrakranial</h1>
-    <div class="label">Upload CT-Scan Kepala Anda:</div>
-    <label for="file-input" class="file-zone">
-      <div class="file-zone-row">
-        <div class="file-icon"></div>
-        <span>Pilih Berkas CT-Scan...</span>
-      </div>
-      <div class="file-name" id="file-name"></div>
-    </label>
-    <input type="file" id="file-input" accept="image/*">
-    <button class="btn btn-brand" id="btn-upload" disabled>Upload</button>
-    <button class="btn btn-success" id="btn-process" disabled>Proses Deteksi</button>
-    <div class="footer-text">Didukung oleh <strong>CLAHE & MobileNetV4</strong></div>
-    <div class="preview-container" id="preview-1">
-      <span class="preview-placeholder">Preview muncul setelah upload</span>
-    </div>
-  </div>
-
-  <div class="screen" id="screen-checking">
-    <div class="checking-spinner"></div>
-    <div class="checking-title">Memeriksa Kualitas Citra</div>
-    <div class="checking-sub">Sistem sedang menentukan apakah citra perlu ditingkatkan dengan CLAHE atau langsung dideteksi.</div>
-  </div>
-
-  <div class="screen" id="screen-clahe">
-    <h1>Enhancement CLAHE Selesai</h1>
-    <div class="pipeline-badges">
-      <span class="badge active">1. Quality Check</span>
-      <span class="badge active">2. CLAHE</span>
-      <span class="badge">3. Deteksi</span>
-    </div>
-    <div class="status-card">
-      <div class="check-circle"></div>
-      <div>Proses peningkatan kontras dengan CLAHE telah selesai. Skor kontras meningkat dari <strong id="contrast-before">—</strong> menjadi <strong id="contrast-after">—</strong>.</div>
-    </div>
-    <div class="preview-container" id="preview-2"></div>
-    <button class="btn btn-brand" id="btn-detect" style="margin-top: 20px;">Deteksi Perdarahan</button>
-    <button class="btn btn-outline" id="btn-download">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="7 10 12 15 17 10"/>
-        <line x1="12" y1="15" x2="12" y2="3"/>
-      </svg>
-      Unduh Hasil CLAHE
-    </button>
-    <div class="footer-text">Didukung oleh <strong>CLAHE & MobileNetV4</strong></div>
-  </div>
-
-  <div class="screen" id="screen-result">
-    <h1>Hasil Deteksi</h1>
-    <div class="pipeline-badges" id="result-badges"></div>
-    <div class="status-card" id="result-status">
-      <div class="check-circle"></div>
-      <div id="result-text">Deteksi menunjukkan adanya perdarahan intrakranial (ICH).</div>
-    </div>
-    <div class="preview-container" id="preview-3">
-      <div class="heatmap" id="heatmap"></div>
-    </div>
-    <div class="result-block">
-      <div class="confidence">Tingkat Keyakinan: <span class="confidence-value" id="confidence">92.5%</span></div>
-      <div class="legend-text" id="legend">Area merah menunjukkan lokasi perdarahan.</div>
-    </div>
-    <button class="btn btn-success" id="btn-reset">Buat Diagnosa Baru</button>
-    <div class="disclaimer">
-      Penafsiran medis lebih lanjut diperlukan setelah konsultasi dengan dokter ahli.
-    </div>
-    <div class="footer-text">Didukung oleh <strong>CLAHE & MobileNetV4</strong></div>
-  </div>
+<!-- INTRO: constellation → brain → big bang -->
+<div id="intro">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro-title" id="introTitle">SYNAPSE</div>
+  <button class="intro-skip" id="introSkip">LEWATI
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </button>
 </div>
 
-<script>
-  // Connected to live Hugging Face Spaces backend
-  const API_ENDPOINT = "https://nathong-synapse-backend.hf.space";
-  const QUALITY_THRESHOLD = 45;
+<!-- Cosmic background -->
+<canvas id="starfield"></canvas>
+<div class="bg-glow g1"></div>
+<div class="bg-glow g2"></div>
+<div class="bg-glow g3"></div>
+<div class="grid-overlay"></div>
 
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 5 C11 5, 7 9, 7 14 C5 14.5, 4.5 16.5, 6 18 C6 21.5, 9 24.5, 12.5 24.5 C13.5 26, 18.5 26, 19.5 24.5 C23 24.5, 26 21.5, 26 18 C27.5 16.5, 27 14.5, 25 14 C25 9, 21 5, 16 5 Z" stroke="#D97757" stroke-width="1.6"/>
+          <path d="M16 5 V24.5" stroke="#D97757" stroke-width="1.6"/>
+          <circle cx="11" cy="13" r="1.6" fill="#D97757"/>
+          <circle cx="21" cy="13" r="1.6" fill="#D97757"/>
+          <circle cx="16" cy="18" r="1.6" fill="#5FD6C8"/>
+        </svg>
+      </span>
+      Synapse
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#cara-kerja">Cara Kerja</a>
+      <a href="#dataset">Dataset</a>
+      <a href="#arsitektur">Arsitektur</a>
+      <a href="#hasil">Hasil</a>
+      <a href="#tutorial">Tutorial</a>
+      <a href="#scanner" class="nav-cta">Mulai Deteksi</a>
+    </div>
+    <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          SYS.STATUS — OPERATIONAL
+        </div>
+        <h1>Deteksi Perdarahan Otak dengan <span class="grad">Kecerdasan Buatan</span></h1>
+        <p class="lead">Synapse adalah sistem AI dua tahap yang meningkatkan kualitas citra CT scan otak yang buram, lalu mendeteksi perdarahan intrakranial secara otomatis — dalam hitungan detik.</p>
+        <div class="hero-actions">
+          <a href="#scanner" class="btn btn-primary">
+            Coba Deteksi Sekarang
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#cara-kerja" class="btn btn-ghost">Pelajari Sistem</a>
+        </div>
+        <div class="hero-floatchips">
+          <div class="float-chip">
+            <div class="num"><span class="accent">0.966</span></div>
+            <div class="lbl">Test AUC</div>
+          </div>
+          <div class="float-chip">
+            <div class="num">50<span class="accent">K</span></div>
+            <div class="lbl">Citra Training</div>
+          </div>
+          <div class="float-chip">
+            <div class="num">&lt;1<span class="accent">s</span></div>
+            <div class="lbl">Waktu Inferensi</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="brain-stage">
+          <div class="hud-label hud-tl"><span class="tick"></span>NEURAL.SCAN</div>
+          <div class="hud-label hud-br">DET.ENGINE<span class="tick"></span></div>
+          <div class="brain-glow-bg"></div>
+          <div class="brain-ring"></div>
+          <div class="brain-ring r2"></div>
+          <div class="brain-core">
+            <svg viewBox="0 0 200 200" id="brainSvg">
+              <!-- edges + nodes injected by JS -->
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <section class="stats-strip">
+    <div class="stats-row wrap" style="padding:0;">
+      <div class="stat-cell reveal"><div class="v" data-count="96.6" data-suffix="%">0%</div><div class="k">Akurasi Deteksi (AUC)</div></div>
+      <div class="stat-cell reveal d1"><div class="v" data-count="50000" data-suffix="">0</div><div class="k">Citra CT Scan</div></div>
+      <div class="stat-cell reveal d2"><div class="v" data-count="3" data-suffix=" Tahap">0</div><div class="k">Pipeline Sistem</div></div>
+      <div class="stat-cell reveal d3"><div class="v" data-count="4" data-suffix="">0</div><div class="k">Arsitektur Diuji</div></div>
+    </div>
+  </section>
+
+  <!-- CARA KERJA / PIPELINE -->
+  <section class="section" id="cara-kerja">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Cara Kerja</span>
+        <h2 class="section-title">Tiga tahap menuju diagnosis</h2>
+        <p class="section-sub">Setiap citra CT scan melewati pipeline cerdas yang memastikan kualitas gambar optimal sebelum dianalisis oleh model AI.</p>
+      </div>
+
+      <div class="pipeline-flow">
+        <div class="pipe-card reveal">
+          <div class="pipe-num">TAHAP 01</div>
+          <div class="pipe-icon">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </div>
+          <h3>Quality Gate</h3>
+          <p>Sistem mengukur ketajaman (variance of Laplacian) dan kontras citra untuk menentukan apakah gambar perlu ditingkatkan.</p>
+          <span class="pipe-tag">VAR-LAPLACIAN + STD-DEV</span>
+        </div>
+        <div class="pipe-card reveal d1">
+          <div class="pipe-num">TAHAP 02</div>
+          <div class="pipe-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 14c0-4 4-8 8-8s8 4 8 8"/><path d="M4 14h16"/><path d="M8 18l2-2 2 2 2-2 2 2"/></svg>
+          </div>
+          <h3>Enhancement CLAHE</h3>
+          <p>Jika citra buram, algoritma CLAHE meningkatkan kontras lokal secara adaptif tanpa memperkuat noise berlebihan.</p>
+          <span class="pipe-tag">CLIP=2.0 · TILE 8×8</span>
+        </div>
+        <div class="pipe-card reveal d2">
+          <div class="pipe-num">TAHAP 03</div>
+          <div class="pipe-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3 C8 3 5 6 5 10 C3.5 10.4 3 12 4 13 C4 16 6.5 18 9 18 C10 19.5 14 19.5 15 18 C17.5 18 20 16 20 13 C21 12 20.5 10.4 19 10 C19 6 16 3 12 3 Z"/><path d="M12 3v15"/></svg>
+          </div>
+          <h3>Deteksi AI</h3>
+          <p>Model MobileNetV4 hasil fine-tuning mengklasifikasikan citra: ada perdarahan intrakranial atau tidak, lengkap dengan tingkat keyakinan.</p>
+          <span class="pipe-tag">MOBILENETV4-HYBRID-L</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATASET -->
+  <section class="section" id="dataset">
+    <div class="wrap">
+      <div class="dataset-grid">
+        <div class="reveal">
+          <span class="eyebrow">Sumber Data</span>
+          <h2 class="section-title">Dilatih pada data klinis nyata</h2>
+          <p class="section-sub" style="margin-bottom:36px;">Model dilatih menggunakan dataset RSNA Intracranial Hemorrhage Detection — salah satu dataset CT scan otak terbesar di dunia.</p>
+          <ul class="data-points">
+            <li>
+              <span class="di"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+              <span class="dt"><strong>752.803 slice CT scan</strong><span>Diambil dari kompetisi RSNA 2019 (Radiological Society of North America).</span></span>
+            </li>
+            <li>
+              <span class="di"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></span>
+              <span class="dt"><strong>Balanced sampling 50.000 citra</strong><span>25.000 positif + 25.000 negatif untuk mencegah bias model terhadap kelas mayoritas.</span></span>
+            </li>
+            <li>
+              <span class="di"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg></span>
+              <span class="dt"><strong>Brain window (WL=40, WW=80)</strong><span>Windowing DICOM standar radiologi, di-resize ke 224×224 piksel.</span></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="data-viz-card reveal d1">
+          <h3 style="font-size:1.2rem;margin-bottom:6px;">Komposisi Dataset</h3>
+          <div class="ch-sub mono" style="font-size:0.72rem;color:var(--text-faint);letter-spacing:0.08em;text-transform:uppercase;">Balanced 1:1 · Stratified Split</div>
+          <div class="balance-bar">
+            <div class="pos">50% POSITIF</div>
+            <div class="neg">50% NEGATIF</div>
+          </div>
+          <div class="balance-legend">
+            <span>25.000 perdarahan</span>
+            <span>25.000 tanpa perdarahan</span>
+          </div>
+
+          <div class="split-rows">
+            <div class="split-row">
+              <span class="name">TRAIN</span>
+              <span class="track"><span class="fill" style="width:70%"></span></span>
+              <span class="val">34.998</span>
+            </div>
+            <div class="split-row">
+              <span class="name">VAL</span>
+              <span class="track"><span class="fill" style="width:15%"></span></span>
+              <span class="val">7.502</span>
+            </div>
+            <div class="split-row">
+              <span class="name">TEST</span>
+              <span class="track"><span class="fill" style="width:15%"></span></span>
+              <span class="val">7.500</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARSITEKTUR -->
+  <section class="section" id="arsitektur">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Arsitektur Sistem</span>
+        <h2 class="section-title">Pipeline dua tahap, dibandingkan secara ilmiah</h2>
+        <p class="section-sub">Kami menguji empat arsitektur CNN modern untuk menemukan yang paling akurat dalam mendeteksi perdarahan intrakranial.</p>
+      </div>
+
+      <!-- System diagram -->
+      <div class="arch-diagram reveal">
+        <div class="arch-scanline"></div>
+        <div class="arch-stages">
+          <div class="arch-stage">
+            <div class="arch-box">
+              <div class="ai"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg></div>
+              <h4>Input CT Scan</h4>
+              <p>Citra DICOM / PNG otak</p>
+            </div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-stage">
+            <div class="arch-box">
+              <div class="ai"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+              <h4>Quality Gate</h4>
+              <p>Cek blur & kontras</p>
+            </div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-stage">
+            <div class="arch-box">
+              <div class="ai"><svg viewBox="0 0 24 24"><path d="M4 14c0-4 4-8 8-8s8 4 8 8M4 14h16M8 18l2-2 2 2 2-2 2 2"/></svg></div>
+              <h4>CLAHE</h4>
+              <p>Enhancement adaptif</p>
+            </div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-stage">
+            <div class="arch-box" style="border-color:var(--orange);background:rgba(217,119,87,0.08);">
+              <div class="ai" style="background:rgba(217,119,87,0.2);"><svg viewBox="0 0 24 24"><path d="M12 3 C8 3 5 6 5 10 C3.5 10.4 3 12 4 13 C4 16 6.5 18 9 18 C10 19.5 14 19.5 15 18 C17.5 18 20 16 20 13 C21 12 20.5 10.4 19 10 C19 6 16 3 12 3 ZM12 3v15"/></svg></div>
+              <h4>MobileNetV4</h4>
+              <p>Klasifikasi biner</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model comparison -->
+      <div class="reveal d1">
+        <h3 style="font-size:1.35rem;margin-bottom:6px;">Perbandingan Varian MobileNetV4</h3>
+        <p class="mono" style="font-size:0.74rem;color:var(--text-faint);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:32px;">Validation AUC · Dari 224px ke 384px Native</p>
+        <div class="model-compare" id="modelCompare">
+          <div class="compare-bar-row">
+            <div class="cn"><b>MobileNetV4-Small</b><span class="pcount">2.5M · 224px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9546">0.9546</div></div>
+          </div>
+          <div class="compare-bar-row">
+            <div class="cn"><b>MobileNetV4-Medium</b><span class="pcount">9M · 224px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9554">0.9554</div></div>
+          </div>
+          <div class="compare-bar-row">
+            <div class="cn"><b>Hybrid-L · 384 upscale</b><span class="pcount">37M · 224→384</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9502">0.9502</div></div>
+          </div>
+          <div class="compare-bar-row">
+            <div class="cn"><b>Hybrid-L · 384 native</b><span class="pcount">37M · 384px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9570">0.9570</div></div>
+          </div>
+          <div class="compare-bar-row">
+            <div class="cn"><b>Hybrid-L · 384 + reg</b><span class="pcount">37M · final</span><span class="winner-tag">MODEL FINAL</span></div>
+            <div class="compare-track"><div class="compare-fill win" data-w="0.9608">0.9608</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HASIL -->
+  <section class="section" id="hasil">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Hasil Penelitian</span>
+        <h2 class="section-title">Performa yang terukur</h2>
+        <p class="section-sub">Hasil eksperimen menunjukkan akurasi yang kompetitif dengan penelitian terpublikasi, serta temuan menarik tentang efisiensi data.</p>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-card reveal">
+          <h3>Learning Curve</h3>
+          <div class="ch-sub">Validation AUC vs Ukuran Dataset</div>
+          <svg class="chart-svg" id="learningChart" viewBox="0 0 520 300"></svg>
+        </div>
+        <div class="result-card reveal d1">
+          <h3>Metrik Final</h3>
+          <div class="ch-sub">MobileNetV4-Hybrid-L · Test Set (6.000 citra)</div>
+          <div class="metric-cards">
+            <div class="metric-cell">
+              <span class="ml">ROC AUC</span>
+              <span class="mv">0.966</span>
+            </div>
+            <div class="metric-cell">
+              <span class="ml">Sensitivity</span>
+              <span class="mv">91.2<small>%</small></span>
+            </div>
+            <div class="metric-cell">
+              <span class="ml">Specificity</span>
+              <span class="mv">89.4<small>%</small></span>
+            </div>
+            <div class="metric-cell">
+              <span class="ml">Akurasi</span>
+              <span class="mv">90.3<small>%</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-banner reveal d2">
+        <span class="ii"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/><path d="M9 21h6"/></svg></span>
+        <p><b>Temuan utama:</b> Pada resolusi 224, seluruh varian MobileNetV4 mencapai plateau di sekitar ~0.955. Dengan meregenerasi dataset ke <b>resolusi native 384</b> (dari DICOM 512×512) ditambah regularisasi yang tepat, MobileNetV4-Hybrid-Large melonjak ke <b>0.9608</b> (validasi) dan <b>0.9656</b> pada test set. Ini menunjukkan <b>resolusi citra</b>, bukan sekadar ukuran model, yang menjadi kunci performa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUTORIAL -->
+  <section class="section" id="tutorial">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Tutorial</span>
+        <h2 class="section-title">Cara menggunakan Synapse</h2>
+        <p class="section-sub">Dirancang agar mudah digunakan oleh siapa saja, bahkan tanpa latar belakang teknis.</p>
+      </div>
+      <div class="tutorial-steps">
+        <div class="tut-step reveal">
+          <div class="tnum">01</div>
+          <h4>Unggah Citra</h4>
+          <p>Pilih atau seret berkas CT scan otak (format gambar) ke area unggah pada scanner.</p>
+        </div>
+        <div class="tut-step reveal d1">
+          <div class="tnum">02</div>
+          <h4>Analisis Kualitas</h4>
+          <p>Sistem otomatis memeriksa kualitas citra dan menerapkan CLAHE bila diperlukan.</p>
+        </div>
+        <div class="tut-step reveal d2">
+          <div class="tnum">03</div>
+          <h4>Proses Deteksi</h4>
+          <p>Model AI menganalisis citra dan menentukan ada-tidaknya perdarahan intrakranial.</p>
+        </div>
+        <div class="tut-step reveal d3">
+          <div class="tnum">04</div>
+          <h4>Lihat Hasil</h4>
+          <p>Tingkat keyakinan dan visualisasi ditampilkan. Konsultasikan ke dokter untuk diagnosis final.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCANNER (DETECTION APP) -->
+  <section class="scanner-section" id="scanner">
+    <div class="wrap">
+      <div class="reveal" style="text-align:center;margin-bottom:50px;">
+        <span class="eyebrow" style="justify-content:center;">Live Scanner</span>
+        <h2 class="section-title">Coba sistem deteksi</h2>
+        <p class="section-sub" style="margin:0 auto;">Unggah citra CT scan otak untuk melihat pipeline Synapse bekerja secara langsung.</p>
+      </div>
+
+      <div class="scanner-shell reveal d1">
+        <div class="scanner-header">
+          <div class="sh-left">
+            <div class="sh-dots"><span></span><span></span><span></span></div>
+            <span class="sh-title">synapse://detection-engine</span>
+          </div>
+          <div class="scanner-status"><span class="sd"></span>READY</div>
+        </div>
+
+        <div class="scanner-body">
+          <!-- MODE TABS -->
+          <div class="mode-tabs" id="modeTabs">
+            <button class="mode-tab active" data-mode="single">Deteksi Tunggal</button>
+            <button class="mode-tab" data-mode="bulk">Validasi Massal (Bulk)</button>
+          </div>
+
+          <!-- progress steps -->
+          <div class="scan-steps" id="scanSteps">
+            <div class="scan-step active" data-step="upload"><span class="sdot">1</span><span class="slabel">Unggah</span></div>
+            <span class="scan-line"></span>
+            <div class="scan-step" data-step="quality"><span class="sdot">2</span><span class="slabel">Kualitas</span></div>
+            <span class="scan-line"></span>
+            <div class="scan-step" data-step="detect"><span class="sdot">3</span><span class="slabel">Deteksi</span></div>
+            <span class="scan-line"></span>
+            <div class="scan-step" data-step="result"><span class="sdot">4</span><span class="slabel">Hasil</span></div>
+          </div>
+
+          <!-- VIEW: Upload -->
+          <div class="scan-view active" id="view-upload">
+            <label for="fileInput" class="drop-zone" id="dropZone">
+              <span class="dz-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/></svg>
+              </span>
+              <h4>Seret berkas CT scan ke sini</h4>
+              <p>atau klik untuk memilih dari perangkat</p>
+              <!-- Daftar format HARUS sama dengan ALLOWED_FORMATS di app.py -->
+              <span class="dz-hint">FORMAT: PNG · JPG · BMP · TIFF · MAKS 10 MB</span>
+            </label>
+            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,image/*">
+          </div>
+
+          <!-- VIEW: Preview + confirm -->
+          <div class="scan-view" id="view-preview">
+            <div class="file-chip" id="fileChip">ct_scan.jpg</div>
+            <div class="preview-frame">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              <img id="previewImg" src="" alt="Preview CT scan">
+            </div>
+            <div class="scan-actions">
+              <button class="btn btn-ghost btn-sm" id="btnReupload">Ganti Berkas</button>
+              <button class="btn btn-primary btn-sm" id="btnProcess">Proses Deteksi
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- VIEW: Quality gate decision (user pilih CLAHE / lewati) -->
+          <div class="scan-view" id="view-gate">
+            <div class="stage-badges">
+              <span class="sbadge on">✓ Quality Gate</span>
+              <span class="sbadge" id="gateBadgeClahe">CLAHE</span>
+              <span class="sbadge">Deteksi</span>
+            </div>
+            <div class="verdict" id="gateVerdict">
+              <span class="vi" id="gateIcon"></span>
+              <span class="vt"><strong id="gateTitle">—</strong><span id="gateMsg">—</span></span>
+            </div>
+            <div class="contrast-readout">
+              <div class="cr"><div class="crv" id="gateBlur">—</div><div class="crl">Ketajaman (blur)</div></div>
+              <div class="cr"><div class="crv" id="gateContrast">—</div><div class="crl">Kontras (std)</div></div>
+              <div class="cr"><div class="crv" id="gateNoise">—</div><div class="crl">Noise (sigma)</div></div>
+            </div>
+            <div id="gateWarnings" style="display:none;margin-bottom:12px;"></div>
+            <div class="preview-frame">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              <img id="gateImg" src="" alt="Citra CT">
+            </div>
+            <div class="scan-actions" id="gateActions">
+              <!-- tombol diisi via JS tergantung verdict -->
+            </div>
+          </div>
+
+          <!-- VIEW: Error / sistem tidak dapat memproses -->
+          <div class="scan-view" id="view-error">
+            <div class="stage-badges">
+              <span class="sbadge">Quality Gate</span>
+              <span class="sbadge">CLAHE</span>
+              <span class="sbadge">Deteksi</span>
+            </div>
+            <div class="verdict" id="errVerdict" style="background:rgba(217,119,87,0.06);">
+              <span class="vi" id="errIcon" style="background:rgba(217,119,87,0.18);">
+                <svg viewBox="0 0 24 24" stroke="#D97757" fill="none" stroke-width="2">
+                  <path d="M12 9v4M12 17h.01"/>
+                  <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+                </svg>
+              </span>
+              <span class="vt">
+                <strong id="errTitle">Citra tidak dapat diproses</strong>
+                <span id="errMsg">—</span>
+              </span>
+            </div>
+            <div class="analyzing-log mono" id="errDetail" style="display:none;"></div>
+            <p style="font-size:12px;line-height:1.6;opacity:.75;margin:14px 0 0;">
+              Tidak ada hasil deteksi yang ditampilkan karena sistem tidak menerima
+              keluaran model. Sistem sengaja tidak menampilkan perkiraan apa pun
+              dalam kondisi ini agar tidak menimbulkan kesimpulan yang keliru.
+            </p>
+            <div class="scan-actions">
+              <button class="btn btn-ghost btn-sm" id="errRetry" style="flex:1;">Coba Lagi</button>
+              <button class="btn btn-primary btn-sm" id="errReset" style="flex:1;">Unggah Citra Lain</button>
+            </div>
+          </div>
+
+          <!-- VIEW: Analyzing -->
+          <div class="scan-view" id="view-analyzing">
+            <div class="analyzing-wrap">
+              <div class="radar"></div>
+              <h3 id="analyzeTitle">Memeriksa Kualitas Citra</h3>
+              <p id="analyzeDesc">Sistem sedang menentukan apakah citra perlu ditingkatkan dengan CLAHE.</p>
+              <div class="analyzing-log mono" id="analyzeLog"></div>
+            </div>
+          </div>
+
+          <!-- VIEW: CLAHE result -->
+          <div class="scan-view" id="view-clahe">
+            <div class="stage-badges">
+              <span class="sbadge on">✓ Quality Gate</span>
+              <span class="sbadge on">✓ CLAHE</span>
+              <span class="sbadge">Deteksi</span>
+            </div>
+            <div class="verdict negative" style="background:rgba(95,214,200,0.06);">
+              <span class="vi" style="background:rgba(95,214,200,0.18);"><svg viewBox="0 0 24 24" stroke="#5FD6C8"><path d="M4 14c0-4 4-8 8-8s8 4 8 8M4 14h16M8 18l2-2 2 2 2-2 2 2"/></svg></span>
+              <span class="vt"><strong>Citra ditingkatkan dengan CLAHE</strong><span id="claheMsg">Kontras citra ditingkatkan untuk analisis yang lebih akurat.</span></span>
+            </div>
+            <div class="contrast-readout">
+              <div class="cr"><div class="crv" id="cBefore">—</div><div class="crl">Kontras Awal</div></div>
+              <div class="contrast-arrow">→</div>
+              <div class="cr"><div class="crv" id="cAfter" style="color:var(--orange);">—</div><div class="crl">Setelah CLAHE</div></div>
+            </div>
+            <div class="preview-frame">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              <img id="claheImg" src="" alt="Hasil CLAHE">
+            </div>
+            <div class="scan-actions">
+              <button class="btn btn-ghost btn-sm" id="btnDownloadClahe">Unduh Hasil</button>
+              <button class="btn btn-primary btn-sm" id="btnDetect">Lanjut Deteksi
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- VIEW: Result -->
+          <div class="scan-view" id="view-result">
+            <!-- Kop hanya muncul pada hasil cetak -->
+            <div class="print-only" style="margin-bottom:14px;border-bottom:2px solid #111;padding-bottom:10px;">
+              <div style="font-size:17px;font-weight:800;">Synapse — Laporan Deteksi Perdarahan Intrakranial</div>
+              <div style="font-size:11px;color:#444;margin-top:4px;">
+                Sistem penyaringan awal berbasis CLAHE dan MobileNetV4 ·
+                Dicetak: <span id="printDate"></span>
+              </div>
+              <div style="font-size:11px;color:#444;">Berkas citra: <span id="printFile">—</span></div>
+            </div>
+            <div class="stage-badges" id="resultBadges"></div>
+            <div class="verdict" id="verdictBox">
+              <span class="vi" id="verdictIcon"></span>
+              <span class="vt"><strong id="verdictTitle"></strong><span id="verdictSub"></span></span>
+            </div>
+            <div class="preview-frame">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              <img id="resultImg" src="" alt="Hasil deteksi">
+              <div class="heatmap-layer" id="heatmap"></div>
+            </div>
+            <div class="confidence-block">
+              <div class="cnum" id="confidenceNum">—</div>
+              <div class="clbl">Tingkat Keyakinan</div>
+            </div>
+
+            <!-- Perkiraan region anatomi fokus Grad-CAM (masukan ahli: teknis & medis) -->
+            <div id="regionBox" style="display:none;">
+              <div class="info-title">Perkiraan Area Anatomi</div>
+              <div class="info-body">
+                <div class="info-row">
+                  <span class="info-k">Fokus model</span>
+                  <span class="info-v" id="regionLabel">—</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-k">Sisi pada citra</span>
+                  <span class="info-v" id="regionSide">—</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-k">Keandalan perkiraan</span>
+                  <span class="info-v" id="regionConf">—</span>
+                </div>
+                <p class="info-note" id="regionNote"></p>
+              </div>
+            </div>
+
+            <!-- Rekomendasi tindak lanjut (masukan ahli: informasi hasil) -->
+            <div id="rekomendasiBox" style="display:none;">
+              <div class="info-title">Rekomendasi</div>
+              <div class="info-body">
+                <ul class="rek-list" id="rekomendasiList"></ul>
+                <p class="info-note">
+                  Rekomendasi bersifat umum sebagai alat bantu penyaringan awal dan
+                  tidak menggantikan penilaian klinis. Keputusan penanganan tetap
+                  berada pada dokter yang merawat.
+                </p>
+              </div>
+            </div>
+
+            <div class="scan-actions">
+              <button class="btn btn-ghost btn-sm" id="btnGradcam">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                Tampilkan Grad-CAM
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnDownloadHasil">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Unduh Citra
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnDownloadLaporan">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Unduh Laporan
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnPrint">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+                Cetak Hasil
+              </button>
+              <button class="btn btn-teal btn-sm" id="btnReset">Diagnosa Baru</button>
+            </div>
+            <div class="disclaimer-line">
+              ⚠ Hasil ini adalah prediksi sistem AI dan <b>bukan diagnosis medis final</b>. Selalu konsultasikan dengan dokter ahli radiologi untuk penafsiran klinis.
+            </div>
+          </div>
+
+          <!-- VIEW: Bulk upload -->
+          <div class="scan-view" id="view-bulk-upload">
+            <label for="bulkInput" class="drop-zone" id="bulkDropZone">
+              <span class="dz-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/></svg>
+              </span>
+              <h4>Seret hingga 50 citra CT ke sini</h4>
+              <p>atau klik untuk memilih beberapa berkas sekaligus</p>
+              <span class="dz-hint">VALIDASI MASSAL · MAKS 50 / SIKLUS</span>
+            </label>
+            <input type="file" id="bulkInput" accept="image/*" multiple>
+            <div class="bulk-note mono">
+              Untuk validasi konsistensi web-app vs. pipeline evaluasi. Hasil dapat diunduh sebagai CSV untuk dibandingkan dengan output script.
+            </div>
+          </div>
+
+          <!-- VIEW: Bulk processing -->
+          <div class="scan-view" id="view-bulk-processing">
+            <div class="analyzing-wrap">
+              <div class="radar"></div>
+              <h3 id="bulkProcTitle">Memproses Batch</h3>
+              <p id="bulkProcDesc">Model menganalisis seluruh citra dalam satu siklus.</p>
+              <div class="bulk-progress-track"><div class="bulk-progress-fill" id="bulkProgFill"></div></div>
+              <div class="mono" id="bulkProgText" style="font-size:0.8rem;color:var(--text-faint);margin-top:10px;">0 / 0</div>
+            </div>
+          </div>
+
+          <!-- VIEW: Bulk results -->
+          <div class="scan-view" id="view-bulk-result">
+            <div class="bulk-summary" id="bulkSummary"></div>
+            <div class="bulk-table-wrap">
+              <table class="bulk-table">
+                <thead><tr><th>#</th><th>Nama Berkas</th><th>Prediksi</th><th>Keyakinan</th><th>Probabilitas</th></tr></thead>
+                <tbody id="bulkTableBody"></tbody>
+              </table>
+            </div>
+            <div class="scan-actions">
+              <button class="btn btn-ghost btn-sm" id="btnBulkCsv" style="flex:1;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                Unduh CSV
+              </button>
+              <button class="btn btn-teal btn-sm" id="btnBulkReset" style="flex:1;">Batch Baru</button>
+            </div>
+            <div class="disclaimer-line">
+              ⚠ Prediksi sistem AI untuk keperluan validasi, <b>bukan diagnosis medis final</b>.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a href="#top" class="logo">
+          <span class="logo-mark">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 5 C11 5, 7 9, 7 14 C5 14.5, 4.5 16.5, 6 18 C6 21.5, 9 24.5, 12.5 24.5 C13.5 26, 18.5 26, 19.5 24.5 C23 24.5, 26 21.5, 26 18 C27.5 16.5, 27 14.5, 25 14 C25 9, 21 5, 16 5 Z" stroke="#D97757" stroke-width="1.6"/>
+              <path d="M16 5 V24.5" stroke="#D97757" stroke-width="1.6"/>
+              <circle cx="11" cy="13" r="1.6" fill="#D97757"/><circle cx="21" cy="13" r="1.6" fill="#D97757"/><circle cx="16" cy="18" r="1.6" fill="#5FD6C8"/>
+            </svg>
+          </span>
+          Synapse
+        </a>
+        <p>Sistem AI dua tahap berbasis CLAHE dan MobileNetV4 untuk deteksi perdarahan intrakranial pada citra CT scan otak berkualitas rendah.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Navigasi</h5>
+        <a href="#cara-kerja">Cara Kerja</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#arsitektur">Arsitektur</a>
+        <a href="#hasil">Hasil</a>
+      </div>
+      <div class="footer-col">
+        <h5>Penelitian</h5>
+        <a href="#scanner">Live Scanner</a>
+        <a href="#tutorial">Tutorial</a>
+        <a href="#hasil">Metodologi</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Made by Synapse · Olimpiade Penelitian Siswa Indonesia</p>
+      <div class="badge-row">
+        <span class="fb">CLAHE</span>
+        <span class="fb">MOBILENETV4-HYBRID-L</span>
+        <span class="fb">RSNA 2019</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ============================================================
+  // CONFIG — connected to live Hugging Face backend
+  // ============================================================
+  const API_ENDPOINT = "https://nathong-synapse-backend.hf.space";
+  // Ambang kualitas TIDAK lagi didefinisikan di sisi klien. Penilaian kualitas
+  // sepenuhnya dilakukan backend lewat /assess supaya hanya ada satu sumber
+  // kebenaran (blur 255, kontras 81, noise 1,1119 — lihat app.py).
+
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // ============================================================
+  // INTRO ANIMATION — constellation scatters → converges into
+  // the Synapse brain → rotates → big bang → reveals the site
+  // ============================================================
+  (function intro() {
+    const intro = $('intro');
+    if (!intro) return;
+    const canvas = $('introCanvas'), ctx = canvas.getContext('2d');
+    const introTitle = $('introTitle'), introSkip = $('introSkip');
+
+    // phase timing (ms)
+    const T1 = 1100;  // end scatter / start converge
+    const T2 = 2800;  // end converge / start hold+rotate
+    const T3 = 4300;  // end hold / start big bang
+    const T4 = 5300;  // end bang → reveal
+
+    const brainNodes = [
+      [100,30],[70,50],[130,50],[55,85],[100,70],[145,85],
+      [45,120],[80,110],[120,110],[155,120],
+      [65,150],[100,140],[135,150],[100,170],[85,90],[115,90]
+    ];
+    const brainEdges = [
+      [0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[3,6],[3,7],[4,7],[4,8],[4,14],[4,15],
+      [5,8],[5,9],[6,10],[7,10],[7,11],[8,11],[8,12],[9,12],[10,13],[11,13],[12,13],
+      [14,15],[7,14],[8,15]
+    ];
+
+    let W, H, cx, cy, BRAIN, nodeScreens = [], particles = [];
+    let start = 0, done = false;
+
+    const easeInOut = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
+    const rotate = (px, py, ang) => {
+      const dx = px - cx, dy = py - cy;
+      return [cx + dx*Math.cos(ang) - dy*Math.sin(ang), cy + dx*Math.sin(ang) + dy*Math.cos(ang)];
+    };
+    const col = (kind, a) =>
+      kind === 'teal' ? `rgba(95,214,200,${a})` :
+      kind === 'dust' ? `rgba(205,215,235,${a})` : `rgba(240,144,95,${a})`;
+
+    function makeP(tx, ty, kind, size, structural) {
+      const ang = Math.atan2(ty - cy, tx - cx) + (Math.random()-0.5)*0.7;
+      const mag = 0.7 + Math.random()*1.3;
+      return {
+        tx, ty, kind, size, structural,
+        sx: Math.random()*W, sy: Math.random()*H,
+        seed: Math.random()*6.28,
+        baseAlpha: structural ? 1 : (kind === 'dust' ? 0.45 + Math.random()*0.3 : 0.6 + Math.random()*0.3),
+        evx: Math.cos(ang)*mag, evy: Math.sin(ang)*mag
+      };
+    }
+
+    function init() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W*dpr; canvas.height = H*dpr;
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = W/2; cy = H/2;
+      BRAIN = Math.min(W, H) * 0.46;
+
+      nodeScreens = brainNodes.map(n => [cx + (n[0]-100)/200*BRAIN, cy + (n[1]-100)/200*BRAIN]);
+      particles = [];
+      // structural nodes
+      brainNodes.forEach((n, i) => {
+        const [tx, ty] = nodeScreens[i];
+        const kind = (i === 4 || i === 11 || i === 13) ? 'teal' : 'orange';
+        particles.push(makeP(tx, ty, kind, (i === 4 || i === 11) ? 3.6 : 2.8, true));
+      });
+      // dust along edges
+      brainEdges.forEach(([a, b]) => {
+        const [ax, ay] = nodeScreens[a], [bx, by] = nodeScreens[b];
+        for (let s = 1; s <= 3; s++) {
+          const f = s/4;
+          particles.push(makeP(ax+(bx-ax)*f, ay+(by-ay)*f, Math.random() < 0.2 ? 'teal' : 'orange', 1 + Math.random()*1.1, false));
+        }
+      });
+      // orbiting dust
+      for (let i = 0; i < 30; i++) {
+        const ang = Math.random()*6.28, rad = BRAIN*(0.55 + Math.random()*0.35);
+        particles.push(makeP(cx + Math.cos(ang)*rad, cy + Math.sin(ang)*rad, 'dust', 0.8 + Math.random(), false));
+      }
+
+      introTitle.style.left = cx + 'px';
+      introTitle.style.top = (cy + BRAIN*0.62) + 'px';
+      introTitle.style.transform = 'translate(-50%,-50%)';
+    }
+
+    function frame(now) {
+      if (done) return;
+      if (!start) start = now;
+      const t = now - start;
+      ctx.clearRect(0, 0, W, H);
+
+      const rot = t > T1 ? (t - T1)/1000 * 0.6 : 0;
+      const bang = t > T3 ? Math.min(1, (t - T3)/(T4 - T3)) : 0;
+      const bangE = bang*bang;
+
+      // central glow
+      let glow = 0;
+      if (t > T1 && t <= T3) glow = Math.min(1, (t - T1)/(T2 - T1));
+      else if (t > T3) glow = (1 - bang) + bang;
+      if (glow > 0) {
+        const gr = BRAIN*(0.5 + bang*1.6);
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
+        g.addColorStop(0, `rgba(240,144,95,${0.14*glow + bang*0.5})`);
+        g.addColorStop(1, 'rgba(240,144,95,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+
+      // edges
+      let edgeAlpha = 0;
+      if (t > T2 - 700 && t < T3) edgeAlpha = Math.min(0.5, (t - (T2-700))/700 * 0.5);
+      else if (t >= T3) edgeAlpha = Math.max(0, 0.5 - bang);
+      if (edgeAlpha > 0) {
+        ctx.lineWidth = 1;
+        brainEdges.forEach(([a, b], i) => {
+          const [ax, ay] = rotate(nodeScreens[a][0], nodeScreens[a][1], rot);
+          const [bx, by] = rotate(nodeScreens[b][0], nodeScreens[b][1], rot);
+          ctx.strokeStyle = (i % 4 === 0) ? `rgba(95,214,200,${edgeAlpha*0.8})` : `rgba(217,119,87,${edgeAlpha})`;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        });
+      }
+
+      // particles
+      particles.forEach(pt => {
+        const [fx, fy] = rotate(pt.tx, pt.ty, rot);
+        let x, y, a = pt.baseAlpha, sz = pt.size;
+        if (t < T1) {
+          x = pt.sx + Math.sin(t/500 + pt.seed)*5;
+          y = pt.sy + Math.cos(t/500 + pt.seed)*5;
+          a *= Math.min(1, t/700);
+        } else if (t < T2) {
+          const e = easeInOut((t - T1)/(T2 - T1));
+          x = pt.sx + (fx - pt.sx)*e; y = pt.sy + (fy - pt.sy)*e;
+        } else if (t < T3) {
+          x = fx; y = fy;
+          sz *= 1 + 0.35*Math.sin(t/180 + pt.seed);
+          a *= 0.8 + 0.2*Math.sin(t/180 + pt.seed);
+        } else {
+          x = fx + pt.evx*bangE*W*0.9;
+          y = fy + pt.evy*bangE*W*0.9;
+          a *= Math.max(0, 1 - bang*1.2); sz *= 1 + bang*0.5;
+        }
+        if (a <= 0) return;
+        if (pt.structural) { ctx.shadowColor = 'rgba(240,144,95,0.9)'; ctx.shadowBlur = 8; }
+        else ctx.shadowBlur = 0;
+        ctx.fillStyle = col(pt.kind, a);
+        ctx.beginPath(); ctx.arc(x, y, Math.max(0.4, sz), 0, 6.2832); ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      // title
+      let to = 0, ts = 1;
+      if (t > T2 && t < T3) to = Math.min(1, (t - T2)/500);
+      else if (t >= T3) { to = Math.max(0, 1 - bang*1.6); ts = 1 + bang*0.6; }
+      introTitle.style.opacity = to;
+      introTitle.style.transform = `translate(-50%,-50%) scale(${ts})`;
+
+      // big-bang white flash
+      if (t > T3) {
+        ctx.fillStyle = `rgba(255,248,242,${Math.pow(bang, 2)*0.92})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      if (t < T4) requestAnimationFrame(frame);
+      else reveal();
+    }
+
+    function reveal() {
+      if (done) return; done = true;
+      intro.style.opacity = '0';
+      document.body.classList.remove('intro-active');
+      document.body.classList.add('site-reveal');
+      setTimeout(() => { if (intro.parentNode) intro.remove(); }, 950);
+    }
+
+    introSkip.addEventListener('click', reveal);
+
+    // reduced motion → skip straight to site
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reveal();
+      return;
+    }
+    init();
+    requestAnimationFrame(frame);
+  })();
+
+  // ---------- Nav scroll + mobile toggle ----------
+  const nav = $('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 30);
+  });
+  const navToggle = $('navToggle'), navLinks = $('navLinks');
+  navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // ---------- Starfield canvas ----------
+  (function starfield() {
+    const c = $('starfield'), ctx = c.getContext('2d');
+    let stars = [], w, h;
+    function resize() {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      const count = Math.min(160, Math.floor(w * h / 12000));
+      stars = Array.from({length: count}, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.3 + 0.2,
+        a: Math.random() * 0.5 + 0.2,
+        tw: Math.random() * 0.02 + 0.004,
+        dir: Math.random() > 0.5 ? 1 : -1
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        s.a += s.tw * s.dir;
+        if (s.a > 0.75 || s.a < 0.15) s.dir *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${s.r > 1 ? '240,144,95' : '200,210,230'}, ${s.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    window.addEventListener('resize', resize);
+  })();
+
+  // ---------- Neural brain constellation ----------
+  (function brain() {
+    const svg = $('brainSvg');
+    const nodes = [
+      [100,30],[70,50],[130,50],[55,85],[100,70],[145,85],
+      [45,120],[80,110],[120,110],[155,120],
+      [65,150],[100,140],[135,150],[100,170],
+      [85,90],[115,90]
+    ];
+    const edges = [
+      [0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[3,6],[3,7],[4,7],[4,8],[4,14],[4,15],
+      [5,8],[5,9],[6,10],[7,10],[7,11],[8,11],[8,12],[9,12],[10,13],[11,13],[12,13],
+      [14,15],[7,14],[8,15]
+    ];
+    let html = '';
+    edges.forEach((e,i) => {
+      const [a,b] = e;
+      const cls = i % 4 === 0 ? 'edge-t' : 'edge';
+      html += `<line class="${cls}" x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}">
+        <animate attributeName="opacity" values="0.15;0.6;0.15" dur="${3+i%4}s" repeatCount="indefinite" begin="${i*0.2}s"/></line>`;
+    });
+    nodes.forEach((n,i) => {
+      const cls = (i === 4 || i === 11 || i === 13) ? 'node-t' : 'node';
+      const r = (i === 4 || i === 11) ? 4 : 2.6;
+      html += `<circle class="${cls}" cx="${n[0]}" cy="${n[1]}" r="${r}">
+        <animate attributeName="r" values="${r};${r*1.5};${r}" dur="${2.5+i%3}s" repeatCount="indefinite" begin="${i*0.15}s"/>
+        <animate attributeName="opacity" values="0.5;1;0.5" dur="${2.5+i%3}s" repeatCount="indefinite" begin="${i*0.15}s"/></circle>`;
+    });
+    svg.innerHTML = html;
+  })();
+
+  // ---------- Scroll reveal ----------
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        revealObserver.unobserve(e.target);
+        // trigger counters & bars inside
+        if (e.target.querySelector?.('[data-count]') || e.target.hasAttribute?.('data-count')) {}
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ---------- Animated counters ----------
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const isFloat = !Number.isInteger(target);
+      let cur = 0;
+      const dur = 1400, t0 = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        cur = target * ease;
+        let disp = isFloat ? cur.toFixed(1) : Math.floor(cur).toLocaleString('id-ID');
+        el.textContent = disp + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = (isFloat ? target.toFixed(1) : target.toLocaleString('id-ID')) + suffix;
+      }
+      requestAnimationFrame(tick);
+      counterObserver.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+  // ---------- Model comparison bars ----------
+  const compareObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll('.compare-fill').forEach(f => {
+        const w = parseFloat(f.dataset.w);
+        // scale 0.94 - 0.965 → 0-100% for visual drama
+        const pct = ((w - 0.94) / (0.965 - 0.94)) * 88 + 12;
+        setTimeout(() => { f.style.width = pct + '%'; }, 150);
+      });
+      compareObserver.unobserve(e.target);
+    });
+  }, { threshold: 0.4 });
+  const mc = $('modelCompare'); if (mc) compareObserver.observe(mc);
+
+  // ---------- Learning curve chart (SVG) ----------
+  (function learningChart() {
+    const svg = $('learningChart');
+    if (!svg) return;
+    const data = [
+      {x: '10K', v: 0.9221}, {x: '20K', v: 0.9437}, {x: '30K', v: 0.9505},
+      {x: '40K', v: 0.9546}, {x: '50K', v: 0.9541}
+    ];
+    const W = 520, H = 300, pad = {t: 20, r: 20, b: 45, l: 50};
+    const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+    const yMin = 0.91, yMax = 0.96;
+    const xStep = plotW / (data.length - 1);
+    const px = i => pad.l + i * xStep;
+    const py = v => pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+    let g = '';
+    // grid + y labels
+    for (let i = 0; i <= 5; i++) {
+      const yv = yMin + (yMax - yMin) * i / 5;
+      const y = py(yv);
+      g += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="rgba(155,166,188,0.1)" stroke-width="1"/>`;
+      g += `<text x="${pad.l-10}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#586079">${yv.toFixed(2)}</text>`;
+    }
+    // x labels
+    data.forEach((d,i) => {
+      g += `<text x="${px(i)}" y="${H-20}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#586079">${d.x}</text>`;
+    });
+    // area
+    let areaP = `M ${px(0)} ${py(data[0].v)}`;
+    data.forEach((d,i) => { if(i>0) areaP += ` L ${px(i)} ${py(d.v)}`; });
+    areaP += ` L ${px(data.length-1)} ${pad.t+plotH} L ${px(0)} ${pad.t+plotH} Z`;
+    g += `<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(217,119,87,0.35)"/>
+      <stop offset="100%" stop-color="rgba(217,119,87,0)"/></linearGradient></defs>`;
+    g += `<path d="${areaP}" fill="url(#areaGrad)" opacity="0"><animate attributeName="opacity" to="1" dur="1s" begin="0.3s" fill="freeze"/></path>`;
+    // line
+    let lineP = `M ${px(0)} ${py(data[0].v)}`;
+    data.forEach((d,i) => { if(i>0) lineP += ` L ${px(i)} ${py(d.v)}`; });
+    const lineEl = `<path d="${lineP}" fill="none" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.4s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1"/></path>`;
+    g += lineEl;
+    // points + plateau marker
+    data.forEach((d,i) => {
+      const isPlateau = i >= 3;
+      g += `<circle cx="${px(i)}" cy="${py(d.v)}" r="${isPlateau?5:4}" fill="${isPlateau?'#F0905F':'#D97757'}" stroke="#080B14" stroke-width="2" opacity="0">
+        <animate attributeName="opacity" to="1" dur="0.4s" begin="${0.4+i*0.15}s" fill="freeze"/></circle>`;
+      g += `<text x="${px(i)}" y="${py(d.v)-14}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#EAEEF7" opacity="0">${d.v.toFixed(3)}<animate attributeName="opacity" to="${isPlateau?1:0.65}" dur="0.4s" begin="${0.5+i*0.15}s" fill="freeze"/></text>`;
+    });
+    // plateau annotation
+    g += `<text x="${px(3.5)}" y="${py(0.953)+38}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#5FD6C8" opacity="0">◀ PLATEAU ▶<animate attributeName="opacity" to="0.9" dur="0.5s" begin="1.4s" fill="freeze"/></text>`;
+    svg.innerHTML = g;
+  })();
+
+  // ============================================================
+  // DETECTION APP STATE MACHINE
+  // ============================================================
   let uploadedFile = null;
   let imageDataUrl = null;
   let claheDataUrl = null;
-  let pipelineUsedClahe = false;
+  let usedClahe = false;
+  let gateTerakhir = null;    // hasil /assess terakhir, dipakai menyusun rekomendasi
+  let hasilTerakhir = null;   // hasil /detect terakhir, dipakai unduh laporan
+  let regionTerakhir = null;  // perkiraan region Grad-CAM terakhir
 
-  const $ = (id) => document.getElementById(id);
+  // Batas unggah harus sama dengan MAX_UPLOAD_MB pada backend (app.py).
+  const MAX_UPLOAD_MB = 10;
 
-  function startApp() {
-    showScreen('screen-upload');
-    $('brand-logo').classList.remove('brand-hidden');
+  const views = ['upload','preview','gate','analyzing','clahe','result','error','bulk-upload','bulk-processing','bulk-result'];
+  function showView(name) {
+    views.forEach(v => $('view-' + v).classList.toggle('active', v === name));
+    // sembunyikan progress-steps saat mode bulk
+    const isBulk = name.startsWith('bulk');
+    $('scanSteps').style.display = isBulk ? 'none' : '';
+  }
+  // ============================================================
+  // PENANGANAN GALAT
+  // Sistem TIDAK BOLEH menampilkan hasil apa pun ketika backend gagal.
+  // Menampilkan angka tebakan pada alat bantu deteksi perdarahan berisiko
+  // menyesatkan pembacaan klinis, jadi setiap kegagalan berakhir di sini.
+  // ============================================================
+  function showError(title, message, detail) {
+    $('errTitle').textContent = title;
+    $('errMsg').textContent = message;
+    const d = $('errDetail');
+    if (detail) { d.textContent = detail; d.style.display = ''; }
+    else { d.style.display = 'none'; }
+    showView('error');
+    setSteps('upload', ['upload']);
   }
 
-  function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    $(id).classList.add('active');
+  /** Ambil pesan error dari respons backend; lempar Error yang informatif. */
+  async function apiError(res, konteks) {
+    let pesan = '';
+    try {
+      const body = await res.json();
+      pesan = body.error || body.detail || '';
+    } catch (e) { /* respons bukan JSON */ }
+    if (!pesan) {
+      pesan = res.status === 413
+        ? `Ukuran berkas melebihi batas ${MAX_UPLOAD_MB} MB.`
+        : `Server membalas dengan kode ${res.status}.`;
+    }
+    const err = new Error(pesan);
+    err.konteks = konteks;
+    err.status = res.status;
+    return err;
   }
 
-  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  /** Ubah exception menjadi tampilan galat yang bisa dipahami pengguna. */
+  function tampilkanGalat(err, konteks) {
+    const offline = (err instanceof TypeError) || err.name === 'TypeError';
+    if (offline) {
+      showError(
+        'Server tidak dapat dihubungi',
+        'Sistem gagal terhubung ke server analisis, sehingga proses ' +
+        konteks + ' tidak dapat diselesaikan. Periksa koneksi internet Anda, ' +
+        'lalu coba lagi.',
+        String(err.message || err));
+    } else {
+      showError(
+        'Citra tidak dapat diproses',
+        err.message,
+        err.status ? ('HTTP ' + err.status + ' — tahap: ' + konteks) : null);
+    }
+  }
 
-  $('file-input').addEventListener('change', (e) => {
-    const file = e.target.files[0];
+  function setSteps(active, done) {
+    const steps = document.querySelectorAll('#scanSteps .scan-step');
+    const lines = document.querySelectorAll('#scanSteps .scan-line');
+    const order = ['upload','quality','detect','result'];
+    steps.forEach(s => {
+      const k = s.dataset.step;
+      s.classList.toggle('active', k === active);
+      s.classList.toggle('done', done.includes(k));
+    });
+    lines.forEach((l,i) => l.classList.toggle('lit', done.includes(order[i])));
+  }
+
+  // ============================================================
+  // MODE TABS (Single / Bulk)
+  // ============================================================
+  let currentMode = 'single';
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      currentMode = tab.dataset.mode;
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t === tab));
+      if (currentMode === 'single') { showView('upload'); setSteps('upload', []); }
+      else { showView('bulk-upload'); }
+    });
+  });
+
+  // ============================================================
+  // GRAD-CAM button (single mode, on-demand)
+  // ============================================================
+  const btnGradcam = $('btnGradcam');
+  const gradcamLabelAwal = btnGradcam ? btnGradcam.innerHTML : '';
+  if (btnGradcam) {
+    btnGradcam.addEventListener('click', async () => {
+      if (!uploadedFile) return;
+      const orig = btnGradcam.innerHTML;
+      btnGradcam.disabled = true;
+      btnGradcam.innerHTML = 'Menghitung Grad-CAM... (±10 dtk)';
+      try {
+        const fd = new FormData();
+        fd.append('image', uploadedFile, uploadedFile.name || 'ct.jpg');
+        fd.append('apply_clahe', usedClahe ? 'true' : 'false'); // Grad-CAM pakai model yang sama dengan deteksi (routing)
+        const res = await fetch(API_ENDPOINT + '/detect_gradcam', { method: 'POST', body: fd });
+        const d = await res.json();
+        if (d.heatmap) {
+          $('resultImg').src = d.heatmap;
+          $('verdictSub').textContent = 'Peta Grad-CAM menunjukkan wilayah yang menjadi fokus perhatian model (perkiraan kasar, bukan segmentasi presisi).';
+          btnGradcam.innerHTML = '✓ Grad-CAM Ditampilkan';
+          tampilkanRegion(d.region);   // sebutkan perkiraan area anatominya
+        } else {
+          btnGradcam.innerHTML = 'Grad-CAM tidak tersedia';
+          setTimeout(() => { btnGradcam.innerHTML = orig; btnGradcam.disabled = false; }, 2000);
+        }
+      } catch (err) {
+        console.error('Grad-CAM error:', err);
+        btnGradcam.innerHTML = 'Gagal — coba lagi';
+        setTimeout(() => { btnGradcam.innerHTML = orig; btnGradcam.disabled = false; }, 2000);
+      }
+    });
+  }
+
+  // ============================================================
+  // BULK SCAN
+  // ============================================================
+  const MAX_BULK = 50;
+  let bulkResults = [];
+  const bulkInput = $('bulkInput'), bulkDropZone = $('bulkDropZone');
+
+  if (bulkInput) {
+    bulkInput.addEventListener('change', e => handleBulkFiles(e.target.files));
+    ['dragover','dragenter'].forEach(ev =>
+      bulkDropZone.addEventListener(ev, e => { e.preventDefault(); bulkDropZone.classList.add('dragover'); }));
+    ['dragleave','drop'].forEach(ev =>
+      bulkDropZone.addEventListener(ev, e => { e.preventDefault(); bulkDropZone.classList.remove('dragover'); }));
+    bulkDropZone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleBulkFiles(e.dataTransfer.files); });
+  }
+
+  async function handleBulkFiles(fileList) {
+    let files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+    if (files.length > MAX_BULK) {
+      alert(`Maksimal ${MAX_BULK} gambar per siklus. ${files.length} dipilih — hanya ${MAX_BULK} pertama yang diproses. Ulangi untuk sisanya.`);
+      files = files.slice(0, MAX_BULK);
+    }
+
+    showView('bulk-processing');
+    $('bulkProgFill').style.width = '15%';
+    $('bulkProgText').textContent = `Mengunggah ${files.length} citra...`;
+
+    try {
+      const fd = new FormData();
+      files.forEach(f => fd.append('images', f, f.name));
+      $('bulkProgFill').style.width = '45%';
+      $('bulkProgText').textContent = `Model menganalisis ${files.length} citra...`;
+
+      const res = await fetch(API_ENDPOINT + '/detect_batch', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error('Batch API ' + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      $('bulkProgFill').style.width = '100%';
+      bulkResults = data.results || [];
+      renderBulkResults(data);
+    } catch (err) {
+      console.error('Bulk error:', err);
+      $('bulkProgText').textContent = 'Gagal memproses batch: ' + err.message;
+      setTimeout(() => showView('bulk-upload'), 2500);
+    }
+  }
+
+  function renderBulkResults(data) {
+    const s = data.summary || { ICH: 0, Normal: 0 };
+    $('bulkSummary').innerHTML = `
+      <div class="bsum-card total"><div class="bv">${data.count}</div><div class="bk">Total Citra</div></div>
+      <div class="bsum-card ich"><div class="bv">${s.ICH}</div><div class="bk">Terdeteksi ICH</div></div>
+      <div class="bsum-card normal"><div class="bv">${s.Normal}</div><div class="bk">Tidak Ada Perdarahan</div></div>`;
+
+    const tbody = $('bulkTableBody');
+    tbody.innerHTML = data.results.map((r, i) => {
+      const pill = r.hasICH ? '<span class="pred-pill ich">ICH</span>' : '<span class="pred-pill normal">Tidak Ada Perdarahan</span>';
+      return `<tr><td>${i+1}</td><td class="fn">${escapeHtml(r.filename)}</td><td>${pill}</td><td>${r.confidence}%</td><td>${r.probability}</td></tr>`;
+    }).join('');
+
+    showView('bulk-result');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Export CSV
+  const btnBulkCsv = $('btnBulkCsv');
+  if (btnBulkCsv) {
+    btnBulkCsv.addEventListener('click', () => {
+      if (!bulkResults.length) return;
+      const header = 'filename,prediction,hasICH,confidence_percent,probability\n';
+      const rows = bulkResults.map(r =>
+        `"${r.filename}",${r.prediction},${r.hasICH},${r.confidence},${r.probability}`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'synapse_bulk_results.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const btnBulkReset = $('btnBulkReset');
+  if (btnBulkReset) {
+    btnBulkReset.addEventListener('click', () => {
+      bulkResults = [];
+      $('bulkInput').value = '';
+      showView('bulk-upload');
+    });
+  }
+
+  // file input
+  const fileInput = $('fileInput'), dropZone = $('dropZone');
+  fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+  ['dragover','dragenter'].forEach(ev =>
+    dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev =>
+    dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+  dropZone.addEventListener('drop', e => {
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file) {
     if (!file) return;
+    // Validasi sisi klien; backend tetap memvalidasi ulang (jangan percaya klien).
+    if (!file.type.startsWith('image/')) {
+      showError('Format berkas tidak didukung',
+                'Berkas "' + file.name + '" bukan berkas citra. Gunakan berkas ' +
+                'PNG, JPG, atau format citra CT lain yang didukung.');
+      return;
+    }
+    const ukuranMb = file.size / 1024 / 1024;
+    if (ukuranMb > MAX_UPLOAD_MB) {
+      showError('Ukuran berkas terlalu besar',
+                'Berkas berukuran ' + ukuranMb.toFixed(1) + ' MB, melebihi batas ' +
+                MAX_UPLOAD_MB + ' MB. Gunakan citra dengan resolusi lebih kecil.');
+      return;
+    }
     uploadedFile = file;
-    $('file-name').textContent = file.name;
-    $('file-name').classList.add('show');
-    $('btn-upload').disabled = false;
-
+    $('fileChip').textContent = file.name;
     const reader = new FileReader();
     reader.onload = (ev) => {
       imageDataUrl = ev.target.result;
-      $('preview-1').innerHTML = `<img src="${imageDataUrl}" alt="CT scan">`;
+      $('previewImg').src = imageDataUrl;
+      showView('preview');
+      setSteps('upload', ['upload']);
     };
     reader.readAsDataURL(file);
-  });
+  }
 
-  $('btn-upload').addEventListener('click', () => {
-    if (!uploadedFile) return;
-    const btn = $('btn-upload');
-    btn.innerHTML = '<div class="spinner"></div> Uploading...';
-    setTimeout(() => {
-      btn.textContent = 'Uploaded ✓';
-      btn.disabled = true;
-      $('btn-process').disabled = false;
-    }, 600);
-  });
+  $('btnReupload').addEventListener('click', () => { fileInput.value=''; showView('upload'); setSteps('upload', []); });
 
-  $('btn-process').addEventListener('click', async () => {
-    showScreen('screen-checking');
-    await sleep(800);
+  // process → quality gate (TAHAP 1, pakai backend /assess)
+  $('btnProcess').addEventListener('click', async () => {
+    showView('analyzing');
+    setSteps('quality', ['upload']);
+    $('analyzeTitle').textContent = 'Memeriksa Kualitas Citra';
+    $('analyzeDesc').textContent = 'Quality gate sedang menilai ketajaman & kontras citra.';
+    await typeLog(['> menghitung variance of laplacian...','> mengukur standar deviasi kontras...','> mengevaluasi quality gate...']);
 
-    const quality = await checkImageQuality(imageDataUrl);
-
-    if (quality.isGoodQuality) {
-      pipelineUsedClahe = false;
-      claheDataUrl = imageDataUrl;
-      await runDetectionAndShow();
-    } else {
-      pipelineUsedClahe = true;
-      const clahe = await runCLAHE(uploadedFile);
-      claheDataUrl = clahe.dataUrl;
-      $('contrast-before').textContent = clahe.contrastBefore ?? quality.stdDev;
-      $('contrast-after').textContent = clahe.contrastAfter;
-      $('preview-2').innerHTML = `<img src="${claheDataUrl}" alt="CLAHE enhanced">`;
-      showScreen('screen-clahe');
+    try {
+      const q = await assessQuality(uploadedFile);
+      gateTerakhir = q;
+      showGateDecision(q);
+    } catch (err) {
+      console.error('Assess gagal:', err);
+      tampilkanGalat(err, 'penilaian kualitas citra');
     }
   });
 
-  $('btn-download').addEventListener('click', () => {
-    const link = document.createElement('a');
-    link.href = claheDataUrl;
-    link.download = 'ct_scan_clahe_enhanced.jpg';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  function showGateDecision(q) {
+    $('gateBlur').textContent = q.blur ?? '—';
+    $('gateContrast').textContent = q.contrast ?? '—';
+    $('gateNoise').textContent = q.noise ?? '—';
+    $('gateImg').src = imageDataUrl;
+
+    // Peringatan dari backend (blur berat / noise berlebih). Ditampilkan apa
+    // adanya supaya pengguna tahu keterbatasan citra sebelum melihat hasil.
+    const wrap = $('gateWarnings');
+    const peringatan = q.warnings || [];
+    if (peringatan.length) {
+      wrap.innerHTML = peringatan.map(w =>
+        '<div style="display:flex;gap:8px;align-items:flex-start;' +
+        'background:rgba(217,119,87,0.08);border-radius:8px;padding:10px 12px;' +
+        'font-size:12px;line-height:1.5;margin-bottom:6px;">' +
+        '<span style="flex-shrink:0;">⚠</span><span>' +
+        w.replace(/</g, '&lt;') + '</span></div>').join('');
+      wrap.style.display = '';
+    } else {
+      wrap.innerHTML = '';
+      wrap.style.display = 'none';
+    }
+    const v = $('gateVerdict'), icon = $('gateIcon'), actions = $('gateActions');
+    const badgeClahe = $('gateBadgeClahe');
+
+    if (q.low_quality) {
+      v.className = 'verdict positive';
+      v.style.background = 'rgba(217,119,87,0.06)';
+      icon.style.background = 'rgba(217,119,87,0.18)';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" stroke="#D97757" fill="none" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+      $('gateTitle').textContent = 'Kualitas citra rendah terdeteksi';
+      $('gateMsg').textContent = 'Terdeteksi ' + q.reason + '. Disarankan menerapkan CLAHE — sistem akan memakai Model B yang khusus dilatih untuk citra ter-CLAHE.';
+      actions.innerHTML =
+        '<button class="btn btn-ghost btn-sm" id="gateSkip" style="flex:1;">Deteksi Langsung (Model A)</button>' +
+        '<button class="btn btn-primary btn-sm" id="gateClahe" style="flex:1;">Terapkan CLAHE (Model B)</button>';
+      $('gateClahe').addEventListener('click', () => proceedAfterGate(true));
+      $('gateSkip').addEventListener('click', () => proceedAfterGate(false));
+    } else {
+      v.className = 'verdict negative';
+      v.style.background = 'rgba(95,214,200,0.06)';
+      icon.style.background = 'rgba(95,214,200,0.18)';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" stroke="#5FD6C8" fill="none" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
+      $('gateTitle').textContent = 'Kualitas citra memadai';
+      $('gateMsg').textContent = 'Citra memenuhi standar kualitas. CLAHE tidak diperlukan; deteksi memakai Model A (tanpa CLAHE).';
+      badgeClahe.className = 'sbadge skip';
+      actions.innerHTML =
+        '<button class="btn btn-ghost btn-sm" id="gateClahe" style="flex:1;">Terapkan CLAHE (Model B)</button>' +
+        '<button class="btn btn-primary btn-sm" id="gateSkip" style="flex:1;">Lanjut Deteksi (Model A)</button>';
+      $('gateClahe').addEventListener('click', () => proceedAfterGate(true));
+      $('gateSkip').addEventListener('click', () => proceedAfterGate(false));
+    }
+    showView('gate');
+    setSteps('quality', ['upload','quality']);
+  }
+
+  // setelah user memilih: kalau CLAHE -> tampilkan preview CLAHE dulu, lalu deteksi
+  async function proceedAfterGate(useClahe) {
+    usedClahe = useClahe;
+    if (useClahe) {
+      showView('analyzing');
+      $('analyzeTitle').textContent = 'Menerapkan CLAHE → Model B';
+      $('analyzeDesc').textContent = 'Meningkatkan kontras citra (CLAHE), lalu deteksi memakai Model B yang dilatih khusus untuk citra ter-enhance.';
+      await typeLog(['> membagi citra ke tiles 8x8...','> ekualisasi histogram lokal (clip 2.0)...','> menggabungkan kembali...']);
+      try {
+        const clahe = await runCLAHE(uploadedFile);
+        claheDataUrl = clahe.dataUrl;
+        $('cBefore').textContent = clahe.contrastBefore ?? '—';
+        $('cAfter').textContent = clahe.contrastAfter ?? '—';
+        $('claheImg').src = claheDataUrl;
+        showView('clahe');
+        setSteps('detect', ['upload','quality']);
+      } catch (err) {
+        console.error('CLAHE gagal:', err);
+        tampilkanGalat(err, 'peningkatan kontras CLAHE');
+      }
+    } else {
+      claheDataUrl = imageDataUrl;
+      await runDetectionAndShow();
+    }
+  }
+
+  $('btnDownloadClahe').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = claheDataUrl; a.download = 'synapse_clahe_enhanced.jpg';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
   });
 
-  $('btn-detect').addEventListener('click', async () => {
-    const btn = $('btn-detect');
-    btn.innerHTML = '<div class="spinner"></div> Menganalisis...';
-    btn.disabled = true;
+  $('btnDetect').addEventListener('click', async () => {
+    showView('analyzing');
+    $('analyzeTitle').textContent = 'Menganalisis Citra';
+    $('analyzeDesc').textContent = 'Model MobileNetV4 sedang mendeteksi perdarahan intrakranial.';
+    await typeLog(['> memuat model mobilenetv4-hybrid-large...','> ekstraksi fitur (384x384)...','> klasifikasi biner...']);
     await runDetectionAndShow();
-    btn.innerHTML = 'Deteksi Perdarahan';
-    btn.disabled = false;
   });
 
-  $('btn-reset').addEventListener('click', () => {
-    uploadedFile = null;
-    imageDataUrl = null;
-    claheDataUrl = null;
-    pipelineUsedClahe = false;
-    $('file-input').value = '';
-    $('file-name').classList.remove('show');
-    $('btn-upload').disabled = true;
-    $('btn-upload').textContent = 'Upload';
-    $('btn-process').disabled = true;
-    $('preview-1').innerHTML = '<span class="preview-placeholder">Preview muncul setelah upload</span>';
-    showScreen('screen-upload');
+  /** Bersihkan blok hasil agar tidak ada sisa dari analisis sebelumnya. */
+  function resetHasil() {
+    uploadedFile = null; imageDataUrl = null; claheDataUrl = null;
+    usedClahe = false; gateTerakhir = null;
+    hasilTerakhir = null; regionTerakhir = null;
+    fileInput.value = '';
+    $('regionBox').style.display = 'none';
+    $('rekomendasiBox').style.display = 'none';
+    $('rekomendasiList').innerHTML = '';
+    const bg = $('btnGradcam');
+    if (bg) { bg.disabled = false; bg.innerHTML = gradcamLabelAwal; }
+  }
+
+  $('btnReset').addEventListener('click', () => {
+    resetHasil();
+    showView('upload'); setSteps('upload', []);
+  });
+
+  // ============================================================
+  // REKOMENDASI TINDAK LANJUT  (tindak lanjut masukan ahli: informasi hasil)
+  // Disusun sebagai saran umum penyaringan awal; TIDAK memuat instruksi terapi
+  // dan selalu mengembalikan keputusan kepada dokter yang merawat.
+  // ============================================================
+  function susunRekomendasi(result, gate) {
+    const r = [];
+    const positif = !!result.hasICH;
+    if (positif) {
+      r.push('Segera konsultasikan citra ini kepada dokter spesialis radiologi ' +
+             'atau neurologi untuk konfirmasi, karena perdarahan intrakranial ' +
+             'termasuk kondisi yang membutuhkan penanganan cepat.');
+      r.push('Perlakukan hasil ini sebagai penanda prioritas pembacaan, bukan ' +
+             'sebagai diagnosis. Konfirmasi tetap memerlukan pembacaan ahli ' +
+             'pada seluruh rangkaian irisan CT, bukan satu irisan saja.');
+    } else {
+      r.push('Tidak terdeteksi tanda perdarahan pada citra ini. Hasil negatif ' +
+             'tidak menyingkirkan kemungkinan perdarahan, terutama bila gejala ' +
+             'klinis mengarah ke sana.');
+      r.push('Bila keluhan klinis menetap atau memburuk, tetap lakukan ' +
+             'pembacaan oleh dokter ahli dan pertimbangkan pemeriksaan lanjutan.');
+    }
+    if (gate && gate.recommend_clahe && !usedClahe) {
+      r.push('Citra terdeteksi berkontras rendah namun diproses tanpa CLAHE. ' +
+             'Pertimbangkan mengulang analisis dengan CLAHE untuk pembacaan ' +
+             'yang lebih optimal.');
+    }
+    if (gate && gate.high_noise) {
+      r.push('Tingkat noise citra tinggi. Pertimbangkan pengambilan ulang citra ' +
+             'karena derau dapat menurunkan keandalan hasil.');
+    }
+    if (gate && typeof gate.blur === 'number' && gate.blur < 255) {
+      r.push('Ketajaman citra berada di bawah ambang. CLAHE tidak memulihkan ' +
+             'detail yang hilang akibat blur, sehingga pengambilan ulang lebih ' +
+             'disarankan bila memungkinkan.');
+    }
+    r.push('Simpan atau cetak hasil ini sebagai lampiran pendukung saat ' +
+           'berkonsultasi dengan dokter.');
+    return r;
+  }
+
+  function tampilkanRekomendasi(result) {
+    const list = $('rekomendasiList');
+    list.innerHTML = susunRekomendasi(result, gateTerakhir)
+      .map(t => '<li>' + t.replace(/</g, '&lt;') + '</li>').join('');
+    $('rekomendasiBox').style.display = '';
+  }
+
+  // ============================================================
+  // CETAK & UNDUH HASIL  (tindak lanjut masukan ahli: antarmuka)
+  // ============================================================
+  function stempelWaktu() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' +
+           p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function unduhBerkas(href, nama) {
+    const a = document.createElement('a');
+    a.href = href; a.download = nama;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  $('btnPrint').addEventListener('click', () => {
+    const d = new Date();
+    $('printDate').textContent = d.toLocaleString('id-ID', {
+      dateStyle: 'long', timeStyle: 'short' });
+    $('printFile').textContent = uploadedFile ? uploadedFile.name : '—';
+    window.print();
+  });
+
+  // Unduh citra yang sedang ditampilkan (dengan overlay Grad-CAM bila aktif).
+  $('btnDownloadHasil').addEventListener('click', () => {
+    const src = $('resultImg').src;
+    if (!src) return;
+    const adaGradcam = $('regionBox').style.display !== 'none';
+    unduhBerkas(src, 'synapse_hasil_' + (adaGradcam ? 'gradcam_' : '') +
+                     stempelWaktu() + '.jpg');
+  });
+
+  // Unduh laporan HTML mandiri: citra tertanam + seluruh keterangan hasil,
+  // sehingga berkasnya bisa dibuka atau dilampirkan tanpa perlu koneksi.
+  $('btnDownloadLaporan').addEventListener('click', () => {
+    if (!hasilTerakhir) return;
+    const esc = s => String(s ?? '—').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const d = new Date();
+    const g = gateTerakhir || {};
+    const r = regionTerakhir;
+
+    const baris = (k, v) =>
+      `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`;
+
+    const rekomendasi = susunRekomendasi(hasilTerakhir, gateTerakhir)
+      .map(t => `<li>${esc(t)}</li>`).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<title>Laporan Deteksi Synapse — ${esc(uploadedFile ? uploadedFile.name : '')}</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;max-width:780px;margin:32px auto;padding:0 20px;color:#111;line-height:1.55;}
+ h1{font-size:20px;margin:0 0 4px;} .sub{color:#555;font-size:12px;margin-bottom:20px;}
+ .kop{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:20px;}
+ .verdikt{padding:12px 14px;border-radius:8px;font-weight:700;margin-bottom:18px;
+   background:${hasilTerakhir.hasICH ? '#FEE2E2' : '#D1FAE5'};
+   color:${hasilTerakhir.hasICH ? '#7F1D1D' : '#065F46'};}
+ table{border-collapse:collapse;width:100%;margin-bottom:20px;font-size:13px;}
+ td{border:1px solid #ccc;padding:7px 10px;} td:first-child{color:#555;width:38%;}
+ img{max-width:340px;border:1px solid #bbb;border-radius:6px;}
+ h2{font-size:14px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:#444;}
+ ul{margin:0;padding-left:20px;font-size:13px;} li{margin-bottom:6px;}
+ .disc{margin-top:24px;border-top:1px solid #bbb;padding-top:12px;font-size:12px;color:#444;}
+</style></head><body>
+<div class="kop">
+  <h1>Synapse — Laporan Deteksi Perdarahan Intrakranial</h1>
+  <div class="sub">Sistem penyaringan awal berbasis CLAHE dan MobileNetV4<br>
+    Dicetak: ${esc(d.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }))} ·
+    Berkas citra: ${esc(uploadedFile ? uploadedFile.name : '—')}</div>
+</div>
+<div class="verdikt">${hasilTerakhir.hasICH
+  ? 'Terdeteksi indikasi perdarahan intrakranial'
+  : 'Tidak terdeteksi indikasi perdarahan intrakranial'}
+  — tingkat keyakinan ${esc(hasilTerakhir.confidence)}%</div>
+
+<h2>Ringkasan Pemrosesan</h2>
+<table>
+${baris('Model yang dipakai', hasilTerakhir.model)}
+${baris('CLAHE diterapkan', usedClahe ? 'Ya' : 'Tidak')}
+${baris('Probabilitas', hasilTerakhir.probability)}
+${baris('Ketajaman (variance of Laplacian)', g.blur)}
+${baris('Kontras (standar deviasi)', g.contrast)}
+${baris('Noise (sigma)', g.noise)}
+${baris('Status quality gate', g.reason)}
+</table>
+
+<h2>Citra yang Dianalisis</h2>
+<img src="${$('resultImg').src}" alt="Citra hasil">
+
+${r && r.tersedia ? `<h2>Perkiraan Area Anatomi</h2>
+<table>
+${baris('Fokus model', r.label)}
+${baris('Sisi pada citra', (r.sisi_citra || '') + ' (' + (r.sisi_pasien || '') + ')')}
+${baris('Keandalan perkiraan', r.keandalan)}
+</table>
+<p style="font-size:12px;color:#555;">${esc(r.catatan)}</p>` : ''}
+
+<h2>Rekomendasi</h2>
+<ul>${rekomendasi}</ul>
+
+<div class="disc">⚠ Hasil ini merupakan prediksi sistem AI dan <b>bukan diagnosis medis final</b>.
+Rekomendasi bersifat umum sebagai alat bantu penyaringan awal dan tidak menggantikan
+penilaian klinis. Selalu konsultasikan dengan dokter spesialis radiologi atau neurologi
+untuk penafsiran akhir.</div>
+</body></html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    unduhBerkas(url, 'synapse_laporan_' + stempelWaktu() + '.html');
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
+  // Tombol pada layar galat
+  $('errReset').addEventListener('click', () => {
+    resetHasil();
+    showView('upload'); setSteps('upload', []);
+  });
+  $('errRetry').addEventListener('click', () => {
+    if (uploadedFile) { showView('preview'); setSteps('upload', ['upload']); }
+    else { showView('upload'); setSteps('upload', []); }
   });
 
   async function runDetectionAndShow() {
-    const result = await runDetection(uploadedFile);
+    setSteps('detect', ['upload','quality']);
+    let result;
+    try {
+      result = await runDetection(uploadedFile);
+    } catch (err) {
+      console.error('Deteksi gagal:', err);
+      tampilkanGalat(err, 'deteksi perdarahan');
+      return;
+    }
 
-    $('preview-3').innerHTML = `<img src="${claheDataUrl}" alt="Result"><div class="heatmap" id="heatmap-inner"></div>`;
-    const hm = document.querySelector('#preview-3 .heatmap');
+    // badges
+    $('resultBadges').innerHTML = usedClahe
+      ? '<span class="sbadge on">✓ Quality Gate</span><span class="sbadge on">✓ CLAHE</span><span class="sbadge on">✓ Model B (CLAHE)</span>'
+      : '<span class="sbadge on">✓ Quality Gate</span><span class="sbadge skip">CLAHE</span><span class="sbadge on">✓ Model A (tanpa CLAHE)</span>';
 
-    const badges = pipelineUsedClahe
-      ? '<span class="badge active">1. Quality Check</span><span class="badge active">2. CLAHE</span><span class="badge active">3. Deteksi</span>'
-      : '<span class="badge active">1. Quality Check</span><span class="badge">2. CLAHE (dilewati)</span><span class="badge active">3. Deteksi</span>';
-    $('result-badges').innerHTML = badges;
+    $('resultImg').src = claheDataUrl || imageDataUrl; // tampilkan citra yang DIANALISIS model (ter-CLAHE jika Model B, asli jika Model A)
+    const verdict = $('verdictBox'), vIcon = $('verdictIcon'), hm = $('heatmap');
+    hm.classList.remove('show'); hm.style.background = 'none';
+
+    // area anatomi baru terisi setelah Grad-CAM dijalankan
+    hasilTerakhir = result;
+    regionTerakhir = null;
+    $('regionBox').style.display = 'none';
+
+    // reset tombol Grad-CAM tiap deteksi baru
+    const gc = $('btnGradcam');
+    if (gc) {
+      gc.disabled = false;
+      gc.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Tampilkan Grad-CAM';
+      gc.style.display = result.hasICH ? '' : 'none'; // Grad-CAM cuma relevan untuk kasus ICH
+    }
 
     if (result.hasICH) {
-      $('result-text').textContent = 'Deteksi menunjukkan adanya perdarahan intrakranial (ICH).';
-      $('confidence').textContent = result.confidence + '%';
-      $('confidence').style.color = 'var(--danger)';
-      $('legend').textContent = 'Area merah menunjukkan lokasi perdarahan.';
-      hm.style.background = `radial-gradient(circle at ${result.x}% ${result.y}%, var(--danger-soft) 0%, transparent 35%)`;
-      setTimeout(() => hm.classList.add('show'), 100);
+      verdict.className = 'verdict positive';
+      vIcon.innerHTML = '<svg viewBox="0 0 24 24" stroke="#FF5470" fill="none" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+      $('verdictTitle').textContent = 'Terdeteksi Perdarahan Intrakranial';
+      $('verdictSub').textContent = 'Sistem mendeteksi indikasi perdarahan. Klik "Tampilkan Grad-CAM" untuk melihat wilayah fokus model.';
+      $('confidenceNum').textContent = result.confidence + '%';
+      $('confidenceNum').style.color = 'var(--danger)';
     } else {
-      $('result-text').textContent = 'Tidak terdeteksi perdarahan intrakranial.';
-      $('confidence').textContent = result.confidence + '%';
-      $('confidence').style.color = 'var(--success)';
-      $('legend').textContent = 'Citra terlihat normal.';
+      verdict.className = 'verdict negative';
+      vIcon.innerHTML = '<svg viewBox="0 0 24 24" stroke="#5FD6C8" fill="none" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
+      $('verdictTitle').textContent = 'Tidak Terdeteksi Perdarahan';
+      $('verdictSub').textContent = 'Citra tidak menunjukkan indikasi perdarahan intrakranial.';
+      $('confidenceNum').textContent = result.confidence + '%';
+      $('confidenceNum').style.color = 'var(--teal)';
     }
-
-    showScreen('screen-result');
+    tampilkanRekomendasi(result);
+    showView('result');
+    setSteps('result', ['upload','quality','detect','result']);
   }
 
-  async function checkImageQuality(dataUrl) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const size = 256;
-        canvas.width = size; canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, size, size);
-        const data = ctx.getImageData(0, 0, size, size).data;
-
-        let sum = 0, sum2 = 0;
-        const n = size * size;
-        for (let i = 0; i < data.length; i += 4) {
-          const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-          sum += lum;
-          sum2 += lum * lum;
-        }
-        const mean = sum / n;
-        const variance = sum2 / n - mean * mean;
-        const stdDev = Math.sqrt(Math.max(0, variance));
-
-        resolve({
-          stdDev: Math.round(stdDev),
-          isGoodQuality: stdDev >= QUALITY_THRESHOLD
-        });
-      };
-      img.src = dataUrl;
-    });
+  /** Isi blok perkiraan area anatomi dari respons /detect_gradcam. */
+  function tampilkanRegion(region) {
+    const box = $('regionBox');
+    regionTerakhir = region || null;
+    if (!region || !region.tersedia) { box.style.display = 'none'; return; }
+    $('regionLabel').textContent = region.label || '—';
+    $('regionSide').textContent = region.sisi_citra
+      ? region.sisi_citra + ' (' + (region.sisi_pasien || '—') + ')' : '—';
+    $('regionConf').textContent = region.keandalan || '—';
+    $('regionNote').textContent = region.catatan || '';
+    box.style.display = '';
   }
+
+  // ---------- helpers ----------
+  async function typeLog(lines) {
+    const el = $('analyzeLog');
+    for (const line of lines) {
+      el.textContent = line;
+      await sleep(550);
+    }
+  }
+
+  // CATATAN PENTING
+  // Ketiga fungsi di bawah TIDAK punya fallback yang mengarang hasil.
+  // Versi sebelumnya mengembalikan { hasICH: true, confidence: 92.5 } ketika
+  // backend gagal — artinya pengguna bisa melihat "perdarahan terdeteksi 92,5%"
+  // tanpa model pernah dijalankan. Pada alat bantu triase perdarahan otak hal
+  // itu berbahaya, jadi sekarang setiap kegagalan dilempar ke pemanggil dan
+  // berakhir pada layar galat.
 
   async function runCLAHE(file) {
-    if (API_ENDPOINT) {
-      try {
-        const formData = new FormData();
-        formData.append('image', file, file.name || 'ct.jpg');
-        const response = await fetch(API_ENDPOINT + '/clahe', { method: 'POST', body: formData });
-        if (!response.ok) throw new Error('CLAHE API error: ' + response.status);
-        const data = await response.json();
-        return {
-          dataUrl: data.enhanced_image,
-          contrastBefore: data.contrast_before,
-          contrastAfter: data.contrast_after,
-        };
-      } catch (err) {
-        console.error('CLAHE API failed, falling back to local:', err);
-      }
-    }
-    // Fallback: local CSS-filter CLAHE simulation
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width; canvas.height = img.height;
-        const ctx = canvas.getContext('2d');
-        ctx.filter = 'contrast(1.55) brightness(1.08)';
-        ctx.drawImage(img, 0, 0);
-        setTimeout(() => resolve({
-          dataUrl: canvas.toDataURL('image/jpeg', 0.92),
-          contrastBefore: null,
-          contrastAfter: null,
-        }), 800);
-      };
-      img.src = imageDataUrl;
-    });
+    const fd = new FormData();
+    fd.append('image', file, file.name || 'ct.jpg');
+    const res = await fetch(API_ENDPOINT + '/clahe', { method: 'POST', body: fd });
+    if (!res.ok) throw await apiError(res, 'peningkatan kontras CLAHE');
+    const d = await res.json();
+    return { dataUrl: d.enhanced_image, contrastBefore: d.contrast_before, contrastAfter: d.contrast_after };
+  }
+
+  async function assessQuality(file) {
+    // TAHAP 1: quality gate dijalankan di backend supaya ambangnya persis sama
+    // dengan yang dipakai sistem (blur 255, kontras 81, noise 1,1119).
+    const fd = new FormData();
+    fd.append('image', file, file.name || 'ct.jpg');
+    const res = await fetch(API_ENDPOINT + '/assess', { method: 'POST', body: fd });
+    if (!res.ok) throw await apiError(res, 'penilaian kualitas citra');
+    return await res.json();
   }
 
   async function runDetection(file) {
-    if (API_ENDPOINT) {
-      try {
-        const formData = new FormData();
-        formData.append('image', file, file.name || 'ct.jpg');
-        const response = await fetch(API_ENDPOINT + '/detect', { method: 'POST', body: formData });
-        if (!response.ok) throw new Error('Detect API error: ' + response.status);
-        return await response.json();
-      } catch (err) {
-        console.error('Detect API failed, falling back to dummy:', err);
-      }
+    const fd = new FormData();
+    fd.append('image', file, file.name || 'ct.jpg');
+    fd.append('apply_clahe', usedClahe ? 'true' : 'false'); // ROUTING: true -> Model B (CLAHE), false -> Model A
+    const res = await fetch(API_ENDPOINT + '/detect', { method: 'POST', body: fd });
+    if (!res.ok) throw await apiError(res, 'deteksi perdarahan');
+    const d = await res.json();
+    if (typeof d.hasICH === 'undefined') {
+      throw new Error('Server tidak mengembalikan hasil deteksi yang lengkap.');
     }
-    await sleep(1000);
-    return { hasICH: true, confidence: 92.5, x: 65, y: 50 };
+    return d;
   }
 </script>
 

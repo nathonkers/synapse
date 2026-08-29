@@ -1,0 +1,38 @@
+{
+  "tag": "rsna_40_model",
+  "subset_csv": "results\\representative\\rsna_40\\rsna_40_subset.csv",
+  "ckpt": "checkpoints\\hybrid_large_384_clahe\\hybrid_large_384_clahe_best.pt",
+  "backbone": "mnv4_hybrid_large",
+  "clahe_mode": "all",
+  "n_samples": 40,
+  "n_positive": 20,
+  "n_negative": 20,
+  "auc": 0.99,
+  "threshold_0.5": {
+    "auc": 0.99,
+    "accuracy": 0.925,
+    "precision": 1.0,
+    "recall_sensitivity": 0.85,
+    "specificity": 0.99999999995,
+    "f1": 0.918918918918919,
+    "tp": 17,
+    "fp": 0,
+    "tn": 20,
+    "fn": 3,
+    "threshold": 0.5
+  },
+  "threshold_best_f1": {
+    "auc": 0.99,
+    "accuracy": 0.95,
+    "precision": 1.0,
+    "recall_sensitivity": 0.9,
+    "specificity": 0.99999999995,
+    "f1": 0.9473684210526315,
+    "tp": 18,
+    "fp": 0,
+    "tn": 20,
+    "fn": 2,
+    "threshold": 0.1
+  },
+  "best_threshold": 0.1
+}

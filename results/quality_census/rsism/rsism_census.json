@@ -1,0 +1,65 @@
+{
+  "tag": "rsism",
+  "sumber": "F:\\RSISM",
+  "img_dir": null,
+  "split": "seluruh folder",
+  "n_images": 20000,
+  "thresholds": {
+    "blur_var_laplacian": 255.0,
+    "contrast_std": 81.0,
+    "noise_sigma": 1.8532,
+    "noise_threshold_source": "ditetapkan manual"
+  },
+  "statistik": {
+    "contrast": {
+      "mean": 68.64,
+      "std": 15.951,
+      "min": 25.263,
+      "p10": 43.664,
+      "median": 74.012,
+      "p90": 85.678,
+      "max": 113.486
+    },
+    "sharpness": {
+      "mean": 5685.81,
+      "std": 1094.153,
+      "min": 1935.904,
+      "p10": 4751.035,
+      "median": 5621.891,
+      "p90": 6648.411,
+      "max": 29626.472
+    },
+    "noise": {
+      "mean": 0.031,
+      "std": 0.201,
+      "min": 0.0,
+      "p10": 0.0,
+      "median": 0.0,
+      "p90": 0.0,
+      "max": 5.189
+    }
+  },
+  "kategori_keseluruhan": {
+    "kualitas baik": {
+      "jumlah": 4228,
+      "persentase": 21.14
+    },
+    "kontras rendah": {
+      "jumlah": 15741,
+      "persentase": 78.7
+    },
+    "blur berat": {
+      "jumlah": 0,
+      "persentase": 0.0
+    },
+    "noise berlebih": {
+      "jumlah": 17,
+      "persentase": 0.08
+    },
+    "kombinasi gangguan": {
+      "jumlah": 14,
+      "persentase": 0.07
+    }
+  },
+  "kategori_per_kelas": {}
+}

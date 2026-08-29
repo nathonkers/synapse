@@ -121,6 +121,7 @@ def main():
     ap.add_argument("--out", required=True, help="Output folder for plots + metrics.")
     ap.add_argument("--split", default="test", choices=["val", "test"])
     ap.add_argument("--batch", type=int, default=64)
+    ap.add_argument("--no_clahe", action="store_true")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -131,7 +132,7 @@ def main():
     ds = ICHDataset(
         args.csv, args.img_dir, args.split,
         img_size, mean, std,
-        use_clahe_gate=True, train=False,
+        use_clahe_gate=not args.no_clahe, train=False,
     )
     dl = DataLoader(ds, batch_size=args.batch, shuffle=False, num_workers=4)
 

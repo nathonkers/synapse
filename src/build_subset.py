@@ -30,7 +30,7 @@ from tqdm import tqdm
 BRAIN_WINDOW_LEVEL = 40
 BRAIN_WINDOW_WIDTH = 80
 
-TARGET_SIZE = 224  # MobileNetV4 input size
+TARGET_SIZE = 384  # MobileNetV4 input size
 RANDOM_SEED = 42   # for reproducibility
 
 

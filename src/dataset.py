@@ -8,6 +8,11 @@ For each image, this class:
   4. Converts grayscale -> 3-channel (MobileNetV4 expects RGB)
   5. Applies augmentations (random flip, rotation, etc.) during training
   6. Normalizes pixel values for the model
+
+CLAHE modes (controlled from train.py / eval_ablation.py):
+  - clahe_all=True       -> apply CLAHE to EVERY image (ablation: Model B)
+  - use_clahe_gate=True  -> apply CLAHE only to low-quality images (deployed gate)
+  - both False           -> never apply CLAHE (baseline: Model A)
 """
 
 from pathlib import Path
@@ -67,11 +72,12 @@ class ICHDataset(Dataset):
     """Loads PNG images, runs quality gate + CLAHE, returns tensors."""
 
     def __init__(self, csv_path, image_dir, split, img_size, mean, std,
-                 use_clahe_gate=True, train=False):
+                 use_clahe_gate=True, clahe_all=False, train=False):
         df = pd.read_csv(csv_path)
         self.df = df[df["split"] == split].reset_index(drop=True)
         self.image_dir = Path(image_dir)
         self.use_clahe_gate = use_clahe_gate
+        self.clahe_all = clahe_all
         self.transform = build_transforms(img_size, mean, std, train)
 
         if len(self.df) == 0:
@@ -94,7 +100,12 @@ class ICHDataset(Dataset):
 
         # ===== STAGE 1: QUALITY GATE + CLAHE =====
         clahe_applied = False
-        if self.use_clahe_gate and is_low_quality(img):
+        if self.clahe_all:
+            # Ablation mode (Model B): apply CLAHE to EVERY image, no gate.
+            img = apply_clahe(img)
+            clahe_applied = True
+        elif self.use_clahe_gate and is_low_quality(img):
+            # Deployed gate: CLAHE only on low-quality images.
             img = apply_clahe(img)
             clahe_applied = True
 
@@ -115,7 +126,7 @@ class ICHDataset(Dataset):
 # ---------- Self-test ----------
 if __name__ == "__main__":
     print("Self-test of ICHDataset...")
-    print("(This will fail if you haven't run build_subset.py yet — that's OK.)")
+    print("(This will fail if you haven't run build_subset.py yet -- that's OK.)")
 
     try:
         ds = ICHDataset(

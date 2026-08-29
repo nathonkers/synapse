@@ -1,0 +1,206 @@
+{
+  "tag": "smoke",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "val",
+  "n_reference_images": 15,
+  "degradation": "contrast",
+  "grades": [
+    "ringan",
+    "sedang",
+    "berat"
+  ],
+  "clips": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "tiles": [
+    4,
+    8,
+    16
+  ],
+  "thresholds_referensi": {
+    "contrast_std": 81.0,
+    "blur_var_laplacian": 255.0
+  },
+  "baseline_tanpa_enhancement": {
+    "mse": 1404.8208,
+    "psnr": 18.1839,
+    "ssim": 0.355,
+    "entropy": 2.6339,
+    "cii": 1.0,
+    "sharpness": 405.7546,
+    "contrast": 51.9698
+  },
+  "kombinasi": [
+    {
+      "no": 1,
+      "clip": 1.0,
+      "tile": "4x4",
+      "mse": 1005.569,
+      "psnr": 19.667,
+      "ssim": 0.3773,
+      "entropy": 4.4784,
+      "cii": 1.1752,
+      "sharpness": 529.91,
+      "contrast": 58.326,
+      "skor": -0.2076
+    },
+    {
+      "no": 2,
+      "clip": 1.0,
+      "tile": "8x8",
+      "mse": 987.004,
+      "psnr": 19.753,
+      "ssim": 0.3777,
+      "entropy": 4.1842,
+      "cii": 1.2095,
+      "sharpness": 542.34,
+      "contrast": 58.78,
+      "skor": 0.8222
+    },
+    {
+      "no": 3,
+      "clip": 1.0,
+      "tile": "16x16",
+      "mse": 981.105,
+      "psnr": 19.928,
+      "ssim": 0.3747,
+      "entropy": 3.9611,
+      "cii": 1.2063,
+      "sharpness": 554.77,
+      "contrast": 59.697,
+      "skor": 1.4935
+    },
+    {
+      "no": 4,
+      "clip": 2.0,
+      "tile": "4x4",
+      "mse": 934.156,
+      "psnr": 19.789,
+      "ssim": 0.3736,
+      "entropy": 4.7104,
+      "cii": 1.2774,
+      "sharpness": 611.86,
+      "contrast": 60.571,
+      "skor": 2.4559
+    },
+    {
+      "no": 5,
+      "clip": 2.0,
+      "tile": "8x8",
+      "mse": 931.346,
+      "psnr": 19.751,
+      "ssim": 0.3716,
+      "entropy": 4.4259,
+      "cii": 1.335,
+      "sharpness": 629.16,
+      "contrast": 61.021,
+      "skor": 2.2204
+    },
+    {
+      "no": 6,
+      "clip": 2.0,
+      "tile": "16x16",
+      "mse": 932.065,
+      "psnr": 19.727,
+      "ssim": 0.3682,
+      "entropy": 4.1987,
+      "cii": 1.345,
+      "sharpness": 637.24,
+      "contrast": 61.54,
+      "skor": 1.8137
+    },
+    {
+      "no": 7,
+      "clip": 3.0,
+      "tile": "4x4",
+      "mse": 921.017,
+      "psnr": 19.666,
+      "ssim": 0.3647,
+      "entropy": 4.8168,
+      "cii": 1.349,
+      "sharpness": 675.09,
+      "contrast": 61.825,
+      "skor": 1.6502
+    },
+    {
+      "no": 8,
+      "clip": 3.0,
+      "tile": "8x8",
+      "mse": 938.534,
+      "psnr": 19.518,
+      "ssim": 0.3598,
+      "entropy": 4.5529,
+      "cii": 1.4256,
+      "sharpness": 704.93,
+      "contrast": 62.304,
+      "skor": 0.0182
+    },
+    {
+      "no": 9,
+      "clip": 3.0,
+      "tile": "16x16",
+      "mse": 955.944,
+      "psnr": 19.43,
+      "ssim": 0.3562,
+      "entropy": 4.3031,
+      "cii": 1.45,
+      "sharpness": 719.8,
+      "contrast": 62.48,
+      "skor": -1.2537
+    },
+    {
+      "no": 10,
+      "clip": 4.0,
+      "tile": "4x4",
+      "mse": 928.681,
+      "psnr": 19.497,
+      "ssim": 0.3561,
+      "entropy": 4.8808,
+      "cii": 1.4005,
+      "sharpness": 725.44,
+      "contrast": 62.642,
+      "skor": -0.0458
+    },
+    {
+      "no": 11,
+      "clip": 4.0,
+      "tile": "8x8",
+      "mse": 967.117,
+      "psnr": 19.24,
+      "ssim": 0.3486,
+      "entropy": 4.6478,
+      "cii": 1.4955,
+      "sharpness": 773.12,
+      "contrast": 63.179,
+      "skor": -3.0645
+    },
+    {
+      "no": 12,
+      "clip": 4.0,
+      "tile": "16x16",
+      "mse": 999.953,
+      "psnr": 19.028,
+      "ssim": 0.3388,
+      "entropy": 4.3356,
+      "cii": 1.5705,
+      "sharpness": 846.64,
+      "contrast": 63.787,
+      "skor": -5.9026
+    }
+  ],
+  "terpilih": {
+    "clip": 2.0,
+    "tile": "4x4",
+    "mse": 934.156,
+    "psnr": 19.789,
+    "ssim": 0.3736,
+    "entropy": 4.7104,
+    "cii": 1.2774,
+    "sharpness": 611.86,
+    "skor": 2.4559
+  },
+  "kriteria_pemilihan": "skor = z(PSNR) + z(SSIM) - z(MSE) terhadap citra referensi"
+}

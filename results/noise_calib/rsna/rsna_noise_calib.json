@@ -1,0 +1,61 @@
+{
+  "tag": "rsna",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "test",
+  "n_citra_bersih": 300,
+  "sigma_diuji": [
+    0.0,
+    5.0,
+    10.0,
+    15.0
+  ],
+  "persentil_ambang": 99.0,
+  "estimator": {
+    "immerkaer": {
+      "auc_bersih_vs_bernoise": 0.9975925925925926,
+      "korelasi_dengan_ketajaman_pada_citra_bersih": 0.961788662816703,
+      "citra_bersih": {
+        "mean": 1.3442916012718322,
+        "median": 1.309653896158532,
+        "p99": 2.5183038228967076,
+        "max": 9.85354583035689
+      },
+      "min_pada_sigma_5": 2.980022246585491,
+      "per_sigma": {
+        "0.0": 1.3442916012718322,
+        "5.0": 4.056975007186677,
+        "10.0": 7.18434741944592,
+        "15.0": 10.367005518770602
+      },
+      "ambang_usulan": 2.5183,
+      "dasar_ambang": "persentil ke-99 citra bersih (distribusi tumpang tindih, tidak ada celah kosong)",
+      "margin_bawah": -7.3352,
+      "margin_atas": 0.4617,
+      "terpisah_sempurna": false
+    },
+    "mad_wavelet": {
+      "auc_bersih_vs_bernoise": 1.0,
+      "korelasi_dengan_ketajaman_pada_citra_bersih": 0.0,
+      "citra_bersih": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "min_pada_sigma_5": 2.2238695329873983,
+      "per_sigma": {
+        "0.0": 0.0,
+        "5.0": 3.103533481591303,
+        "10.0": 6.182357301704967,
+        "15.0": 9.199406968124537
+      },
+      "ambang_usulan": 1.1119,
+      "dasar_ambang": "titik tengah celah kosong antara nilai maksimum citra bersih (0.0000) dan nilai minimum citra ber-noise sigma 5 (2.2239)",
+      "margin_bawah": 1.1119,
+      "margin_atas": 1.1119,
+      "terpisah_sempurna": true
+    }
+  },
+  "estimator_terpilih": "mad_wavelet",
+  "ambang_terpilih": 1.1119
+}

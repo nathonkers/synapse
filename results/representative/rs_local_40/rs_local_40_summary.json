@@ -1,0 +1,15 @@
+{
+  "n_samples": 40,
+  "labels": {
+    "0": 20,
+    "1": 20
+  },
+  "sources": {
+    "RS_local": 40
+  },
+  "source_csv": "F:\\CT SCAN ONLY\\DATASET_RS\\labels.csv",
+  "img_dir": "F:\\CT SCAN ONLY\\DATASET_RS\\images",
+  "split": "all",
+  "tag": "rs_local_40",
+  "seed": 42
+}

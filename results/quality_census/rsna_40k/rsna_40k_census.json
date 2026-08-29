@@ -1,0 +1,120 @@
+{
+  "tag": "rsna_40k",
+  "sumber": "data/processed_384/metadata.csv",
+  "img_dir": "data/processed_384/images",
+  "split": "all",
+  "n_images": 40000,
+  "thresholds": {
+    "blur_var_laplacian": 255.0,
+    "contrast_std": 68.8,
+    "noise_sigma": 1.8532,
+    "noise_threshold_source": "ditetapkan manual"
+  },
+  "statistik": {
+    "contrast": {
+      "mean": 77.28,
+      "std": 13.24,
+      "min": 0.0,
+      "p10": 68.796,
+      "median": 78.38,
+      "p90": 89.363,
+      "max": 111.852
+    },
+    "sharpness": {
+      "mean": 858.048,
+      "std": 518.946,
+      "min": 0.0,
+      "p10": 354.394,
+      "median": 810.568,
+      "p90": 1432.437,
+      "max": 15257.429
+    },
+    "noise": {
+      "mean": 0.0,
+      "std": 0.007,
+      "min": 0.0,
+      "p10": 0.0,
+      "median": 0.0,
+      "p90": 0.0,
+      "max": 0.741
+    }
+  },
+  "kategori_keseluruhan": {
+    "kualitas baik": {
+      "jumlah": 34977,
+      "persentase": 87.44
+    },
+    "kontras rendah": {
+      "jumlah": 2890,
+      "persentase": 7.22
+    },
+    "blur berat": {
+      "jumlah": 1021,
+      "persentase": 2.55
+    },
+    "noise berlebih": {
+      "jumlah": 0,
+      "persentase": 0.0
+    },
+    "kombinasi gangguan": {
+      "jumlah": 1112,
+      "persentase": 2.78
+    }
+  },
+  "kategori_per_kelas": {
+    "perdarahan": {
+      "total": 20000,
+      "kategori": {
+        "kualitas baik": {
+          "jumlah": 18656,
+          "persentase": 93.28
+        },
+        "kontras rendah": {
+          "jumlah": 958,
+          "persentase": 4.79
+        },
+        "blur berat": {
+          "jumlah": 325,
+          "persentase": 1.62
+        },
+        "noise berlebih": {
+          "jumlah": 0,
+          "persentase": 0.0
+        },
+        "kombinasi gangguan": {
+          "jumlah": 61,
+          "persentase": 0.3
+        }
+      },
+      "layak_kontrol": 18656,
+      "perlu_enhancement": 1344
+    },
+    "non_perdarahan": {
+      "total": 20000,
+      "kategori": {
+        "kualitas baik": {
+          "jumlah": 16321,
+          "persentase": 81.6
+        },
+        "kontras rendah": {
+          "jumlah": 1932,
+          "persentase": 9.66
+        },
+        "blur berat": {
+          "jumlah": 696,
+          "persentase": 3.48
+        },
+        "noise berlebih": {
+          "jumlah": 0,
+          "persentase": 0.0
+        },
+        "kombinasi gangguan": {
+          "jumlah": 1051,
+          "persentase": 5.26
+        }
+      },
+      "layak_kontrol": 16321,
+      "perlu_enhancement": 3679
+    }
+  }
+}

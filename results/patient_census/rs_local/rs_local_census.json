@@ -1,0 +1,30 @@
+{
+  "tag": "rs_local",
+  "csv": "F:\\CT SCAN ONLY\\DATASET_RS\\labels.csv",
+  "sumber_identitas_pasien": "kolom 'patient_anon' pada CSV",
+  "jumlah_citra": 604,
+  "citra_tanpa_identitas_pasien": 0,
+  "jumlah_pasien_unik": 40,
+  "per_kelas": {
+    "perdarahan": {
+      "jumlah_citra": 91,
+      "jumlah_pasien": 13
+    },
+    "non_perdarahan": {
+      "jumlah_citra": 513,
+      "jumlah_pasien": 27
+    }
+  },
+  "per_kelompok_data": {
+    "all": {
+      "jumlah_citra": 604,
+      "jumlah_pasien": 40,
+      "citra_perdarahan": 91,
+      "citra_non_perdarahan": 513,
+      "proporsi_persen": 100.0
+    }
+  },
+  "pemeriksaan_kebocoran": {},
+  "ada_kebocoran_pasien": false,
+  "catatan": "Pembagian data pada metadata ini dilakukan per SLICE secara acak. Kalau 'ada_kebocoran_pasien' bernilai true, slice dari pasien yang sama muncul di lebih dari satu kelompok sehingga klaim pembagian berbasis pasien TIDAK dapat dipertahankan."
+}

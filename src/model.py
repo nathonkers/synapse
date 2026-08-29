@@ -19,7 +19,8 @@ import torch.nn as nn
 VALID_BACKBONES = {
     "mnv4_small":  "mobilenetv4_conv_small.e2400_r224_in1k",
     "mnv4_medium": "mobilenetv4_conv_medium.e500_r224_in1k",
-    "mnv4_hybrid": "mobilenetv4_hybrid_medium.e500_r224_in1k",
+   "mnv4_hybrid": "mobilenetv4_hybrid_medium.e500_r224_in1k",
+    "mnv4_hybrid_large": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
     # Alternatives validated in medical imaging literature:
     "effnet_b0":   "efficientnet_b0.ra_in1k",
     "convnext_t":  "convnext_tiny.fb_in22k_ft_in1k",

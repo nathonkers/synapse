@@ -1,0 +1,41 @@
+{
+  "tag": "B_rsna",
+  "checkpoint": "checkpoints/hybrid_large_384_clahe/hybrid_large_384_clahe_best.pt",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "test",
+  "clahe_mode": "all",
+  "n_samples": 6000,
+  "n_positive": 3000,
+  "n_negative": 3000,
+  "auc": 0.9626863333333333,
+  "at_0.5": {
+    "thr": 0.5,
+    "sens": 0.758999999999747,
+    "spec": 0.965999999999678,
+    "bal_acc": 0.8624999999997125,
+    "tp": 2277,
+    "tn": 2898,
+    "fp": 102,
+    "fn": 723
+  },
+  "at_youden": {
+    "thr": 0.002810246543958783,
+    "sens": 0.9056666666663648,
+    "spec": 0.893999999999702,
+    "bal_acc": 0.8998333333330334,
+    "tp": 2717,
+    "tn": 2682,
+    "fp": 318,
+    "fn": 283
+  },
+  "at_sens>=0.9": {
+    "thr": 0.0030816947109997272,
+    "sens": 0.8999999999997,
+    "spec": 0.8979999999997007,
+    "bal_acc": 0.8989999999997004,
+    "tp": 2700,
+    "tn": 2694,
+    "fp": 306,
+    "fn": 300
+  }
+}

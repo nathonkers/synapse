@@ -1,0 +1,225 @@
+{
+  "tag": "rsna_val_lokal",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "val",
+  "n_reference_images": 400,
+  "degradation": "contrast_local",
+  "grades": [
+    "ringan",
+    "sedang",
+    "berat"
+  ],
+  "clips": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "tiles": [
+    4,
+    8,
+    16
+  ],
+  "thresholds_referensi": {
+    "contrast_std": 81.0,
+    "blur_var_laplacian": 255.0
+  },
+  "baseline_tanpa_enhancement": {
+    "mse": 1327.295,
+    "psnr": 18.2788,
+    "ssim": 0.348,
+    "entropy": 5.7416,
+    "cii": 1.0,
+    "sharpness": 466.4122,
+    "contrast": 55.1232
+  },
+  "kombinasi": [
+    {
+      "no": 1,
+      "clip": 1.0,
+      "tile": "4x4",
+      "mse": 1100.234,
+      "psnr": 18.92,
+      "ssim": 0.3638,
+      "entropy": 6.0471,
+      "cii": 1.1985,
+      "sharpness": 572.18,
+      "contrast": 59.809,
+      "skor": 2.8942
+    },
+    {
+      "no": 2,
+      "clip": 1.0,
+      "tile": "8x8",
+      "mse": 1094.347,
+      "psnr": 19.021,
+      "ssim": 0.3652,
+      "entropy": 5.9694,
+      "cii": 1.2455,
+      "sharpness": 596.55,
+      "contrast": 60.34,
+      "skor": 3.2452
+    },
+    {
+      "no": 3,
+      "clip": 1.0,
+      "tile": "16x16",
+      "mse": 1050.539,
+      "psnr": 19.251,
+      "ssim": 0.3633,
+      "entropy": 5.9235,
+      "cii": 1.2394,
+      "sharpness": 629.4,
+      "contrast": 62.159,
+      "skor": 3.9069
+    },
+    {
+      "no": 4,
+      "clip": 2.0,
+      "tile": "4x4",
+      "mse": 1156.993,
+      "psnr": 18.458,
+      "ssim": 0.3581,
+      "entropy": 6.281,
+      "cii": 1.321,
+      "sharpness": 625.62,
+      "contrast": 60.692,
+      "skor": 1.0648
+    },
+    {
+      "no": 5,
+      "clip": 2.0,
+      "tile": "8x8",
+      "mse": 1131.999,
+      "psnr": 18.626,
+      "ssim": 0.3574,
+      "entropy": 6.1339,
+      "cii": 1.4044,
+      "sharpness": 673.67,
+      "contrast": 61.502,
+      "skor": 1.5379
+    },
+    {
+      "no": 6,
+      "clip": 2.0,
+      "tile": "16x16",
+      "mse": 1080.806,
+      "psnr": 18.858,
+      "ssim": 0.3558,
+      "entropy": 6.016,
+      "cii": 1.4098,
+      "sharpness": 715.45,
+      "contrast": 62.987,
+      "skor": 2.3063
+    },
+    {
+      "no": 7,
+      "clip": 3.0,
+      "tile": "4x4",
+      "mse": 1271.474,
+      "psnr": 17.879,
+      "ssim": 0.3483,
+      "entropy": 6.4498,
+      "cii": 1.4056,
+      "sharpness": 664.32,
+      "contrast": 60.906,
+      "skor": -1.8639
+    },
+    {
+      "no": 8,
+      "clip": 3.0,
+      "tile": "8x8",
+      "mse": 1210.386,
+      "psnr": 18.151,
+      "ssim": 0.3453,
+      "entropy": 6.2447,
+      "cii": 1.5268,
+      "sharpness": 739.54,
+      "contrast": 61.916,
+      "skor": -1.0532
+    },
+    {
+      "no": 9,
+      "clip": 3.0,
+      "tile": "16x16",
+      "mse": 1139.582,
+      "psnr": 18.464,
+      "ssim": 0.3438,
+      "entropy": 6.0874,
+      "cii": 1.5437,
+      "sharpness": 803.0,
+      "contrast": 63.682,
+      "skor": 0.0521
+    },
+    {
+      "no": 10,
+      "clip": 4.0,
+      "tile": "4x4",
+      "mse": 1414.778,
+      "psnr": 17.304,
+      "ssim": 0.3391,
+      "entropy": 6.581,
+      "cii": 1.4647,
+      "sharpness": 693.9,
+      "contrast": 60.876,
+      "skor": -5.0242
+    },
+    {
+      "no": 11,
+      "clip": 4.0,
+      "tile": "8x8",
+      "mse": 1307.941,
+      "psnr": 17.687,
+      "ssim": 0.3341,
+      "entropy": 6.3317,
+      "cii": 1.626,
+      "sharpness": 798.46,
+      "contrast": 62.01,
+      "skor": -3.7378
+    },
+    {
+      "no": 12,
+      "clip": 4.0,
+      "tile": "16x16",
+      "mse": 1242.264,
+      "psnr": 17.909,
+      "ssim": 0.3267,
+      "entropy": 6.1748,
+      "cii": 1.711,
+      "sharpness": 928.68,
+      "contrast": 64.393,
+      "skor": -3.3283
+    }
+  ],
+  "terpilih": {
+    "clip": 1.0,
+    "tile": "16x16",
+    "mse": 1050.539,
+    "psnr": 19.251,
+    "ssim": 0.3633,
+    "entropy": 5.9235,
+    "cii": 1.2394,
+    "sharpness": 629.4,
+    "skor": 3.9069
+  },
+  "kriteria_pemilihan": "skor = z(PSNR) + z(SSIM) - z(MSE) terhadap citra referensi",
+  "diadopsi": {
+    "clip": 2.0,
+    "tile": "8x8",
+    "mse": 1131.999,
+    "psnr": 18.626,
+    "ssim": 0.3574,
+    "entropy": 6.1339,
+    "cii": 1.4044,
+    "sharpness": 673.67,
+    "skor": 1.5379,
+    "peringkat_skor": 5,
+    "alasan": "kombinasi standar literatur untuk CT brain window; juga konfigurasi yang dipakai melatih Model B dan yang berjalan pada sistem web, sehingga tidak ada ketidaksesuaian antara pelatihan dan inferensi",
+    "lebih_baik_dari_tanpa_enhancement": {
+      "mse": true,
+      "psnr": true,
+      "ssim": true,
+      "cii": true
+    }
+  }
+}

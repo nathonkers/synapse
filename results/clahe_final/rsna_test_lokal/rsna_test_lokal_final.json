@@ -1,0 +1,182 @@
+{
+  "tag": "rsna_test_lokal",
+  "csv": "data/processed_384/metadata.csv",
+  "split": "test",
+  "n_reference_images": 400,
+  "clahe": {
+    "clip_limit": 2.0,
+    "tile_grid_size": "8x8"
+  },
+  "jenis_degradasi": [
+    "contrast_local"
+  ],
+  "tingkat": [
+    "ringan",
+    "sedang",
+    "berat"
+  ],
+  "jenis_utama": "contrast_local",
+  "tabel_metode": [
+    {
+      "metode": "kontrol",
+      "label": "Kontrol (citra referensi)",
+      "mse": 0.0,
+      "psnr": null,
+      "ssim": 1.0,
+      "entropy": 2.7865,
+      "cii": 1.0,
+      "sharpness": 1127.4917,
+      "contrast": 87.5519
+    },
+    {
+      "metode": "tanpa_enhancement",
+      "label": "Tanpa enhancement",
+      "mse": 1334.7059,
+      "psnr": 18.2527,
+      "ssim": 0.3494,
+      "entropy": 5.7371,
+      "cii": 1.0,
+      "sharpness": 469.537,
+      "contrast": 55.0855
+    },
+    {
+      "metode": "he",
+      "label": "Histogram Equalization",
+      "mse": 9487.3102,
+      "psnr": 8.4896,
+      "ssim": 0.2671,
+      "entropy": 5.4996,
+      "cii": 0.7774,
+      "sharpness": 814.0817,
+      "contrast": 72.1717
+    },
+    {
+      "metode": "clahe",
+      "label": "CLAHE",
+      "mse": 1140.0391,
+      "psnr": 18.6038,
+      "ssim": 0.3581,
+      "entropy": 6.1318,
+      "cii": 1.4046,
+      "sharpness": 684.337,
+      "contrast": 61.3524
+    }
+  ],
+  "tabel_perubahan": [
+    {
+      "metrik": "MSE",
+      "key": "mse",
+      "sebelum": 1334.7059,
+      "sesudah": 1140.0391,
+      "perubahan_absolut": -194.6669,
+      "perubahan_persen": -14.585
+    },
+    {
+      "metrik": "PSNR",
+      "key": "psnr",
+      "sebelum": 18.2527,
+      "sesudah": 18.6038,
+      "perubahan_absolut": 0.3511,
+      "perubahan_persen": 1.9236
+    },
+    {
+      "metrik": "SSIM",
+      "key": "ssim",
+      "sebelum": 0.3494,
+      "sesudah": 0.3581,
+      "perubahan_absolut": 0.0087,
+      "perubahan_persen": 2.4955
+    },
+    {
+      "metrik": "Entropy",
+      "key": "entropy",
+      "sebelum": 5.7371,
+      "sesudah": 6.1318,
+      "perubahan_absolut": 0.3947,
+      "perubahan_persen": 6.8794
+    },
+    {
+      "metrik": "CII",
+      "key": "cii",
+      "sebelum": 1.0,
+      "sesudah": 1.4046,
+      "perubahan_absolut": 0.4046,
+      "perubahan_persen": 40.4593
+    },
+    {
+      "metrik": "Ketajaman",
+      "key": "sharpness",
+      "sebelum": 469.537,
+      "sesudah": 684.337,
+      "perubahan_absolut": 214.8,
+      "perubahan_persen": 45.7472
+    }
+  ],
+  "tabel_per_degradasi": [
+    {
+      "jenis": "contrast_local",
+      "label": "Penurunan kontras lokal (foggy)",
+      "psnr_sebelum": 18.2527,
+      "psnr_sesudah": 18.6038,
+      "ssim_sebelum": 0.3494,
+      "ssim_sesudah": 0.3581,
+      "cii_sesudah": 1.4046,
+      "delta_psnr": 0.3511,
+      "delta_ssim": 0.0087,
+      "interpretasi": "CLAHE efektif: PSNR dan SSIM sama-sama meningkat"
+    }
+  ],
+  "tabel_per_tingkat": [
+    {
+      "tingkat": "ringan",
+      "label": "Ringan",
+      "parameter": "faktor kontras spasial 0,70-0,90 + kabut 6",
+      "mse_sebelum": 332.5056,
+      "mse_sesudah": 369.2957,
+      "psnr_sebelum": 23.0253,
+      "psnr_sesudah": 22.5466,
+      "ssim_sebelum": 0.4068,
+      "ssim_sesudah": 0.3766,
+      "entropy_sebelum": 5.4123,
+      "entropy_sesudah": 5.7943,
+      "cii_sesudah": 1.2865,
+      "delta_psnr": -0.4787,
+      "delta_ssim": -0.0302,
+      "interpretasi": "Tidak efektif: citra sudah mendekati referensi sehingga CLAHE justru menurunkan kesetiaan terhadap citra acuan"
+    },
+    {
+      "tingkat": "sedang",
+      "label": "Sedang",
+      "parameter": "faktor kontras spasial 0,50-0,75 + kabut 14",
+      "mse_sebelum": 1163.2018,
+      "mse_sesudah": 1008.0562,
+      "psnr_sebelum": 17.5412,
+      "psnr_sesudah": 18.1685,
+      "ssim_sebelum": 0.3493,
+      "ssim_sesudah": 0.358,
+      "entropy_sebelum": 5.789,
+      "entropy_sesudah": 6.1907,
+      "cii_sesudah": 1.3926,
+      "delta_psnr": 0.6273,
+      "delta_ssim": 0.0087,
+      "interpretasi": "CLAHE efektif: PSNR dan SSIM sama-sama meningkat"
+    },
+    {
+      "tingkat": "berat",
+      "label": "Berat",
+      "parameter": "faktor kontras spasial 0,30-0,60 + kabut 22",
+      "mse_sebelum": 2508.4104,
+      "mse_sesudah": 2042.7653,
+      "psnr_sebelum": 14.1917,
+      "psnr_sesudah": 15.0964,
+      "ssim_sebelum": 0.2921,
+      "ssim_sesudah": 0.3397,
+      "entropy_sebelum": 6.0101,
+      "entropy_sesudah": 6.4104,
+      "cii_sesudah": 1.5347,
+      "delta_psnr": 0.9047,
+      "delta_ssim": 0.0476,
+      "interpretasi": "CLAHE efektif: PSNR dan SSIM sama-sama meningkat"
+    }
+  ]
+}

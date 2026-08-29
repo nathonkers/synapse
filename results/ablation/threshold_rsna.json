@@ -1,0 +1,66 @@
+{
+  "tag": "rsna",
+  "split": "test",
+  "name_a": "Model A (no CLAHE)",
+  "ckpt_a": "checkpoints/hybrid_large_384_reg/hybrid_large_384_reg_best.pt",
+  "mode_a": "none",
+  "auc_a": 0.9655640555555556,
+  "name_b": "Model B (CLAHE)",
+  "ckpt_b": "checkpoints/hybrid_large_384_clahe/hybrid_large_384_clahe_best.pt",
+  "mode_b": "all",
+  "auc_b": 0.9626863333333333,
+  "n": 6000,
+  "n_pos": 3000,
+  "n_neg": 3000,
+  "matched_sensitivity": [
+    {
+      "target_sensitivity": 0.85,
+      "model_a": {
+        "threshold": 0.8842716813087463,
+        "sensitivity": 0.851,
+        "specificity": 0.9406666666666667
+      },
+      "model_b": {
+        "threshold": 0.04252718389034271,
+        "sensitivity": 0.8503333333333334,
+        "specificity": 0.9333333333333333
+      }
+    },
+    {
+      "target_sensitivity": 0.9,
+      "model_a": {
+        "threshold": 0.6615875363349915,
+        "sensitivity": 0.9,
+        "specificity": 0.9043333333333333
+      },
+      "model_b": {
+        "threshold": 0.0030816947109997272,
+        "sensitivity": 0.9,
+        "specificity": 0.898
+      }
+    },
+    {
+      "target_sensitivity": 0.95,
+      "model_a": {
+        "threshold": 0.027749428525567055,
+        "sensitivity": 0.95,
+        "specificity": 0.808
+      },
+      "model_b": {
+        "threshold": 0.001122957793995738,
+        "sensitivity": 0.9503333333333334,
+        "specificity": 0.8003333333333333
+      }
+    }
+  ],
+  "youden_a": {
+    "threshold": 0.4436497688293457,
+    "sensitivity": 0.915,
+    "specificity": 0.8926666666666667
+  },
+  "youden_b": {
+    "threshold": 0.002810246543958783,
+    "sensitivity": 0.9056666666666666,
+    "specificity": 0.894
+  }
+}

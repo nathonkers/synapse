@@ -1,0 +1,2 @@
+jenis,label,psnr_sebelum,psnr_sesudah,ssim_sebelum,ssim_sesudah,cii_sesudah,delta_psnr,delta_ssim,interpretasi
+contrast_local,Penurunan kontras lokal (foggy),18.252730008597695,18.60384351840753,0.3493758173261669,0.35809443422797976,1.4045929257293555,0.351113509809835,0.008718616901812859,CLAHE efektif: PSNR dan SSIM sama-sama meningkat
