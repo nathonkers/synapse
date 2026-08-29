@@ -180,3 +180,5 @@ sehingga angka pada laporan dapat dicocokkan langsung dengan berkas keluarannya.
 
 Nathan Arrahman Illia dan Balqis Zalfahira Adenda Arbi
 SMA Al Muttaqin Tasikmalaya, 2026
+
+thank u claude
