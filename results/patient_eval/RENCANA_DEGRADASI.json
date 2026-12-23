@@ -1,0 +1,19 @@
+{
+  "tanggal_kunci": "2026-12-23",
+  "judul": "Eksperimen kedua: ketahanan per pasien pada citra terdegradasi sintetis",
+  "sifat_data": "Citra SINTETIS (degradasi buatan). Pasien SAMA dengan uji pertama, jadi bukan validasi pada pasien baru.",
+  "jenis_degradasi": "contrast_local",
+  "alasan_jenis": "jenis yang sama dengan eksperimen degradasi per slice di laporan; pola acaknya dapat disamakan untuk semua slice seorang pasien",
+  "tingkat": ["ringan", "sedang", "berat"],
+  "parameter": "LOCAL_CONTRAST_PRESETS di src/degrade.py, tidak diubah",
+  "seed": "crc32(ID pasien); sama untuk semua slice pasien itu dan untuk ketiga tingkat",
+  "titik_penerapan": "pada citra uint8 384x384 setelah praproses, sebelum quality gate, untuk semua slice",
+  "konfigurasi": "KUNCI.json tanpa perubahan (gate 72,2 dan 255; ambang A 0,5 dan B 0,3107; >= 3 slice positif)",
+  "pembanding": ["Sistem - Model A", "Sistem - Model B"],
+  "metrik": ["sensitivitas", "spesifisitas", "PPV", "FN", "FP", "AUC (skor = jumlah slice positif)"],
+  "ik": "Wilson 95% untuk proporsi; bootstrap pasien berpasangan 2000x seed 42 (terstratifikasi) untuk AUC dan semua selisih; tanpa koreksi uji ganda",
+  "gate": "persen slice terdegradasi dengan kontras < 72,2 atau ketajaman < 255; dilaporkan juga pada slice yang lolos gate saat asli",
+  "tambahan_deskriptif": "selisih tiap model terhadap hasilnya sendiri pada citra asli (uji pertama)",
+  "validasi": "hanya 100 pasien (50 positif, 50 negatif) untuk mengecek bug, bukan untuk memilih apa pun",
+  "data_uji": "1.319 pasien split=test, ketiga tingkat dijalankan satu kali"
+}
