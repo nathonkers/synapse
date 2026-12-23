@@ -1,0 +1,16 @@
+{
+  "tanggal_kunci": "2026-12-23",
+  "aturan": "pasien positif bila >= 3 slice positif, tidak harus berurutan",
+  "min_slice_positif": 3,
+  "model_utama": "sistem lengkap",
+  "pembanding": ["Model A", "Model B"],
+  "gate_kontras": 72.2,
+  "gate_ketajaman": 255.0,
+  "ambang_slice_a": 0.5,
+  "ambang_slice_b": 0.3107,
+  "kalibrasi_baru": false,
+  "skor_auc_pasien": "jumlah slice positif (sama dengan validasi)",
+  "ik": "Wilson 95% untuk proporsi; bootstrap pasien 2000x seed 42 untuk F1, AUC, dan selisih",
+  "slice_dicom_rusak": "dilewati dan dicatat, pasien tetap ikut",
+  "data_uji": "daftar_pasien.csv split=test, dibuka satu kali"
+}
