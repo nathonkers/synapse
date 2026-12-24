@@ -36,6 +36,8 @@ def keluaran(bagian):
 def jaga(bagian):
     """Data uji: semua berkas terkunci harus sudah di-commit, dan belum pernah dijalankan."""
     if bagian == "test":
+        if (OUT / "DATA_UJI_DITUTUP.json").exists():
+            raise SystemExit("Data uji sudah ditutup (DATA_UJI_DITUTUP.json).")
         subprocess.run(["git", "ls-files", "--error-unmatch", *TERKUNCI], check=True, stdout=subprocess.DEVNULL)
         subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *TERKUNCI], check=True)
         if keluaran(bagian).exists():

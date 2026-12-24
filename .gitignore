@@ -46,3 +46,11 @@ results/blackbox/lokal/fixtures/
 results/*[Cc]opy*/
 results/*.zip
 
+
+# Evaluasi per pasien: berkas ber-ID asli RSNA (hanya versi berkode anonim yang di-commit)
+results/patient_eval/daftar_pasien.csv
+results/patient_eval/daftar_slice.csv
+results/patient_eval/*_prediksi_slice.csv
+results/patient_eval/*_peta_kode_RAHASIA.csv
+results/patient_eval/*_gagal.csv
+results/patient_eval/*RAHASIA*

@@ -1,0 +1,11 @@
+{
+  "tanggal_tutup": "2026-12-24",
+  "keputusan": "Data uji 1.319 pasien ditutup. Tidak ada lagi eksperimen, pemilihan aturan, atau perubahan ambang dengan pasien ini.",
+  "sudah_dijalankan": ["uji pertama pada citra asli (1x)", "eksperimen degradasi sintetis ringan/sedang/berat (1x)"],
+  "sha256_daftar_pasien_csv": "c57a172af4d8ce2ab091c19afb8b171ec4b694b5bcce9665db2a2c3c69c58b4a",
+  "commit_penguncian": {
+    "uji_pertama": {"asli": "4dde6e4648ddc58eec1b5103cc36d5c88294e757", "sekarang": "3a0a72098a7d59c69e11f54e4a091b495180a98f"},
+    "degradasi": {"asli": "666a4d0d300a454e18c28cb463ac2ef06ef6d90f", "sekarang": "60f57ef6bd355afdcca8ccf3a46e7befc5b820a5"}
+  },
+  "alasan_hash_berubah": "Dua berkas ber-ID (daftar_pasien.csv, val_gagal.csv) dikeluarkan dari riwayat sebelum push. Tanggal commit dan berkas lain tidak berubah; versi asli disimpan lokal."
+}

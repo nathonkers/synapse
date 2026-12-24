@@ -98,6 +98,8 @@ def baca_zip(ids):
 
 def slice_bagian(a):
     if a.bagian == "test":
+        if (OUT / "DATA_UJI_DITUTUP.json").exists():
+            raise SystemExit("Data uji sudah ditutup (DATA_UJI_DITUTUP.json).")
         import subprocess
         berkas = ["src/patient_eval.py", "src/patient_eval_test.py",
                   "results/patient_eval/KUNCI.json", "results/patient_eval/daftar_pasien.csv"]
