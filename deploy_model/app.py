@@ -15,11 +15,13 @@ Alur:
   3. POST /detect_batch  -> bulk sampai 50 citra (satu mode untuk seluruh batch)
   4. POST /detect_gradcam-> 1 citra + Grad-CAM overlay (model sesuai routing)
   5. POST /clahe         -> versi citra ter-enhance (untuk ditampilkan) + skor kontras
+  6. POST /detect_patient-> satu seri CT satu pasien, konfigurasi terkunci (>= 3 irisan positif)
 """
 import io
 import json
 import math
 import base64
+import hashlib
 from typing import List
 
 import numpy as np
@@ -29,6 +31,7 @@ import timm
 from PIL import Image
 import torchvision.transforms as T
 from fastapi import FastAPI, UploadFile, File, Form
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
@@ -77,6 +80,22 @@ THRESHOLD_A = 0.5        # Model A terkalibrasi baik -> ambang standar
 CAL_A = 0.464685
 CAL_B = 1.825964
 THRESHOLD_B = 0.3107     # ambang pada prob TERKALIBRASI Model B
+
+# ============================================================
+# MODE PER PASIEN - KONFIGURASI TERKUNCI (results/patient_eval/KUNCI.json)
+# Inilah konfigurasi yang diuji pada 1.319 pasien RSNA. JANGAN diubah: angka
+# kinerja di bawah hanya berlaku untuk nilai-nilai ini. Ambang kontrasnya (72,2)
+# memang berbeda dari mode Tunggal (68,8). Ambang irisan = THRESHOLD_A/B.
+# ============================================================
+PASIEN_GATE_KONTRAS = 72.2
+PASIEN_GATE_KETAJAMAN = 255.0
+PASIEN_MIN_POSITIF = 3
+# Yang diuji adalah seri utuh (>= 20 irisan; terpanjang 54 pada data validasi).
+PASIEN_MIN_IRISAN = 20
+PASIEN_MAKS_IRISAN = 60
+# results/patient_eval/test_laporan_akhir.json -> "Sistem"
+PASIEN_KINERJA = {"pasien": 1319, "positif": 126, "sensitivitas": 88.9,
+                  "spesifisitas": 79.3, "ppv": 31.2, "npv": 98.5}
 
 print(f"Loading models on {DEVICE}...")
 def _load(path):
@@ -277,6 +296,49 @@ def route_predict_one(pil, use_clahe):
     return out
 
 
+# ============================================================
+# MODE PER PASIEN
+# ============================================================
+def siapkan_irisan(pil):
+    """Samakan dengan evaluasi: uint8 abu-abu, 384x384 (INTER_AREA) SEBELUM gate."""
+    if pil.mode.startswith(("I", "F")):
+        raise ValueError("Citra 16-bit belum di-windowing. Ekspor sebagai PNG/JPG "
+                         "8-bit dengan jendela otak (WL 40, WW 80).")
+    g = np.array(pil.convert("L"))
+    if g.shape != (IMG_SIZE, IMG_SIZE):
+        g = cv2.resize(g, (IMG_SIZE, IMG_SIZE), interpolation=cv2.INTER_AREA)
+    return g
+
+
+@torch.no_grad()
+def prediksi_pasien(irisan):
+    """Gate per irisan -> Model A, atau CLAHE + Model B. Return satu dict per irisan."""
+    info = []
+    for g in irisan:
+        kontras, tajam = float(g.std()), float(cv2.Laplacian(g, cv2.CV_64F).var())
+        info.append((kontras, tajam, kontras < PASIEN_GATE_KONTRAS or tajam < PASIEN_GATE_KETAJAMAN))
+    logit = np.zeros(len(irisan))
+    # CLAHE dibuat per permintaan: objek cv2 tidak aman dipakai bersama antar-thread
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    mean = torch.tensor(MEAN).view(1, 3, 1, 1).to(DEVICE)
+    std = torch.tensor(STD).view(1, 3, 1, 1).to(DEVICE)
+    for jalur_b, model in ((False, model_a), (True, model_b)):
+        idx = [i for i, q in enumerate(info) if q[2] == jalur_b]
+        for k in range(0, len(idx), 32):
+            bagian = idx[k:k + 32]
+            x = np.stack([clahe.apply(irisan[i]) if jalur_b else irisan[i] for i in bagian])
+            x = torch.from_numpy(x).to(DEVICE).float().div(255)[:, None].expand(-1, 3, -1, -1)
+            logit[bagian] = model((x - mean) / std).float().cpu().numpy().ravel()
+    hasil = []
+    for lg, (kontras, tajam, jalur_b) in zip(logit, info):
+        prob = _prob_from_logit(float(lg), jalur_b)
+        hasil.append({"hasICH": bool(prob >= (THRESHOLD_B if jalur_b else THRESHOLD_A)),
+                      "probability": round(prob, 4), "model": "B" if jalur_b else "A",
+                      "clahe_applied": bool(jalur_b),
+                      "contrast": round(kontras, 1), "blur": round(tajam, 1)})
+    return hasil
+
+
 # ---- Grad-CAM ----
 def _find_gradcam_target(m):
     dummy = torch.zeros(1, 3, IMG_SIZE, IMG_SIZE, device=DEVICE)
@@ -471,7 +533,7 @@ def home():
     <p class="ok">Status: ONLINE - Two-Stage Adaptive (dual-model routing)</p>
     <p>Model A (no-CLAHE, AUC 0.9656) | Model B (CLAHE, terkalibrasi)</p>
     <p>Routing: /assess -> /detect (false=Model A | true=CLAHE+Model B)</p>
-    <p>Endpoints: /assess, /detect, /detect_batch, /detect_gradcam, /clahe</p>
+    <p>Endpoints: /assess, /detect, /detect_batch, /detect_patient, /detect_gradcam, /clahe</p>
     </body></html>
     """
 
@@ -483,6 +545,9 @@ def health():
             "threshold_a": THRESHOLD_A, "threshold_b": THRESHOLD_B,
             "blur_threshold": BLUR_THRESHOLD, "contrast_threshold": CONTRAST_THRESHOLD,
             "noise_threshold": NOISE_THRESHOLD,
+            "patient_mode": {"gate_contrast": PASIEN_GATE_KONTRAS, "gate_blur": PASIEN_GATE_KETAJAMAN,
+                             "min_positive": PASIEN_MIN_POSITIF, "min_slices": PASIEN_MIN_IRISAN,
+                             "max_slices": PASIEN_MAKS_IRISAN},
             "max_upload_mb": MAX_UPLOAD_MB,
             "allowed_formats": sorted(ALLOWED_FORMATS)}
 
@@ -545,6 +610,51 @@ async def detect_batch(images: List[UploadFile] = File(...), apply_clahe: str = 
             "summary": {"ICH": n_ich, "Normal": len(results) - n_ich, "failed": len(bad)},
             "model": "B (CLAHE)" if use_clahe else "A (tanpa CLAHE)",
             "clahe_applied": use_clahe, "results": results, "failed": bad}
+
+
+@app.post("/detect_patient")
+async def detect_patient(images: List[UploadFile] = File(...)):
+    """Satu seri CT dari SATU pasien. Pasien ditandai bila >= 3 irisan positif.
+
+    Tidak ada probabilitas per pasien: yang diuji hanya aturan hitungannya."""
+    if len(images) > PASIEN_MAKS_IRISAN:
+        return _error(f"Maksimal {PASIEN_MAKS_IRISAN} irisan per pasien. Diterima: {len(images)}. "
+                      "Pakai satu seri aksial saja.")
+    irisan, posisi, gagal, ganda, dilihat = [], [], [], [], {}
+    for i, f in enumerate(images):
+        nama = f.filename or "unknown"
+        pil, err = await read_image(f)
+        if err is not None:
+            gagal.append({"index": i, "filename": nama, "alasan": json.loads(bytes(err.body).decode())["error"]})
+            continue
+        try:
+            g = siapkan_irisan(pil)
+        except ValueError as e:
+            gagal.append({"index": i, "filename": nama, "alasan": str(e)})
+            continue
+        # Berkas yang sama persis dihitung sekali, supaya satu irisan yang terunggah
+        # tiga kali tidak memenuhi aturan >= 3.
+        sidik = hashlib.sha256(g.tobytes()).hexdigest()
+        if sidik in dilihat:
+            ganda.append({"index": i, "filename": nama, "sama_dengan_index": dilihat[sidik]})
+            continue
+        dilihat[sidik] = i
+        irisan.append(g)
+        posisi.append((i, nama))
+    if len(irisan) < PASIEN_MIN_IRISAN:
+        return _error(f"Mode Per Pasien memerlukan satu seri utuh, minimal {PASIEN_MIN_IRISAN} irisan "
+                      f"berbeda. Yang dapat dipakai: {len(irisan)}. Untuk beberapa citra saja, "
+                      "gunakan mode Tunggal atau Bulk.", failed=gagal, duplicates=ganda)
+
+    hasil = [{"index": i, "filename": nama, **r}
+             for (i, nama), r in zip(posisi, await run_in_threadpool(prediksi_pasien, irisan))]
+    n_pos = sum(r["hasICH"] for r in hasil)
+    return {"count": len(hasil), "positive_slices": n_pos, "min_positive": PASIEN_MIN_POSITIF,
+            "patient_positive": n_pos >= PASIEN_MIN_POSITIF,
+            "clahe_slices": sum(r["clahe_applied"] for r in hasil),
+            "config": {"gate_contrast": PASIEN_GATE_KONTRAS, "gate_blur": PASIEN_GATE_KETAJAMAN,
+                       "threshold_a": THRESHOLD_A, "threshold_b": THRESHOLD_B},
+            "performance": PASIEN_KINERJA, "results": hasil, "failed": gagal, "duplicates": ganda}
 
 
 @app.post("/detect_gradcam")

@@ -74,6 +74,22 @@ Nilainya ditetapkan berbasis data, bukan dipilih secara sembarang
 | Kontras | 68,8 | titik ketika Model B mulai mengungguli Model A |
 | Derau | 1,8532 | kalibrasi MAD-wavelet pada citra RS |
 
+### Mode Per Pasien
+
+Menerima satu seri CT (20–60 irisan PNG/JPG 8-bit, jendela otak WL 40/WW 80) dan
+menandai pasien bila **minimal 3 irisan positif**. Konfigurasinya terkunci di
+`results/patient_eval/KUNCI.json`: gate kontras **72,2** (bukan 68,8 seperti mode
+Tunggal), ketajaman 255, ambang Model A 0,5 dan Model B 0,3107.
+
+Pada 1.319 pasien RSNA (126 positif): sensitivitas 88,9%, spesifisitas 79,3%,
+PPV 31,2%, NPV 98,5%. Model B saja memberi spesifisitas lebih tinggi (82,0%)
+dengan sensitivitas yang sama. Data uji ini sudah ditutup. Mode ini belum diuji
+pada pasien rumah sakit lokal dan belum menerima DICOM.
+
+Uji lokal: jalankan backend di port 8000, sajikan `index.html` dari localhost, lalu
+buka dengan `?api=8000`. Cek kesesuaian dengan evaluasi (pasien validasi saja):
+`py src/cek_web_per_pasien.py --simpan FOLDER`.
+
 ---
 
 ## Hasil utama

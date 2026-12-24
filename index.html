@@ -564,6 +564,26 @@
   .bulk-table tbody tr:last-child td { border-bottom: none; }
   .bulk-table tbody tr:hover { background: rgba(255,255,255,0.02); }
   .bulk-table .fn { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text); word-break: break-all; }
+  /* Per pasien */
+  #pasienSummary { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #pasienSummary .bsum-card { padding: 18px 6px; }
+  #pasienSummary .bk { letter-spacing: 0; overflow-wrap: anywhere; }
+  #pasienKinerja { color: var(--text-soft); }
+  .pasien-verdict { border: 1px solid rgba(95,214,200,0.35); background: rgba(95,214,200,0.07);
+    border-radius: 12px; padding: 20px; margin-bottom: 18px; text-align: center; }
+  .pasien-verdict.ich { border-color: rgba(255,84,112,0.4); background: rgba(255,84,112,0.08); }
+  .pasien-verdict h3 { font-size: 1.3rem; margin-bottom: 8px; color: var(--teal); }
+  .pasien-verdict.ich h3 { color: var(--danger); }
+  .pasien-verdict p { color: var(--text-soft); font-size: 0.9rem; line-height: 1.6; }
+  .pasien-warn { border-left: 3px solid var(--orange); background: rgba(217,119,87,0.08); padding: 12px 16px;
+    border-radius: 8px; margin-bottom: 18px; font-size: 0.84rem; color: var(--text-soft); line-height: 1.6; }
+  .pasien-warn:empty { display: none; }
+  .pasien-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .pasien-thumbs:empty { display: none; }
+  .pasien-thumbs figure { margin: 0; text-align: center; font-size: 0.72rem; color: var(--text-soft); }
+  .pasien-thumbs img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #000; border-radius: 8px;
+    border: 1px solid rgba(255,84,112,0.45); margin-bottom: 4px; }
+
   .pred-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; }
   .pred-pill.ich { background: rgba(255,84,112,0.15); color: var(--danger); }
   .pred-pill.normal { background: rgba(95,214,200,0.13); color: var(--teal); }
@@ -1143,6 +1163,7 @@
           <div class="mode-tabs" id="modeTabs">
             <button class="mode-tab active" data-mode="single">Deteksi Tunggal</button>
             <button class="mode-tab" data-mode="bulk">Validasi Massal (Bulk)</button>
+            <button class="mode-tab" data-mode="pasien">Per Pasien</button>
           </div>
 
           <!-- progress steps -->
@@ -1367,6 +1388,48 @@
             </div>
           </div>
 
+          <!-- VIEW: Per pasien -->
+          <div class="scan-view" id="view-pasien-upload">
+            <label for="pasienInput" class="drop-zone" id="pasienDropZone">
+              <span class="dz-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/></svg>
+              </span>
+              <h4>Seret satu seri CT dari satu pasien</h4>
+              <p>atau klik untuk memilih semua irisannya sekaligus</p>
+              <span class="dz-hint">20–60 IRISAN AKSIAL · PNG/JPG · JENDELA OTAK WL 40 / WW 80</span>
+            </label>
+            <input type="file" id="pasienInput" accept="image/*" multiple>
+            <div class="pasien-warn" id="pasienUploadError" role="alert" style="margin-top:18px;margin-bottom:0;"></div>
+            <div class="bulk-note mono">
+              Pasien ditandai bila minimal 3 irisan positif. Jangan mencampur pasien atau seri.
+              Hapus identitas pasien dari citra; nama berkas tidak dikirim ke server.
+            </div>
+          </div>
+          <div class="scan-view" id="view-pasien-processing">
+            <div class="analyzing-wrap">
+              <div class="radar"></div>
+              <h3>Menganalisis Satu Seri</h3>
+              <p id="pasienProcText" role="status"></p>
+            </div>
+          </div>
+          <div class="scan-view" id="view-pasien-result">
+            <div class="pasien-verdict" id="pasienVerdict"><h3 id="pasienTitle"></h3><p id="pasienText"></p></div>
+            <div class="pasien-warn" id="pasienWarn"></div>
+            <div class="bulk-summary" id="pasienSummary"></div>
+            <div class="pasien-thumbs" id="pasienThumbs"></div>
+            <div class="bulk-table-wrap">
+              <table class="bulk-table">
+                <thead><tr><th>#</th><th>Nama Berkas</th><th>Prediksi</th><th>Probabilitas</th><th>Jalur</th></tr></thead>
+                <tbody id="pasienTableBody"></tbody>
+              </table>
+            </div>
+            <div class="scan-actions">
+              <button class="btn btn-ghost btn-sm" id="btnPasienCsv" style="flex:1;">Unduh CSV</button>
+              <button class="btn btn-teal btn-sm" id="btnPasienReset" style="flex:1;">Pasien Baru</button>
+            </div>
+            <div class="disclaimer-line" id="pasienKinerja"></div>
+          </div>
+
           <!-- VIEW: Bulk upload -->
           <div class="scan-view" id="view-bulk-upload">
             <label for="bulkInput" class="drop-zone" id="bulkDropZone">
@@ -1468,7 +1531,12 @@
   // ============================================================
   // CONFIG — connected to live Hugging Face backend
   // ============================================================
-  const API_ENDPOINT = "https://nathong-synapse-backend.hf.space";
+  // Uji lokal: buka http://localhost:PORT/?api=8000 untuk memakai backend di localhost:8000.
+  // Hanya berlaku bila halamannya sendiri dibuka dari localhost.
+  const apiLokal = ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? new URLSearchParams(location.search).get('api') : null;
+  const API_ENDPOINT = /^\d{2,5}$/.test(apiLokal || '')
+    ? 'http://localhost:' + apiLokal : "https://nathong-synapse-backend.hf.space";
   // Ambang kualitas TIDAK lagi didefinisikan di sisi klien. Penilaian kualitas
   // sepenuhnya dilakukan backend lewat /assess supaya hanya ada satu sumber
   // kebenaran (blur 255, kontras 81, noise 1,1119 — lihat app.py).
@@ -1855,11 +1923,12 @@
   // Batas unggah harus sama dengan MAX_UPLOAD_MB pada backend (app.py).
   const MAX_UPLOAD_MB = 10;
 
-  const views = ['upload','preview','gate','analyzing','clahe','result','error','bulk-upload','bulk-processing','bulk-result'];
+  const views = ['upload','preview','gate','analyzing','clahe','result','error','bulk-upload','bulk-processing','bulk-result',
+                 'pasien-upload','pasien-processing','pasien-result'];
   function showView(name) {
     views.forEach(v => $('view-' + v).classList.toggle('active', v === name));
     // sembunyikan progress-steps saat mode bulk
-    const isBulk = name.startsWith('bulk');
+    const isBulk = name.startsWith('bulk') || name.startsWith('pasien');
     $('scanSteps').style.display = isBulk ? 'none' : '';
   }
   // ============================================================
@@ -1933,8 +2002,10 @@
   document.querySelectorAll('.mode-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       currentMode = tab.dataset.mode;
+      batalkanPasien();
       document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t === tab));
       if (currentMode === 'single') { showView('upload'); setSteps('upload', []); }
+      else if (currentMode === 'pasien') { resetPasien(); }
       else { showView('bulk-upload'); }
     });
   });
@@ -2068,6 +2139,124 @@
       showView('bulk-upload');
     });
   }
+
+  // ============================================================
+  // PER PASIEN: satu seri, konfigurasi terkunci di backend (/detect_patient)
+  // ============================================================
+  const MIN_PASIEN = 20, MAKS_PASIEN = 60;
+  let pasienData = null, pasienFiles = [], pasienAbort = null, pasienUrls = [];
+  const pasienInput = $('pasienInput'), pasienDropZone = $('pasienDropZone');
+
+  function batalkanPasien() { if (pasienAbort) { pasienAbort.abort(); pasienAbort = null; } }
+  function resetPasien(pesan) {
+    pasienUrls.forEach(u => URL.revokeObjectURL(u));
+    pasienUrls = []; pasienData = null; pasienFiles = [];
+    pasienInput.value = '';
+    $('pasienUploadError').textContent = pesan || '';
+    showView('pasien-upload');
+  }
+
+  pasienInput.addEventListener('change', e => { if (e.target.files.length) handlePasien(e.target.files); });
+  ['dragover','dragenter'].forEach(ev =>
+    pasienDropZone.addEventListener(ev, e => { e.preventDefault(); pasienDropZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev =>
+    pasienDropZone.addEventListener(ev, e => { e.preventDefault(); pasienDropZone.classList.remove('dragover'); }));
+  pasienDropZone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handlePasien(e.dataTransfer.files); });
+
+  async function handlePasien(fileList) {
+    const semua = Array.from(fileList);
+    const files = semua.filter(f => f.type.startsWith('image/'))
+      .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }));
+    const bukanCitra = semua.length - files.length;
+    // Tidak dipotong diam-diam: seri yang terpotong bisa kehilangan irisan positif.
+    if (files.length < MIN_PASIEN || files.length > MAKS_PASIEN) {
+      resetPasien(`Perlu ${MIN_PASIEN}–${MAKS_PASIEN} irisan dari satu seri. Terbaca ${files.length} citra` +
+        (bukanCitra ? `, dan ${bukanCitra} berkas bukan PNG/JPG (DICOM belum didukung).` : '.'));
+      return;
+    }
+    $('pasienUploadError').textContent = '';
+    $('pasienProcText').textContent = `${files.length} irisan sedang dikirim dan dianalisis. Lama proses bergantung pada server.`;
+    showView('pasien-processing');
+    const kendali = pasienAbort = new AbortController();
+    try {
+      const fd = new FormData();
+      // Nama asli diganti nomor: nama berkas bisa memuat identitas pasien.
+      files.forEach((f, i) => fd.append('images', f, `irisan_${i + 1}`));
+      const res = await fetch(API_ENDPOINT + '/detect_patient', { method: 'POST', body: fd, signal: kendali.signal });
+      if (res.status === 404) throw new Error('Server belum mendukung mode Per Pasien.');
+      if (!res.ok) throw await apiError(res, 'per pasien');
+      const data = await res.json();
+      if (kendali.signal.aborted) return;
+      pasienAbort = null;
+      pasienData = data; pasienFiles = files;
+      renderPasien(bukanCitra);
+    } catch (err) {
+      if (kendali.signal.aborted) return;
+      pasienAbort = null;
+      resetPasien('Tidak ada hasil. ' + (err instanceof TypeError
+        ? 'Server tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.' : err.message));
+    }
+  }
+
+  const angka = v => String(v).replace('.', ',');
+
+  function renderPasien(bukanCitra) {
+    const d = pasienData, n = d.positive_slices, k = d.performance;
+    $('pasienVerdict').classList.toggle('ich', d.patient_positive);
+    $('pasienTitle').textContent = d.patient_positive ? 'Terindikasi Perdarahan' : 'Tidak Memenuhi Batas Indikasi';
+    $('pasienText').textContent = `${n} dari ${d.count} irisan positif (batas: minimal ${d.min_positive}). ` +
+      (d.patient_positive ? 'Perlu ditinjau dokter; tanda ini sering kali alarm palsu.'
+        : n > 0 ? 'Tetap ada irisan yang ditandai. Perdarahan kecil bisa hanya tampak pada 1–2 irisan, jadi tinjau irisan di bawah.'
+        : 'Hasil ini tidak menyingkirkan perdarahan.');
+
+    const w = [];
+    if (d.failed.length) w.push(`Hasil tidak lengkap: ${d.failed.length} irisan gagal dibaca (` +
+      d.failed.map(f => pasienFiles[f.index].name).join(', ') + `). ${d.failed[0].alasan.replace(`irisan_${d.failed[0].index + 1}`, pasienFiles[d.failed[0].index].name)}`);
+    if (d.duplicates.length) w.push(`${d.duplicates.length} irisan kembar dihitung sekali.`);
+    if (bukanCitra) w.push(`${bukanCitra} berkas bukan citra diabaikan.`);
+    $('pasienWarn').textContent = w.join(' ');
+
+    $('pasienSummary').innerHTML = `
+      <div class="bsum-card total"><div class="bv">${d.count}</div><div class="bk">Irisan Dianalisis</div></div>
+      <div class="bsum-card ich"><div class="bv">${n}</div><div class="bk">Irisan Positif</div></div>
+      <div class="bsum-card normal"><div class="bv">${d.clahe_slices}</div><div class="bk">Lewat Jalur CLAHE</div></div>`;
+
+    pasienUrls.forEach(u => URL.revokeObjectURL(u)); pasienUrls = [];
+    $('pasienThumbs').innerHTML = d.results.filter(r => r.hasICH).map(r => {
+      const u = URL.createObjectURL(pasienFiles[r.index]); pasienUrls.push(u);
+      return `<figure><img src="${u}" alt="Irisan ${r.index + 1}, ditandai positif">Irisan ${r.index + 1}</figure>`;
+    }).join('');
+
+    $('pasienTableBody').innerHTML = d.results.map(r =>
+      `<tr><td>${r.index + 1}</td><td class="fn">${escapeHtml(pasienFiles[r.index].name)}</td>` +
+      `<td><span class="pred-pill ${r.hasICH ? 'ich">Positif' : 'normal">Negatif'}</span></td>` +
+      `<td>${r.probability}</td><td>${r.clahe_applied ? 'CLAHE + Model B' : 'Model A'}</td></tr>`).join('');
+
+    $('pasienKinerja').textContent = `⚠ Bukan diagnosis. Pada uji ${k.pasien.toLocaleString('id-ID')} pasien RSNA (${k.positif} positif): ` +
+      `sensitivitas ${angka(k.sensitivitas)}%, spesifisitas ${angka(k.spesifisitas)}%. Hanya ${angka(k.ppv)}% pasien yang ditandai ` +
+      `benar-benar positif. Belum diuji pada pasien rumah sakit lokal.`;
+    showView('pasien-result');
+  }
+
+  $('btnPasienReset').addEventListener('click', () => resetPasien());
+  $('btnPasienCsv').addEventListener('click', () => {
+    if (!pasienData) return;
+    const d = pasienData, q = s => {
+      s = String(s); if (/^[=+\-@]/.test(s)) s = "'" + s;      // cegah rumus saat dibuka di Excel
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const kolom = 'urutan,nama_berkas,status,probabilitas,jalur,kontras,ketajaman,irisan_positif_pasien,pasien_ditandai\n';
+    const ringkas = `${d.positive_slices},${d.patient_positive ? 1 : 0}`;
+    const baris = [
+      ...d.results.map(r => [r.index, `${r.hasICH ? 'positif' : 'negatif'},${r.probability},${r.clahe_applied ? 'CLAHE+B' : 'A'},${r.contrast},${r.blur}`]),
+      ...d.failed.map(f => [f.index, 'gagal dibaca,,,,']),
+      ...d.duplicates.map(f => [f.index, 'kembar,,,,'])
+    ].sort((a, b) => a[0] - b[0]).map(([i, isi]) => `${i + 1},${q(pasienFiles[i].name)},${isi},${ringkas}`);
+    const url = URL.createObjectURL(new Blob(['\ufeff' + kolom + baris.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'synapse_per_pasien.csv'; a.click();
+    URL.revokeObjectURL(url);
+  });
 
   // file input
   const fileInput = $('fileInput'), dropZone = $('dropZone');
