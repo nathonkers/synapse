@@ -76,3 +76,8 @@ results/stage2_kondisi/rsna_test_ringan/rsna_test_ringan_probs.npz
 
 # Peta irisan -> pasien RS (tetap ada di komputer, tidak dilacak git)
 results/patient_census/rs_local/rs_local_slice_patient.csv
+
+# Hasil per citra yang memuat kode pasien RS (tetap ada di komputer, tidak dilacak git)
+results/quality_census/rs_local/rs_local_per_image.csv
+results/representative/rs_local_40/rs_local_40_subset.csv
+results/representative/rs_local_40/model/rs_local_40_model_subset.csv
