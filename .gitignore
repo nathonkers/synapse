@@ -54,3 +54,22 @@ results/patient_eval/*_prediksi_slice.csv
 results/patient_eval/*_peta_kode_RAHASIA.csv
 results/patient_eval/*_gagal.csv
 results/patient_eval/*RAHASIA*
+
+# Hasil lama yang memuat ID citra/pasien RSNA (tetap ada di komputer, tidak dilacak git)
+results/clahe_final/rsna_test/rsna_test_per_image.csv
+results/clahe_final/rsna_test_lokal/rsna_test_lokal_per_image.csv
+results/clahe_params/rsna_val/rsna_val_per_image.csv
+results/clahe_params/rsna_val_lokal/rsna_val_lokal_per_image.csv
+results/clahe_params_smoke/smoke/smoke_per_image.csv
+results/gradcam_cases/rsna_test/rsna_test_gradcam.json
+results/gradcam_cases/rsna_test/rsna_test_kasus.csv
+results/patient_census/rsna_40k/metadata_patientsplit.csv
+results/patient_census/rsna_40k/rsna_40k_slice_patient.csv
+results/quality_census/rsna_40k/rsna_40k_per_image.csv
+results/quality_census_smoke/smoke/smoke_per_image.csv
+results/representative/rsna_40/model/rsna_40_model_subset.csv
+results/representative/rsna_40/rsna_40_subset.csv
+results/stage2_kondisi/rsna_test/rsna_test_probs.npz
+results/stage2_kondisi/rsna_test_berat/rsna_test_berat_probs.npz
+results/stage2_kondisi/rsna_test_lokal/rsna_test_lokal_probs.npz
+results/stage2_kondisi/rsna_test_ringan/rsna_test_ringan_probs.npz
