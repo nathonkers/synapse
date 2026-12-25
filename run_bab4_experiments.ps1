@@ -61,7 +61,7 @@ if (Want "census") {
     Write-Host "  src\quality_gate.py DAN deploy_model\app.py, lalu ulangi." -ForegroundColor Yellow
 
     Step "     Sensus kualitas citra (Tabel 8 & 9)"
-    & $PY src\quality_census.py --csv $CSV --img_dir $IMG --split all --tag rsna_40k
+    & $PY src\quality_census.py --csv $CSV --img_dir $IMG --split all --contrast_thresh 68.8 --tag rsna_40k
 
     Step "2/7  Sensus pasien + cek kebocoran antar-split (Tabel 6 & 7)"
     if (Test-Path $DCM) {

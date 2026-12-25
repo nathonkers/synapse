@@ -47,15 +47,15 @@ STD = (0.229, 0.224, 0.225)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 MAX_BATCH = 50
 
-# AMBANG KONTRAS BERBASIS BUKTI (src/gate_operating_point.py).
-# Ditentukan dari perbandingan Model A vs Model B pada 6.000 citra uji NYATA
-# yang dikelompokkan menurut kontrasnya: pada kontras < 68,8 Model B unggul
-# +0,0080 AUC (IK 95% +0,0013 s.d. +0,0174; p = 0,010), sedangkan di atas
-# nilai itu Model A lebih baik. Ambang ini membuat gate benar-benar selektif
-# (~10% citra ter-flag, bukan ~65% seperti ambang persentil sebelumnya).
-CONTRAST_THRESHOLD = 68.8
-# Ketajaman tetap dari persentil ke-10 604 citra CT klinis; dipakai sebagai
-# penanda citra perlu diambil ulang, bukan sebagai pemicu manfaat CLAHE.
+# AMBANG KONTRAS 72,2: ditetapkan pada 1.318 pasien VALIDASI dan dikunci di
+# results/patient_eval/KUNCI.json, supaya semua mode memakai gate yang sama
+# dengan evaluasi per pasien. Keuntungan Model B di bawah 72,2 TIDAK signifikan
+# (+0,0035 AUC; IK 95% -0,0019 s.d. +0,0087). Nilai lama 68,8 berasal dari
+# src/gate_operating_point.py (6.000 citra uji lama).
+CONTRAST_THRESHOLD = 72.2
+# Ketajaman dari persentil ke-10 604 citra CT klinis. Citra di bawah ambang ini
+# IKUT diarahkan ke CLAHE + Model B (seperti pada evaluasi), dan juga diberi
+# peringatan karena CLAHE tidak memulihkan detail yang hilang akibat blur.
 BLUR_THRESHOLD = 255.0
 # Ambang noise dikalibrasi pada 300 citra CT klinis RS lokal, yaitu populasi
 # yang SAMA dengan kalibrasi ambang blur & kontras di atas
@@ -84,15 +84,16 @@ THRESHOLD_B = 0.3107     # ambang pada prob TERKALIBRASI Model B
 # ============================================================
 # MODE PER PASIEN - KONFIGURASI TERKUNCI (results/patient_eval/KUNCI.json)
 # Inilah konfigurasi yang diuji pada 1.319 pasien RSNA. JANGAN diubah: angka
-# kinerja di bawah hanya berlaku untuk nilai-nilai ini. Ambang kontrasnya (72,2)
-# memang berbeda dari mode Tunggal (68,8). Ambang irisan = THRESHOLD_A/B.
+# kinerja di bawah hanya berlaku untuk nilai-nilai ini. Ambang irisan = THRESHOLD_A/B.
 # ============================================================
 PASIEN_GATE_KONTRAS = 72.2
 PASIEN_GATE_KETAJAMAN = 255.0
 PASIEN_MIN_POSITIF = 3
-# Yang diuji adalah seri utuh (>= 20 irisan; terpanjang 54 pada data validasi).
+# Syarat seri utuh >= 20 irisan. Seri yang benar-benar diuji berisi 24-55 irisan;
+# 56-60 tetap diterima, tetapi diberi peringatan.
 PASIEN_MIN_IRISAN = 20
 PASIEN_MAKS_IRISAN = 60
+PASIEN_MAKS_TERUJI = 55
 # results/patient_eval/test_laporan_akhir.json -> "Sistem"
 PASIEN_KINERJA = {"pasien": 1319, "positif": 126, "sensitivitas": 88.9,
                   "spesifisitas": 79.3, "ppv": 31.2, "npv": 98.5}
@@ -547,7 +548,7 @@ def health():
             "noise_threshold": NOISE_THRESHOLD,
             "patient_mode": {"gate_contrast": PASIEN_GATE_KONTRAS, "gate_blur": PASIEN_GATE_KETAJAMAN,
                              "min_positive": PASIEN_MIN_POSITIF, "min_slices": PASIEN_MIN_IRISAN,
-                             "max_slices": PASIEN_MAKS_IRISAN},
+                             "max_slices": PASIEN_MAKS_IRISAN, "max_tested_slices": PASIEN_MAKS_TERUJI},
             "max_upload_mb": MAX_UPLOAD_MB,
             "allowed_formats": sorted(ALLOWED_FORMATS)}
 
@@ -649,7 +650,13 @@ async def detect_patient(images: List[UploadFile] = File(...)):
     hasil = [{"index": i, "filename": nama, **r}
              for (i, nama), r in zip(posisi, await run_in_threadpool(prediksi_pasien, irisan))]
     n_pos = sum(r["hasICH"] for r in hasil)
-    return {"count": len(hasil), "positive_slices": n_pos, "min_positive": PASIEN_MIN_POSITIF,
+    n_seri = len(images) - len(ganda)          # irisan rusak tetap bagian dari seri
+    peringatan = []
+    if n_seri > PASIEN_MAKS_TERUJI:
+        peringatan.append(f"Seri ini berisi {n_seri} irisan, lebih panjang daripada seri yang pernah diuji "
+                          f"(paling banyak {PASIEN_MAKS_TERUJI}). Makin banyak irisan, makin besar peluang alarm "
+                          "palsu, dan angka kinerja di bawah belum tentu berlaku.")
+    return {"warnings": peringatan, "count": len(hasil), "positive_slices": n_pos, "min_positive": PASIEN_MIN_POSITIF,
             "patient_positive": n_pos >= PASIEN_MIN_POSITIF,
             "clahe_slices": sum(r["clahe_applied"] for r in hasil),
             "config": {"gate_contrast": PASIEN_GATE_KONTRAS, "gate_blur": PASIEN_GATE_KETAJAMAN,

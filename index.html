@@ -2209,7 +2209,7 @@
         : n > 0 ? 'Tetap ada irisan yang ditandai. Perdarahan kecil bisa hanya tampak pada 1–2 irisan, jadi tinjau irisan di bawah.'
         : 'Hasil ini tidak menyingkirkan perdarahan.');
 
-    const w = [];
+    const w = [...(d.warnings || [])];
     if (d.failed.length) w.push(`Hasil tidak lengkap: ${d.failed.length} irisan gagal dibaca (` +
       d.failed.map(f => pasienFiles[f.index].name).join(', ') + `). ${d.failed[0].alasan.replace(`irisan_${d.failed[0].index + 1}`, pasienFiles[d.failed[0].index].name)}`);
     if (d.duplicates.length) w.push(`${d.duplicates.length} irisan kembar dihitung sekali.`);

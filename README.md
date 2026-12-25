@@ -46,9 +46,9 @@ Unggah citra CT
 │   derau     : MAD-wavelet                │
 └──────────────────────────────────────────┘
       │
-      ├── kontras ≥ 68,8 ──────────────► Model A (tanpa CLAHE)
+      ├── kontras ≥ 72,2 dan ketajaman ≥ 255 ─► Model A (tanpa CLAHE)
       │
-      └── kontras < 68,8 ──► CLAHE ────► Model B (kalibrasi Platt)
+      └── salah satunya kurang ──► CLAHE ────► Model B (kalibrasi Platt)
                              clip 2,0
                              tile 8×8
       │
@@ -71,19 +71,20 @@ Nilainya ditetapkan berbasis data, bukan dipilih secara sembarang
 | Parameter | Nilai | Dasar penetapan |
 |---|---|---|
 | Ketajaman | 255,0 | persentil ke-10 dari 604 citra klinis RS |
-| Kontras | 68,8 | titik ketika Model B mulai mengungguli Model A |
+| Kontras | 72,2 | dikunci dari 1.318 pasien validasi (keuntungan Model B tidak signifikan); sebelumnya 68,8 |
 | Derau | 1,8532 | kalibrasi MAD-wavelet pada citra RS |
 
 ### Mode Per Pasien
 
 Menerima satu seri CT (20–60 irisan PNG/JPG 8-bit, jendela otak WL 40/WW 80) dan
 menandai pasien bila **minimal 3 irisan positif**. Konfigurasinya terkunci di
-`results/patient_eval/KUNCI.json`: gate kontras **72,2** (bukan 68,8 seperti mode
-Tunggal), ketajaman 255, ambang Model A 0,5 dan Model B 0,3107.
+`results/patient_eval/KUNCI.json`: gate kontras 72,2,
+ketajaman 255, ambang Model A 0,5 dan Model B 0,3107.
 
 Pada 1.319 pasien RSNA (126 positif): sensitivitas 88,9%, spesifisitas 79,3%,
 PPV 31,2%, NPV 98,5%. Model B saja memberi spesifisitas lebih tinggi (82,0%)
-dengan sensitivitas yang sama. Data uji ini sudah ditutup. Mode ini belum diuji
+dengan sensitivitas yang sama. Data uji ini sudah ditutup. Seri yang diuji berisi 24–55 irisan;
+untuk 56–60 irisan web memberi peringatan. Mode ini belum diuji
 pada pasien rumah sakit lokal dan belum menerima DICOM.
 
 Uji lokal: jalankan backend di port 8000, sajikan `index.html` dari localhost, lalu

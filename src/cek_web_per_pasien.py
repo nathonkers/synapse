@@ -41,6 +41,7 @@ def main():
     from fastapi.testclient import TestClient
     assert (w.PASIEN_GATE_KONTRAS, w.PASIEN_GATE_KETAJAMAN, w.THRESHOLD_A, w.THRESHOLD_B, w.PASIEN_MIN_POSITIF) == (
         K["gate_kontras"], K["gate_ketajaman"], K["ambang_slice_a"], K["ambang_slice_b"], K["min_slice_positif"])
+    assert (w.CONTRAST_THRESHOLD, w.BLUR_THRESHOLD) == (K["gate_kontras"], K["gate_ketajaman"])   # mode Tunggal
     S = json.load(open(AKAR / OUT / "test_laporan_akhir.json"))["hasil"]["Sistem"]
     for a, b in (("sensitivitas", "sens"), ("spesifisitas", "spes"), ("ppv", "ppv"), ("npv", "npv")):
         assert w.PASIEN_KINERJA[a] == round(100 * S[b][0], 1), a
@@ -71,8 +72,18 @@ def main():
     tolak("19 irisan", L[:19]); tolak("61 irisan", (L * 3)[:61]); tolak("1 irisan x 25", L[:1] * 25)
     r = kirim(L + [b"rusak", L[0]]).json()
     assert len(r["failed"]) == 1 and len(r["duplicates"]) >= 1; print("berkas rusak dilaporkan, irisan kembar dihitung sekali")
+    semua = list(dict.fromkeys(png(g) for g in citra.values()))
+    for n in (55, 56, 60):
+        r = kirim(semua[:n]).json(); print(f"{n} irisan: {len(r['warnings'])} peringatan")
+        assert r["count"] == n and len(r["warnings"]) == (n > 55)
     b16 = cv2.imencode(".png", np.full((384, 384), 3000, np.uint16))[1].tobytes()
     assert "16-bit" in kirim(L + [b16]).json()["failed"][0]["alasan"]; print("PNG 16-bit ditolak")
+    # citra yang HANYA buram: Tunggal menyarankan CLAHE + peringatan, Per Pasien ke Model B
+    q = d[(d.blur < K["gate_ketajaman"]) & (d.kontras >= K["gate_kontras"])]
+    r = c.post("/assess", files=[("image", ("a.png", png(citra[q.id.iloc[0]])))]).json()
+    assert r["recommend_clahe"] and r["warnings"] and r["reason"] == "ketajaman rendah (buram)"
+    assert w.prediksi_pasien([citra[q.id.iloc[0]]])[0]["model"] == "B"
+    print(f"hanya buram ({len(q)} contoh): Tunggal menyarankan CLAHE + peringatan, Per Pasien memakai Model B")
     f = [("images", ("a.png", L[0]))]
     assert c.post("/detect_batch", files=f).status_code == 200 and c.post("/detect", files=[("image", ("a.png", L[0]))]).status_code == 200
     print("mode Tunggal dan Bulk tetap berjalan")

@@ -16,7 +16,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
 from manual_test_eval import wilson
-from quality_gate import BLUR_THRESHOLD, CONTRAST_THRESHOLD
+from quality_gate import BLUR_THRESHOLD
 
 OUT = Path("results/patient_eval")
 THR_A, THR_B = 0.5, 0.3107        # sama dengan deploy_model/app.py
@@ -78,7 +78,7 @@ def main():
     lewat = lambda t: (d.kontras < t) | (d.blur < BLUR_THRESHOLD)
     sis = {"Model A": a, "Model B": b,
            "Sistem (ambang baru)": b.where(lewat(T), a),
-           "Sistem (68,8 lama)": b.where(lewat(CONTRAST_THRESHOLD), a)}
+           "Sistem (68,8 lama)": b.where(lewat(68.8), a)}
     hasil, slc = [], []
     dp = pd.read_csv(OUT / "daftar_pasien.csv")
     y = dp[dp.split == "val"].set_index("pat").label
@@ -102,7 +102,7 @@ def main():
     r = pd.DataFrame(hasil); r.to_csv(OUT / "val_aturan_pasien.csv", index=False)
     json.dump(dict(ambang_kontras_baru=T, signifikan=signifikan,
                    persen_slice_ke_B_baru=float(100 * lewat(T).mean()),
-                   persen_slice_ke_B_lama=float(100 * lewat(CONTRAST_THRESHOLD).mean()),
+                   persen_slice_ke_B_lama=float(100 * lewat(68.8).mean()),
                    persen_blur_di_bawah_255=float(100 * (d.blur < BLUR_THRESHOLD).mean())),
               open(OUT / "val_gate.json", "w"), indent=2)
     pd.set_option("display.width", 220, "display.max_rows", 99, "display.max_columns", 30)

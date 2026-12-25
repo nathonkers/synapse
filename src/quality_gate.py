@@ -61,21 +61,18 @@ import numpy as np
 # ---------------------------------------------------------------------------
 # AMBANG OPERASIONAL GATE
 #
-# CONTRAST_THRESHOLD tidak lagi diambil dari persentil sebuah populasi,
-# melainkan dari BUKTI: src/gate_operating_point.py membandingkan Model A
-# (tanpa CLAHE) dan Model B (dengan CLAHE) pada 6.000 citra uji NYATA yang
-# dikelompokkan menurut kontrasnya. Pada kontras < 68,8 Model B unggul
-# +0,0080 AUC (IK 95% +0,0013 s.d. +0,0174; p = 0,010), sedangkan di atas
-# nilai itu Model A justru lebih baik. Ambang inilah titik CLAHE benar-benar
-# berguna, dan hanya ~10% citra yang ter-flag - bukan 65% seperti pada
-# ambang persentil sebelumnya.
+# AMBANG KONTRAS 72,2: ditetapkan pada 1.318 pasien VALIDASI dan dikunci di
+# results/patient_eval/KUNCI.json, supaya semua mode memakai gate yang sama
+# dengan evaluasi per pasien. Keuntungan Model B di bawah 72,2 TIDAK signifikan
+# (+0,0035 AUC; IK 95% -0,0019 s.d. +0,0087). Nilai lama 68,8 berasal dari
+# src/gate_operating_point.py (6.000 citra uji lama).
 #
-# BLUR_THRESHOLD tetap dari persentil ke-10 604 citra CT klinis, karena
-# ketajaman tidak dipakai sebagai pemicu manfaat CLAHE melainkan sebagai
-# penanda citra yang perlu diambil ulang.
+# Ketajaman dari persentil ke-10 604 citra CT klinis. Citra di bawah ambang ini
+# IKUT diarahkan ke CLAHE + Model B (seperti pada evaluasi), dan juga diberi
+# peringatan karena CLAHE tidak memulihkan detail yang hilang akibat blur.
 # ---------------------------------------------------------------------------
 BLUR_THRESHOLD = 255.0      # var of Laplacian; di bawah ini = buram
-CONTRAST_THRESHOLD = 68.8   # std dev; di bawah ini CLAHE terbukti membantu
+CONTRAST_THRESHOLD = 72.2   # std dev; di bawah ini = kontras rendah
 
 # ---------------------------------------------------------------------------
 # KRITERIA CITRA REFERENSI (khusus eksperimen, BUKAN ambang operasional)
