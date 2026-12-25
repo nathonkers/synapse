@@ -73,3 +73,6 @@ results/stage2_kondisi/rsna_test/rsna_test_probs.npz
 results/stage2_kondisi/rsna_test_berat/rsna_test_berat_probs.npz
 results/stage2_kondisi/rsna_test_lokal/rsna_test_lokal_probs.npz
 results/stage2_kondisi/rsna_test_ringan/rsna_test_ringan_probs.npz
+
+# Peta irisan -> pasien RS (tetap ada di komputer, tidak dilacak git)
+results/patient_census/rs_local/rs_local_slice_patient.csv
