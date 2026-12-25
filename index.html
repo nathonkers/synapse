@@ -565,7 +565,8 @@
   .bulk-table tbody tr:hover { background: rgba(255,255,255,0.02); }
   .bulk-table .fn { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text); word-break: break-all; }
   /* Per pasien */
-  #pasienSummary { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #pasienSummary { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  @media (max-width: 640px) { #pasienSummary { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   #pasienSummary .bsum-card { padding: 18px 6px; }
   #pasienSummary .bk { letter-spacing: 0; overflow-wrap: anywhere; }
   #pasienKinerja { color: var(--text-soft); }
@@ -2210,6 +2211,7 @@
         : 'Hasil ini tidak menyingkirkan perdarahan.');
 
     const w = [...(d.warnings || [])];
+    if (d.blurry_slices) w.push(`${d.blurry_slices} dari ${d.count} irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang.`);
     if (d.failed.length) w.push(`Hasil tidak lengkap: ${d.failed.length} irisan gagal dibaca (` +
       d.failed.map(f => pasienFiles[f.index].name).join(', ') + `). ${d.failed[0].alasan.replace(`irisan_${d.failed[0].index + 1}`, pasienFiles[d.failed[0].index].name)}`);
     if (d.duplicates.length) w.push(`${d.duplicates.length} irisan kembar dihitung sekali.`);
@@ -2219,7 +2221,8 @@
     $('pasienSummary').innerHTML = `
       <div class="bsum-card total"><div class="bv">${d.count}</div><div class="bk">Irisan Dianalisis</div></div>
       <div class="bsum-card ich"><div class="bv">${n}</div><div class="bk">Irisan Positif</div></div>
-      <div class="bsum-card normal"><div class="bv">${d.clahe_slices}</div><div class="bk">Lewat Jalur CLAHE</div></div>`;
+      <div class="bsum-card normal"><div class="bv">${d.clahe_slices}</div><div class="bk">Lewat Jalur CLAHE</div></div>
+      <div class="bsum-card"><div class="bv">${d.blurry_slices ?? '—'}</div><div class="bk">Kurang Tajam</div></div>`;
 
     pasienUrls.forEach(u => URL.revokeObjectURL(u)); pasienUrls = [];
     $('pasienThumbs').innerHTML = d.results.filter(r => r.hasICH).map(r => {
@@ -2348,10 +2351,17 @@
       icon.style.background = 'rgba(217,119,87,0.18)';
       icon.innerHTML = '<svg viewBox="0 0 24 24" stroke="#D97757" fill="none" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
       $('gateTitle').textContent = 'Kualitas citra rendah terdeteksi';
-      $('gateMsg').textContent = 'Terdeteksi ' + q.reason + '. Disarankan menerapkan CLAHE — sistem akan memakai Model B yang khusus dilatih untuk citra ter-CLAHE.';
-      actions.innerHTML =
-        '<button class="btn btn-ghost btn-sm" id="gateSkip" style="flex:1;">Deteksi Langsung (Model A)</button>' +
-        '<button class="btn btn-primary btn-sm" id="gateClahe" style="flex:1;">Terapkan CLAHE (Model B)</button>';
+      // Citra yang HANYA ber-noise tidak disarankan ke CLAHE: CLAHE memperkuat derau.
+      const saran = q.recommend_clahe;
+      $('gateMsg').textContent = 'Terdeteksi ' + q.reason + (saran
+        ? '. Disarankan menerapkan CLAHE — sistem akan memakai Model B yang khusus dilatih untuk citra ter-CLAHE.'
+        : '. CLAHE tidak disarankan karena dapat memperkuat derau; lanjutkan dengan Model A (tanpa CLAHE).');
+      badgeClahe.className = saran ? 'sbadge' : 'sbadge skip';   // jangan tersisa dari citra sebelumnya
+      actions.innerHTML = saran
+        ? '<button class="btn btn-ghost btn-sm" id="gateSkip" style="flex:1;">Deteksi Langsung (Model A)</button>' +
+          '<button class="btn btn-primary btn-sm" id="gateClahe" style="flex:1;">Terapkan CLAHE (Model B)</button>'
+        : '<button class="btn btn-ghost btn-sm" id="gateClahe" style="flex:1;">Terapkan CLAHE (Model B)</button>' +
+          '<button class="btn btn-primary btn-sm" id="gateSkip" style="flex:1;">Lanjut Deteksi (Model A)</button>';
       $('gateClahe').addEventListener('click', () => proceedAfterGate(true));
       $('gateSkip').addEventListener('click', () => proceedAfterGate(false));
     } else {

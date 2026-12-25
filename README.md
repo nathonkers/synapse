@@ -84,7 +84,7 @@ ketajaman 255, ambang Model A 0,5 dan Model B 0,3107.
 Pada 1.319 pasien RSNA (126 positif): sensitivitas 88,9%, spesifisitas 79,3%,
 PPV 31,2%, NPV 98,5%. Model B saja memberi spesifisitas lebih tinggi (82,0%)
 dengan sensitivitas yang sama. Data uji ini sudah ditutup. Seri yang diuji berisi 24–55 irisan;
-untuk 56–60 irisan web memberi peringatan. Mode ini belum diuji
+untuk 20–23 dan 56–60 irisan web memberi peringatan. Mode ini belum diuji
 pada pasien rumah sakit lokal dan belum menerima DICOM.
 
 Uji lokal: jalankan backend di port 8000, sajikan `index.html` dari localhost, lalu

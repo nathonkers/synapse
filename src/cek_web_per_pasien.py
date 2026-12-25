@@ -73,9 +73,10 @@ def main():
     r = kirim(L + [b"rusak", L[0]]).json()
     assert len(r["failed"]) == 1 and len(r["duplicates"]) >= 1; print("berkas rusak dilaporkan, irisan kembar dihitung sekali")
     semua = list(dict.fromkeys(png(g) for g in citra.values()))
-    for n in (55, 56, 60):
+    for n in (20, 23, 24, 55, 56, 60):
         r = kirim(semua[:n]).json(); print(f"{n} irisan: {len(r['warnings'])} peringatan")
-        assert r["count"] == n and len(r["warnings"]) == (n > 55)
+        assert r["count"] == n and len(r["warnings"]) == (n > 55 or n < 24)
+        assert r["blurry_slices"] == sum(x["blurry"] for x in r["results"]) and all(x["clahe_applied"] for x in r["results"] if x["blurry"])
     b16 = cv2.imencode(".png", np.full((384, 384), 3000, np.uint16))[1].tobytes()
     assert "16-bit" in kirim(L + [b16]).json()["failed"][0]["alasan"]; print("PNG 16-bit ditolak")
     # citra yang HANYA buram: Tunggal menyarankan CLAHE + peringatan, Per Pasien ke Model B

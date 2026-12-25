@@ -90,9 +90,10 @@ PASIEN_GATE_KONTRAS = 72.2
 PASIEN_GATE_KETAJAMAN = 255.0
 PASIEN_MIN_POSITIF = 3
 # Syarat seri utuh >= 20 irisan. Seri yang benar-benar diuji berisi 24-55 irisan;
-# 56-60 tetap diterima, tetapi diberi peringatan.
+# 20-23 dan 56-60 tetap diterima, tetapi diberi peringatan.
 PASIEN_MIN_IRISAN = 20
 PASIEN_MAKS_IRISAN = 60
+PASIEN_MIN_TERUJI = 24
 PASIEN_MAKS_TERUJI = 55
 # results/patient_eval/test_laporan_akhir.json -> "Sistem"
 PASIEN_KINERJA = {"pasien": 1319, "positif": 126, "sensitivitas": 88.9,
@@ -335,7 +336,7 @@ def prediksi_pasien(irisan):
         prob = _prob_from_logit(float(lg), jalur_b)
         hasil.append({"hasICH": bool(prob >= (THRESHOLD_B if jalur_b else THRESHOLD_A)),
                       "probability": round(prob, 4), "model": "B" if jalur_b else "A",
-                      "clahe_applied": bool(jalur_b),
+                      "clahe_applied": bool(jalur_b), "blurry": tajam < PASIEN_GATE_KETAJAMAN,
                       "contrast": round(kontras, 1), "blur": round(tajam, 1)})
     return hasil
 
@@ -548,7 +549,8 @@ def health():
             "noise_threshold": NOISE_THRESHOLD,
             "patient_mode": {"gate_contrast": PASIEN_GATE_KONTRAS, "gate_blur": PASIEN_GATE_KETAJAMAN,
                              "min_positive": PASIEN_MIN_POSITIF, "min_slices": PASIEN_MIN_IRISAN,
-                             "max_slices": PASIEN_MAKS_IRISAN, "max_tested_slices": PASIEN_MAKS_TERUJI},
+                             "max_slices": PASIEN_MAKS_IRISAN, "min_tested_slices": PASIEN_MIN_TERUJI,
+                             "max_tested_slices": PASIEN_MAKS_TERUJI},
             "max_upload_mb": MAX_UPLOAD_MB,
             "allowed_formats": sorted(ALLOWED_FORMATS)}
 
@@ -656,9 +658,14 @@ async def detect_patient(images: List[UploadFile] = File(...)):
         peringatan.append(f"Seri ini berisi {n_seri} irisan, lebih panjang daripada seri yang pernah diuji "
                           f"(paling banyak {PASIEN_MAKS_TERUJI}). Makin banyak irisan, makin besar peluang alarm "
                           "palsu, dan angka kinerja di bawah belum tentu berlaku.")
+    elif n_seri < PASIEN_MIN_TERUJI:
+        peringatan.append(f"Seri ini berisi {n_seri} irisan, lebih pendek daripada seri yang pernah diuji "
+                          f"(paling sedikit {PASIEN_MIN_TERUJI}). Pastikan seluruh irisan otak ikut terunggah: "
+                          "perdarahan dapat terlewat, dan angka kinerja di bawah belum tentu berlaku.")
     return {"warnings": peringatan, "count": len(hasil), "positive_slices": n_pos, "min_positive": PASIEN_MIN_POSITIF,
             "patient_positive": n_pos >= PASIEN_MIN_POSITIF,
             "clahe_slices": sum(r["clahe_applied"] for r in hasil),
+            "blurry_slices": sum(r["blurry"] for r in hasil),
             "config": {"gate_contrast": PASIEN_GATE_KONTRAS, "gate_blur": PASIEN_GATE_KETAJAMAN,
                        "threshold_a": THRESHOLD_A, "threshold_b": THRESHOLD_B},
             "performance": PASIEN_KINERJA, "results": hasil, "failed": gagal, "duplicates": ganda}
