@@ -64,8 +64,7 @@ import numpy as np
 # AMBANG KONTRAS 72,2: ditetapkan pada 1.318 pasien VALIDASI dan dikunci di
 # results/patient_eval/KUNCI.json, supaya semua mode memakai gate yang sama
 # dengan evaluasi per pasien. Keuntungan Model B di bawah 72,2 TIDAK signifikan
-# (+0,0035 AUC; IK 95% -0,0019 s.d. +0,0087). Nilai lama 68,8 berasal dari
-# src/gate_operating_point.py (6.000 citra uji lama).
+# (+0,0035 AUC; IK 95% -0,0019 s.d. +0,0087).
 #
 # Ketajaman dari persentil ke-10 604 citra CT klinis. Citra di bawah ambang ini
 # IKUT diarahkan ke CLAHE + Model B (seperti pada evaluasi), dan juga diberi

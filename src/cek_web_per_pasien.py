@@ -32,7 +32,7 @@ def main():
     K = json.load(open(OUT / "KUNCI.json"))
     d = pd.read_csv(OUT / "val_prediksi_slice.csv").sort_values(["pat", "urutan"])
     assert set(d.split) == {"val"}
-    p = d.groupby("pat").label.max().reset_index().groupby("label").sample(4, random_state=1)
+    p = d.groupby("pat").label.max().reset_index().groupby("label").sample(5, random_state=1)
     d = d[d.pat.isin(p.pat)].reset_index(drop=True)
     citra = {i: dari_bytes(r) for i, r in baca_zip(d.id)}
 
@@ -49,7 +49,7 @@ def main():
 
     c = TestClient(w.app)
     kirim = lambda L: c.post("/detect_patient", files=[("images", (f"irisan_{i + 1}", b)) for i, b in enumerate(L)])
-    beda_irisan = beda_pasien = 0; maks = 0.0
+    beda_irisan = beda_pasien = 0; maks = cam = 0.0
     for n, (_, q) in enumerate(d.groupby("pat"), 1):
         L = [png(citra[i]) for i in q.id]
         (simpan / f"pasien_{n}").mkdir(parents=True, exist_ok=True)
@@ -63,9 +63,23 @@ def main():
         maks = max(maks, np.abs(np.array([x["probability"] for x in r["results"]]) - prob[ix]).max())
         beda_irisan += sum(x["hasICH"] != pos[i] or x["clahe_applied"] != jb.iloc[i] for i, x in zip(ix, r["results"]))
         beda_pasien += r["patient_positive"] != (pos.sum() >= K["min_slice_positif"])
+        # Grad-CAM harus memakai jalur dan input yang sama dengan keputusan irisannya
+        for x in [x for x in r["results"] if x["hasICH"]][:3]:
+            g = c.post("/detect_gradcam", files=[("image", ("a", L[x["index"]]))],
+                       data={"apply_clahe": str(x["clahe_applied"]).lower(), "per_pasien": "true"}).json()
+            assert g["hasICH"] and g["heatmap"]; cam = max(cam, abs(g["probability"] - x["probability"]))
         print(f"pasien_{n}: label {q.label.max()} | web {r['positive_slices']}/{r['count']} | evaluasi {pos.sum()}/{len(q)} | kembar {len(r['duplicates'])}")
-    print(f"irisan berbeda {beda_irisan}/{len(d)}, pasien berbeda {beda_pasien}/8, selisih probabilitas maks {maks:.4f}")
-    assert beda_pasien == 0
+    print(f"irisan berbeda {beda_irisan}/{len(d)}, pasien berbeda {beda_pasien}/10, selisih probabilitas maks {maks:.4f}")
+    print(f"Grad-CAM: selisih probabilitas maks {cam:.4f}"); assert beda_pasien == beda_irisan == 0 and cam < 0.005
+    # Bulk: gate per citra = saran /assess lalu /detect; true/false tetap memaksa satu jalur
+    q = d.groupby("pat").head(5); L5 = [png(citra[i]) for i in q.id]; F = [("images", (f"{i}.png", b)) for i, b in enumerate(L5)]
+    for mode in ("auto", None, "false", "true"):
+        r = c.post("/detect_batch", files=F, data={"apply_clahe": mode} if mode else {}).json(); beda = 0; dp = 0.0
+        for b, x in zip(L5, r["results"]):
+            saran = c.post("/assess", files=[("image", ("a.png", b))]).json()["recommend_clahe"] if mode in ("auto", None) else mode == "true"
+            y = c.post("/detect", files=[("image", ("a.png", b))], data={"apply_clahe": str(saran).lower()}).json()
+            beda += x["clahe_applied"] != saran or x["hasICH"] != y["hasICH"]; dp = max(dp, abs(x["probability"] - y["probability"]))
+        print(f"Bulk {mode or 'bawaan'}: {r['summary']}, beda dengan Tunggal {beda}/{len(L5)}, selisih maks {dp:.4f}"); assert beda == 0
 
     def tolak(nama, L, kode=400):
         r = kirim(L); print(f"{nama}: {r.status_code} {r.json().get('error', '')[:110]}"); assert r.status_code == kode

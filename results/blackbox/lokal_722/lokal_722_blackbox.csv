@@ -1,0 +1,14 @@
+no,skenario,data_masukan,hasil_diharapkan,hasil_aktual,status,catatan
+1,Mengunggah file valid,PNG citra CT valid,File diterima dan diproses,"HTTP 200 – diproses, prediksi nonperdarahan (probabilitas 0.0026)",BERHASIL,
+2,Mengunggah format tidak valid,Berkas .txt,Sistem menolak dan menampilkan pesan,HTTP 400 – ditolak dengan pesan: Berkas 'format_salah.txt' tidak dapat dibaca sebagai citra. Pastikan berkas tida,BERHASIL,
+3,Mengunggah file terlalu besar,Berkas 12.0 MB (batas 10 MB),Sistem menolak unggahan,HTTP 413 – ditolak dengan pesan: Ukuran berkas 12.0 MB melebihi batas maksimum 10 MB.,BERHASIL,
+4,Mengunggah file rusak,PNG tidak dapat didekode,Muncul peringatan,HTTP 400 – ditolak dengan pesan: Berkas 'rusak.png' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak,BERHASIL,
+5,Citra berkualitas baik,Citra lolos ambang kualitas,Langsung diteruskan ke MobileNetV4,"low_quality=False, blur=650.4, kontras=79.7",BERHASIL,
+6,Citra kontras rendah,Kontras di bawah ambang,CLAHE dijalankan,"recommend_clahe=True, kontras 31.8 -> 44.1",BERHASIL,
+7,Citra blur berat,Ketajaman di bawah ambang,Peringatan ditampilkan,"low_quality=True, alasan='ketajaman rendah (buram)', blur=4.6",BERHASIL,
+8,Citra dengan noise berlebih,Skor noise tinggi,Peringatan / evaluasi tambahan,"noise=9.637 (ambang 1.8532), high_noise=True, alasan='noise berlebih', peringatan ditampilkan; CLAHE tidak dipicu (recommend_clahe=False)",BERHASIL,
+9,Inferensi berhasil,Citra layak (jalur CLAHE),Prediksi dan probabilitas tampil,"model=B (CLAHE), hasICH=False, prob=0.2269, confidence=63.5",BERHASIL,
+10,Grad-CAM berhasil,Hasil inferensi tersedia,Heatmap tampil,"Heatmap terbentuk (43 KB, base64), probabilitas 0.0026",BERHASIL,
+11,Koneksi server terganggu,Endpoint tidak tersedia,Pesan kesalahan tampil,Klien gagal terhubung (ConnectionError) sehingga antarmuka menampilkan pesan kesalahan,BERHASIL,Sisi antarmuka ditangani index.html melalui tampilkanGalat() yang menampilkan layar galat; sistem sengaja TIDAK menampilkan hasil perkiraan apa pun saat backend gagal dihubungi
+12,Pemrosesan diulang,Unggah citra baru,Hasil lama diganti hasil baru,prob 0.0026 -> 0.2269 (model A (tanpa CLAHE) -> B (CLAHE)),BERHASIL,
+Total,12 skenario,,,12/12 sesuai,100.0%,

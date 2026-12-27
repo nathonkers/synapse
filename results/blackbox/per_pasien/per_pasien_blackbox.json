@@ -1,0 +1,395 @@
+{
+ "tanggal": "2026-12-27",
+ "lingkungan": "lokal: Chrome headless, backend deploy_model/app.py, index.html",
+ "data": "RSNA validasi; bukan data uji, bukan citra RS",
+ "n_skenario": 42,
+ "n_berhasil": 42,
+ "tabel": [
+  {
+   "no": "1a",
+   "skenario": "Seri valid 24 irisan (seri utuh)",
+   "harapan": "Diproses; jumlah dan keputusan sama dengan evaluasi validasi, tanpa peringatan jumlah",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 14 dari 24 irisan positif (batas: minimal 3); CLAHE 12, kurang tajam 4. Peringatan: 4 dari 24 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "1b",
+   "skenario": "Seri valid 54 irisan (seri utuh terpanjang di validasi)",
+   "harapan": "Diproses; jumlah dan keputusan sama dengan evaluasi validasi, tanpa peringatan jumlah",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 54 irisan positif (batas: minimal 3); CLAHE 43, kurang tajam 0. Tanpa peringatan.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "1c",
+   "skenario": "Batas atas 55 irisan (gabungan)",
+   "harapan": "Diproses; jumlah dan keputusan sama dengan evaluasi validasi, tanpa peringatan jumlah",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 55 irisan positif (batas: minimal 3); CLAHE 44, kurang tajam 0. Tanpa peringatan.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "1d",
+   "skenario": "Seri valid berformat JPG",
+   "harapan": "Diproses, tanpa peringatan jumlah",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 9 dari 30 irisan positif (batas: minimal 3); CLAHE 17, kurang tajam 4. Peringatan: 4 dari 30 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 12
+  },
+  {
+   "no": "2a",
+   "skenario": "10 irisan",
+   "harapan": "Ditolak dengan pesan 20–60 irisan, tanpa hasil",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Perlu 20–60 irisan dari satu seri. Terbaca 10 citra.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "2b",
+   "skenario": "19 irisan",
+   "harapan": "Ditolak dengan pesan 20–60 irisan, tanpa hasil",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Perlu 20–60 irisan dari satu seri. Terbaca 19 citra.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "2c",
+   "skenario": "61 irisan",
+   "harapan": "Ditolak dengan pesan 20–60 irisan, tanpa hasil",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Perlu 20–60 irisan dari satu seri. Terbaca 61 citra.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "3a",
+   "skenario": "20 irisan",
+   "harapan": "Diproses dengan peringatan seri lebih pendek",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 20 irisan positif (batas: minimal 3); CLAHE 10, kurang tajam 0. Peringatan: Seri ini berisi 20 irisan, lebih pendek daripada seri yang pernah diuji (paling sedikit 24). Pastikan seluruh irisan otak ikut terunggah: perdarahan dapat terlewat, dan angka kinerja di bawah belum tentu berlaku.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "3b",
+   "skenario": "23 irisan",
+   "harapan": "Diproses dengan peringatan seri lebih pendek",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 23 irisan positif (batas: minimal 3); CLAHE 12, kurang tajam 0. Peringatan: Seri ini berisi 23 irisan, lebih pendek daripada seri yang pernah diuji (paling sedikit 24). Pastikan seluruh irisan otak ikut terunggah: perdarahan dapat terlewat, dan angka kinerja di bawah belum tentu berlaku.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "3c",
+   "skenario": "56 irisan",
+   "harapan": "Diproses dengan peringatan seri lebih panjang",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 56 irisan positif (batas: minimal 3); CLAHE 45, kurang tajam 0. Peringatan: Seri ini berisi 56 irisan, lebih panjang daripada seri yang pernah diuji (paling banyak 55). Makin banyak irisan, makin besar peluang alarm palsu, dan angka kinerja di bawah belum tentu berlaku.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "3d",
+   "skenario": "60 irisan",
+   "harapan": "Diproses dengan peringatan seri lebih panjang",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 60 irisan positif (batas: minimal 3); CLAHE 45, kurang tajam 0. Peringatan: Seri ini berisi 60 irisan, lebih panjang daripada seri yang pernah diuji (paling banyak 55). Makin banyak irisan, makin besar peluang alarm palsu, dan angka kinerja di bawah belum tentu berlaku.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "4a",
+   "skenario": "Tiga irisan kembar di dalam seri",
+   "harapan": "Irisan kembar dihitung sekali dan diberitahukan",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 9 dari 30 irisan positif (batas: minimal 3); CLAHE 17, kurang tajam 4. Peringatan: 4 dari 30 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. 3 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "4b",
+   "skenario": "2 irisan positif, salah satunya diunggah 3 kali",
+   "harapan": "Tetap 2 irisan positif, tidak menjadi indikasi perdarahan",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 2 dari 36 irisan positif (batas: minimal 3); CLAHE 18, kurang tajam 0. Peringatan: 2 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "4c",
+   "skenario": "Satu irisan diunggah 25 kali",
+   "harapan": "Ditolak karena hanya 1 irisan berbeda",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Tidak ada hasil. Mode Per Pasien memerlukan satu seri utuh, minimal 20 irisan berbeda. Yang dapat dipakai: 1. Untuk beberapa citra saja, gunakan mode Tunggal atau Bulk.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "5a",
+   "skenario": "Satu PNG rusak di dalam seri",
+   "harapan": "Berkas rusak disebutkan namanya, irisan lain tetap dianalisis",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 33 irisan positif (batas: minimal 3); CLAHE 6, kurang tajam 6. Peringatan: 6 dari 33 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. Hasil tidak lengkap: 1 irisan gagal dibaca (irisan_90.png). Berkas 'irisan_90.png' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF. 3 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "5b",
+   "skenario": "Berkas .dcm dan .txt tercampur di dalam seri",
+   "harapan": "Berkas bukan citra diabaikan dan diberitahukan",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 33 irisan positif (batas: minimal 3); CLAHE 6, kurang tajam 6. Peringatan: 6 dari 33 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. 3 irisan kembar dihitung sekali. 2 berkas bukan citra diabaikan.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "5c",
+   "skenario": "20 berkas, 1 di antaranya rusak",
+   "harapan": "Ditolak karena hanya 19 irisan terbaca",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Tidak ada hasil. Mode Per Pasien memerlukan satu seri utuh, minimal 20 irisan berbeda. Yang dapat dipakai: 19. Untuk beberapa citra saja, gunakan mode Tunggal atau Bulk.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "5d",
+   "skenario": "Semua berkas .txt (25 berkas)",
+   "harapan": "Ditolak dengan pesan format",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Perlu 20–60 irisan dari satu seri. Terbaca 0 citra, dan 25 berkas bukan PNG/JPG (DICOM belum didukung).",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "5e",
+   "skenario": "Satu PNG 16-bit di dalam seri",
+   "harapan": "Irisan 16-bit ditolak dengan alasan, irisan lain dianalisis",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 33 irisan positif (batas: minimal 3); CLAHE 6, kurang tajam 6. Peringatan: 6 dari 33 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. Hasil tidak lengkap: 1 irisan gagal dibaca (irisan_91.png). Citra 16-bit belum di-windowing. Ekspor sebagai PNG/JPG 8-bit dengan jendela otak (WL 40, WW 80). 3 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "6a",
+   "skenario": "Banyak irisan positif",
+   "harapan": "Terindikasi Perdarahan",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 9 dari 30 irisan positif (batas: minimal 3); CLAHE 17, kurang tajam 4. Peringatan: 4 dari 30 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "6b",
+   "skenario": "Tidak ada irisan positif",
+   "harapan": "Tidak Memenuhi Batas Indikasi",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 33 irisan positif (batas: minimal 3); CLAHE 6, kurang tajam 6. Peringatan: 6 dari 33 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. 3 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "6c",
+   "skenario": "Tepat 2 irisan positif",
+   "harapan": "Tidak Memenuhi Batas Indikasi, irisan positif tetap ditampilkan",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 2 dari 36 irisan positif (batas: minimal 3); CLAHE 18, kurang tajam 0. Tanpa peringatan.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "6d",
+   "skenario": "Tepat 3 irisan positif",
+   "harapan": "Terindikasi Perdarahan",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 38 irisan positif (batas: minimal 3); CLAHE 5, kurang tajam 0. Tanpa peringatan.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "7a",
+   "skenario": "Seri dengan irisan berkontras rendah terbanyak",
+   "harapan": "Semua irisan berkontras rendah lewat jalur CLAHE dan jumlahnya ditampilkan",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 32 irisan positif (batas: minimal 3); CLAHE 32, kurang tajam 1. Peringatan: 1 dari 32 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "7b",
+   "skenario": "Seri dengan irisan kurang tajam terbanyak",
+   "harapan": "Jumlah irisan kurang tajam benar dan peringatan tampil",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 48 irisan positif (batas: minimal 3); CLAHE 19, kurang tajam 18. Peringatan: 18 dari 48 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. 5 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "8a",
+   "skenario": "Server mati saat seri sedang diproses",
+   "harapan": "Pesan galat, tanpa hasil perkiraan atau hasil lama",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Tidak ada hasil. Server tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 4
+  },
+  {
+   "no": "8b",
+   "skenario": "Mengunggah ketika server sudah mati",
+   "harapan": "Pesan galat, tanpa hasil",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Tidak ada hasil. Server tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "8c",
+   "skenario": "Server hidup lagi, unggah ulang",
+   "harapan": "Diproses normal, pesan galat hilang",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 9 dari 30 irisan positif (batas: minimal 3); CLAHE 17, kurang tajam 4. Peringatan: 4 dari 30 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "8d",
+   "skenario": "Jaringan browser terputus",
+   "harapan": "Pesan galat, tanpa hasil",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Tidak ada hasil. Server tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "9a",
+   "skenario": "Unduh CSV dari seri biasa",
+   "harapan": "CSV terunduh dan isinya sama dengan layar",
+   "hasil_sebenarnya": "synapse_per_pasien.csv: 30 baris data, 9 kolom",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 9
+  },
+  {
+   "no": "9b",
+   "skenario": "Unduh CSV dari seri yang berisi berkas rusak",
+   "harapan": "Berkas rusak tetap tercatat di CSV",
+   "hasil_sebenarnya": "37 baris data, 1 berstatus gagal dibaca",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 9
+  },
+  {
+   "no": "9c",
+   "skenario": "Unduh CSV dari seri yang berisi irisan kembar",
+   "harapan": "Irisan kembar tercatat di CSV",
+   "hasil_sebenarnya": "33 baris data, 3 berstatus kembar",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 9
+  },
+  {
+   "no": "10a",
+   "skenario": "Seri positif, lalu seri negatif tanpa menekan Pasien Baru",
+   "harapan": "Hanya hasil seri kedua yang tampil, termasuk di CSV",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi: 0 dari 33 irisan positif (batas: minimal 3); CLAHE 6, kurang tajam 6. Peringatan: 6 dari 33 irisan kurang tajam. Irisan itu tetap dianalisis lewat jalur CLAHE, tetapi CLAHE tidak memulihkan detail yang hilang. 3 irisan kembar dihitung sekali.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 19
+  },
+  {
+   "no": "10b",
+   "skenario": "Seri dengan berkas rusak, lalu seri bersih",
+   "harapan": "Peringatan lama hilang",
+   "hasil_sebenarnya": "Terindikasi Perdarahan: 3 dari 38 irisan positif (batas: minimal 3); CLAHE 5, kurang tajam 0. Tanpa peringatan.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 16
+  },
+  {
+   "no": "10c",
+   "skenario": "Hasil positif, lalu unggahan yang ditolak",
+   "harapan": "Hasil lama tidak tampil, hanya pesan penolakan",
+   "hasil_sebenarnya": "Tanpa hasil. Pesan: Perlu 20–60 irisan dari satu seri. Terbaca 10 citra.",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "10d",
+   "skenario": "Tombol Pasien Baru",
+   "harapan": "Kembali ke unggah, hasil lama hilang",
+   "hasil_sebenarnya": "Kembali ke halaman unggah, tanpa hasil dan tanpa pesan",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 2
+  },
+  {
+   "no": "11a",
+   "skenario": "Grad-CAM pada pasien yang hasilnya negatif (tepat 2 irisan positif)",
+   "harapan": "Setiap irisan positif tampil bersama Grad-CAM; keputusan tidak berubah",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi; irisan positif 2, Grad-CAM tampil 2, gagal 0",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 20
+  },
+  {
+   "no": "11b",
+   "skenario": "Grad-CAM pada pasien yang hasilnya positif",
+   "harapan": "Setiap irisan positif tampil bersama Grad-CAM; keputusan tidak berubah",
+   "hasil_sebenarnya": "Terindikasi Perdarahan; irisan positif 9, Grad-CAM tampil 9, gagal 0",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 20
+  },
+  {
+   "no": "11c",
+   "skenario": "Seri tanpa irisan positif",
+   "harapan": "Tidak ada gambar dan tidak ada Grad-CAM",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi; irisan positif 0, Grad-CAM tampil 0, gagal 0",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 20
+  },
+  {
+   "no": "11d",
+   "skenario": "Ganti seri ketika Grad-CAM masih dimuat",
+   "harapan": "Hanya Grad-CAM seri kedua yang tampil",
+   "hasil_sebenarnya": "Tidak Memenuhi Batas Indikasi; irisan positif 2, Grad-CAM tampil 2, gagal 0",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 17
+  },
+  {
+   "no": "11e",
+   "skenario": "Tampilan irisan dan Grad-CAM di layar komputer dan ukuran ponsel",
+   "harapan": "Kedua gambar sama besar dan tidak terpotong",
+   "hasil_sebenarnya": "Lebar tiap gambar 163 px di komputer dan 130 px di ponsel",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 3
+  },
+  {
+   "no": "12a",
+   "skenario": "Mode Bulk memakai gate per citra",
+   "harapan": "Jalur dan jumlah positif sama dengan evaluasi",
+   "hasil_sebenarnya": "36 citra; ICH 2; lewat CLAHE 18",
+   "status": "BERHASIL",
+   "cek_gagal": [],
+   "jumlah_cek": 5
+  }
+ ],
+ "catatan": [
+  "Putaran 1-3 sebelum Grad-CAM ditambahkan: 33/36, 35/36, 36/36; kegagalan 9b, 9c, dan 10a berasal dari skrip uji.",
+  "Putaran 4: 35/36. Skenario 8a gagal karena server sempat menjawab sebelum dimatikan skrip. Sekarang koneksi diputus server tiruan sebelum ada jawaban.",
+  "Setelah Grad-CAM Per Pasien dan gate per citra di Bulk ditambahkan: skenario 11 dan 12 ditambah. Uji 41/41, lalu ukuran gambar dirapikan dan 11e ditambah; tabel ini putaran terakhir.",
+  "Ambang dan aturan pasien tidak pernah diubah di antara putaran.",
+  "Seri 55, 56, 60, dan 61 irisan adalah gabungan beberapa seri karena seri terpanjang di validasi 54 irisan; seri 10, 19, 20, dan 23 adalah potongan.",
+  "Harapan dihitung dari prediksi validasi tersimpan sebelum web dijalankan (src/blackbox_pasien_siapkan.py)."
+ ]
+}

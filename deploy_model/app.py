@@ -50,8 +50,7 @@ MAX_BATCH = 50
 # AMBANG KONTRAS 72,2: ditetapkan pada 1.318 pasien VALIDASI dan dikunci di
 # results/patient_eval/KUNCI.json, supaya semua mode memakai gate yang sama
 # dengan evaluasi per pasien. Keuntungan Model B di bawah 72,2 TIDAK signifikan
-# (+0,0035 AUC; IK 95% -0,0019 s.d. +0,0087). Nilai lama 68,8 berasal dari
-# src/gate_operating_point.py (6.000 citra uji lama).
+# (+0,0035 AUC; IK 95% -0,0019 s.d. +0,0087).
 CONTRAST_THRESHOLD = 72.2
 # Ketajaman dari persentil ke-10 604 citra CT klinis. Citra di bawah ambang ini
 # IKUT diarahkan ke CLAHE + Model B (seperti pada evaluasi), dan juga diberi
@@ -576,13 +575,14 @@ async def detect(image: UploadFile = File(...), apply_clahe: str = Form("false")
 
 
 @app.post("/detect_batch")
-async def detect_batch(images: List[UploadFile] = File(...), apply_clahe: str = Form("false")):
-    """Bulk sampai 50 citra. Satu mode untuk seluruh batch:
-    apply_clahe=false -> semua via Model A; true -> semua di-CLAHE via Model B."""
+async def detect_batch(images: List[UploadFile] = File(...), apply_clahe: str = Form("auto")):
+    """Bulk sampai 50 citra. apply_clahe=auto -> gate per citra (sama dengan /assess):
+    di bawah ambang ke CLAHE + Model B, selebihnya Model A.
+    false/true memaksa semua citra ke satu jalur (untuk skrip evaluasi)."""
     if len(images) > MAX_BATCH:
         return _error(f"Maksimal {MAX_BATCH} gambar per request. "
                       f"Diterima: {len(images)}.")
-    use_clahe = str(apply_clahe).lower() == "true"
+    paksa = {"true": True, "false": False}.get(str(apply_clahe).lower())
     pils, names, bad = [], [], []
     for f in images:
         p, err = await read_image(f)
@@ -591,28 +591,33 @@ async def detect_batch(images: List[UploadFile] = File(...), apply_clahe: str = 
             bad.append({"filename": f.filename or "unknown",
                         "alasan": json.loads(bytes(err.body).decode())["error"]})
             continue
-        if use_clahe:
-            p = apply_clahe_pil(p)
         pils.append(p)
         names.append(f.filename or "unknown")
     if not pils:
         return _error("Tidak ada gambar valid dalam batch.", failed=bad)
 
-    model = model_b if use_clahe else model_a
-    thr = THRESHOLD_B if use_clahe else THRESHOLD_A
-    logits = _logits_batch(model, pils)
+    mutu = [quality_assess(p) for p in pils]
+    jalur = [q["recommend_clahe"] if paksa is None else paksa for q in mutu]
+    logits = [0.0] * len(pils)
+    for use_clahe, model in ((False, model_a), (True, model_b)):
+        idx = [i for i, b in enumerate(jalur) if b == use_clahe]
+        if idx:
+            masuk = [apply_clahe_pil(pils[i]) if use_clahe else pils[i] for i in idx]
+            for i, lg in zip(idx, _logits_batch(model, masuk)):
+                logits[i] = float(lg)
 
     results, n_ich = [], 0
-    for name, lg in zip(names, logits):
-        prob = _prob_from_logit(float(lg), use_clahe)
-        r = _result(prob, thr)
-        if r["hasICH"]:
-            n_ich += 1
-        results.append({"filename": name, "prediction": "ICH" if r["hasICH"] else "Normal", **r})
+    for name, lg, b, q in zip(names, logits, jalur, mutu):
+        r = _result(_prob_from_logit(lg, b), THRESHOLD_B if b else THRESHOLD_A)
+        n_ich += r["hasICH"]
+        results.append({"filename": name, "prediction": "ICH" if r["hasICH"] else "Normal", **r,
+                        "model": "B (CLAHE)" if b else "A (tanpa CLAHE)", "clahe_applied": b,
+                        "contrast": q["contrast"], "blur": q["blur"]})
     return {"count": len(results),
-            "summary": {"ICH": n_ich, "Normal": len(results) - n_ich, "failed": len(bad)},
-            "model": "B (CLAHE)" if use_clahe else "A (tanpa CLAHE)",
-            "clahe_applied": use_clahe, "results": results, "failed": bad}
+            "summary": {"ICH": n_ich, "Normal": len(results) - n_ich, "failed": len(bad),
+                        "clahe": sum(jalur)},
+            "routing": "gate per citra" if paksa is None else "satu jalur",
+            "results": results, "failed": bad}
 
 
 @app.post("/detect_patient")
@@ -672,11 +677,18 @@ async def detect_patient(images: List[UploadFile] = File(...)):
 
 
 @app.post("/detect_gradcam")
-async def detect_gradcam(image: UploadFile = File(...), apply_clahe: str = Form("false")):
-    """1 citra + Grad-CAM overlay. Model & input sesuai routing (A asli / B CLAHE)."""
+async def detect_gradcam(image: UploadFile = File(...), apply_clahe: str = Form("false"),
+                         per_pasien: str = Form("false")):
+    """1 citra + Grad-CAM overlay. Model & input sesuai routing (A asli / B CLAHE).
+    per_pasien=true -> citra disiapkan seperti di /detect_patient supaya inputnya sama."""
     pil, err = await read_image(image)
     if err:
         return err
+    if str(per_pasien).lower() == "true":
+        try:
+            pil = Image.fromarray(siapkan_irisan(pil))
+        except ValueError as e:
+            return _error(str(e))
     use_clahe = str(apply_clahe).lower() == "true"
     pil_in = apply_clahe_pil(pil) if use_clahe else pil
     model = model_b if use_clahe else model_a

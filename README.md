@@ -71,15 +71,19 @@ Nilainya ditetapkan berbasis data, bukan dipilih secara sembarang
 | Parameter | Nilai | Dasar penetapan |
 |---|---|---|
 | Ketajaman | 255,0 | persentil ke-10 dari 604 citra klinis RS |
-| Kontras | 72,2 | dikunci dari 1.318 pasien validasi (keuntungan Model B tidak signifikan); sebelumnya 68,8 |
+| Kontras | 72,2 | dikunci dari 1.318 pasien validasi (keuntungan Model B tidak signifikan) |
 | Derau | 1,8532 | kalibrasi MAD-wavelet pada citra RS |
+
+Gate yang sama dipakai di ketiga mode. Mode Tunggal menyarankan jalurnya dan pengguna
+yang memilih; mode Bulk dan Per Pasien memilih jalur otomatis untuk setiap irisan.
 
 ### Mode Per Pasien
 
 Menerima satu seri CT (20–60 irisan PNG/JPG 8-bit, jendela otak WL 40/WW 80) dan
 menandai pasien bila **minimal 3 irisan positif**. Konfigurasinya terkunci di
 `results/patient_eval/KUNCI.json`: gate kontras 72,2,
-ketajaman 255, ambang Model A 0,5 dan Model B 0,3107.
+ketajaman 255, ambang Model A 0,5 dan Model B 0,3107. Setiap irisan positif ditampilkan
+bersama Grad-CAM, termasuk bila pasiennya tidak ditandai.
 
 Pada 1.319 pasien RSNA (126 positif): sensitivitas 88,9%, spesifisitas 79,3%,
 PPV 31,2%, NPV 98,5%. Model B saja memberi spesifisitas lebih tinggi (82,0%)

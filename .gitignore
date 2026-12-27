@@ -40,7 +40,7 @@ data/processed_384/
 data/processed/
 data/external_rsna/
 results/quality_calib/samples/
-results/blackbox/lokal/fixtures/
+results/blackbox/*/fixtures/
 
 # Salinan kerja & arsip
 results/*[Cc]opy*/
