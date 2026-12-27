@@ -1,0 +1,47 @@
+{
+  "citra": "JPG 8-bit hasil ekspor, seri 2, de-ID",
+  "pasien": 39,
+  "irisan": 1639,
+  "irisan_per_seri": {
+    "min": 33,
+    "median": 39.0,
+    "maks": 57,
+    "di_luar_24_55": 1
+  },
+  "persen_irisan_lewat_clahe": 62.904209884075655,
+  "hasil": {
+    "Sistem": {
+      "terdeteksi": 39,
+      "terlewat": 0,
+      "sensitivitas": [
+        1.0,
+        0.9103331462541178,
+        1.0
+      ],
+      "irisan_positif_median": 16.0,
+      "pasien_terlewat": []
+    },
+    "Model A": {
+      "terdeteksi": 39,
+      "terlewat": 0,
+      "sensitivitas": [
+        1.0,
+        0.9103331462541178,
+        1.0
+      ],
+      "irisan_positif_median": 15.0,
+      "pasien_terlewat": []
+    },
+    "Model B": {
+      "terdeteksi": 39,
+      "terlewat": 0,
+      "sensitivitas": [
+        1.0,
+        0.9103331462541178,
+        1.0
+      ],
+      "irisan_positif_median": 15.0,
+      "pasien_terlewat": []
+    }
+  }
+}
