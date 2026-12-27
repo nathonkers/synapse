@@ -84,3 +84,7 @@ results/representative/rs_local_40/model/rs_local_40_model_subset.csv
 
 # Prediksi per citra data RS dan Set 1 (hanya lokal)
 *_LOKAL.npz
+
+# Uji per pasien RSISM: peta nama, prediksi, dan daftar tinjau (hanya lokal)
+results/rsism_pasien/*RAHASIA*
+results/rsism_pasien/*_LOKAL*

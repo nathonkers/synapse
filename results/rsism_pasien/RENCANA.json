@@ -1,0 +1,14 @@
+{
+  "tanggal": "2026-12-27",
+  "tujuan": "Sensitivitas per pasien pada 39 pasien perdarahan RSISM, seri 2 utuh. Ditulis sebelum model dijalankan pada seri ini.",
+  "label": "39 pasien di ICHRSISM dinyatakan perdarahan oleh peneliti; berkas bukti tidak tercatat",
+  "konfigurasi": "results/patient_eval/KUNCI.json tanpa perubahan: gate kontras 72,2 dan ketajaman 255, ambang A 0,5 dan B 0,3107, pasien positif bila >= 3 irisan positif",
+  "data": "semua irisan Series-002 dari RSISM, JPG 8-bit hasil ekspor (bukan DICOM), 512x512",
+  "syarat_utuh": "tepat satu Series-002, nomor berkas lengkap dari 1 sampai N, minimal 20 irisan",
+  "praproses": "deidentify dari src/prepare_ich_set.py (margin teks dihitamkan, sama seperti Set 2), lalu 384x384 INTER_AREA, sebelum gate",
+  "sebelum_dijalankan": {"ich_utuh": 39, "ich_tidak_utuh": 0, "pasien_lain_utuh": 496, "pasien_lain_dikeluarkan": 12},
+  "ukuran_utama": "sensitivitas per pasien sistem lengkap, IK 95% Wilson; Model A dan Model B sebagai pembanding",
+  "pasien_lain": "prediksi hanya disimpan lokal; hasil dan spesifisitas tidak dihitung atau ditampilkan sampai status pasien dipastikan",
+  "batasan": ["seri 57 irisan berada di luar rentang teruji 24-55, tetap diikutkan", "hanya pasien positif, jadi tidak ada spesifisitas, PPV, atau AUC", "citra seri 3 dari pasien yang sama pernah dipakai pada uji sensitivitas per irisan, dan sebagian irisan seri 2 ada di Set 2"],
+  "dijalankan": "satu kali"
+}
