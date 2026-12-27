@@ -1747,6 +1747,9 @@ def main():
     }
     manual = load_json(R / "manual_test" / args.manual_tag /
                        f"{args.manual_tag}_manual.json")
+    if manual and manual.get("status") == "tidak didukung data":
+        print("Uji manual dilewati: angkanya tidak didukung data (lihat results/manual_test/rekap).")
+        manual = None
     gate_point = load_json(R / "gate_point" / args.gate_tag /
                            f"{args.gate_tag}_gate.json")
     tingkat_semua = muat_tingkat(R, {"ringan": args.tag_ringan,

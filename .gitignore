@@ -81,3 +81,6 @@ results/patient_census/rs_local/rs_local_slice_patient.csv
 results/quality_census/rs_local/rs_local_per_image.csv
 results/representative/rs_local_40/rs_local_40_subset.csv
 results/representative/rs_local_40/model/rs_local_40_model_subset.csv
+
+# Prediksi per citra data RS dan Set 1 (hanya lokal)
+*_LOKAL.npz

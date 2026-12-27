@@ -22,8 +22,8 @@ CATATAN PENTING TENTANG "SUCCESS RATE"
   eksplisit pada keluaran.
 
 Contoh:
-  py src/manual_test_eval.py --tp 1474 --tn 1361 --fp 139 --fn 26 \
-      --sumber "RS Hj. Siti Muniroh (RSISM)" --tag rsism_manual
+  py src/manual_test_eval.py --tp TP --tn TN --fp FP --fn FN \
+      --sumber "nama sumber data" --tag nama_uji
 """
 
 import argparse
