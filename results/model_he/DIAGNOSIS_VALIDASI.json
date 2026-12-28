@@ -1,0 +1,8 @@
+{
+ "dibuat": "2026-12-28, SETELAH uji 2.131 irisan, untuk memeriksa apakah AUC HE yang rendah adalah galat; tidak mengubah hasil uji",
+ "data": "1.000 citra validasi (urutan acak seed 42, lolos rujukan mutu), degradasi contrast_local sedang seed 42+i",
+ "auc": {"he_asli": 0.9304, "he_terdegradasi": 0.6154, "clahe_asli": 0.9418, "clahe_terdegradasi": 0.9401},
+ "rerata_piksel": {"he_asli": 47.1, "he_terdegradasi": 130.7, "clahe_asli": 56.1, "clahe_terdegradasi": 65.9},
+ "std_latar_hitam_asal": {"terdegradasi": 4.77, "he_terdegradasi": 50.61, "clahe_terdegradasi": 6.03},
+ "kesimpulan": "Bukan galat alat uji. Kabut buatan membuat latar hitam bernilai beragam, lalu HE global meregangkannya menjadi pola terang; citra ini jauh berbeda dari citra latih Model HE."
+}
