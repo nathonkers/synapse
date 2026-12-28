@@ -351,7 +351,7 @@
   .split-row .name { width: 90px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
     color: var(--text-soft); }
   .split-row .track { flex: 1; height: 8px; background: rgba(155,166,188,0.08); border-radius: 100px; overflow: hidden; }
-  .split-row .fill { height: 100%; background: linear-gradient(90deg, var(--orange-deep), var(--orange)); border-radius: 100px; }
+  .split-row .fill { display: block; height: 100%; background: linear-gradient(90deg, var(--orange-deep), var(--orange)); border-radius: 100px; }
   .split-row .val { width: 64px; text-align: right; font-family: 'JetBrains Mono', monospace;
     font-size: 0.8rem; color: var(--text); }
 
@@ -388,6 +388,10 @@
   .arch-arrow { display: flex; align-items: center; padding: 0 4px; color: var(--orange); font-size: 1.4rem; }
 
   .model-compare { margin-top: 10px; }
+  .compare-group { font-size: 0.86rem; font-weight: 600; color: var(--text-soft); margin: 6px 0 16px; }
+  .compare-bar-row + .compare-group { margin-top: 30px; }
+  .data-note { font-size: 0.84rem; color: var(--text-soft); line-height: 1.65; margin-top: 16px; }
+  .privasi { max-width: 640px; margin-left: auto; margin-right: auto; text-align: center; }
   .compare-bar-row { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
   .compare-bar-row .cn { width: 180px; font-size: 0.92rem; color: var(--text-soft); flex-shrink: 0; }
   .compare-bar-row .cn b { color: var(--text); font-weight: 600; }
@@ -413,6 +417,8 @@
   .result-card .ch-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
     color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 26px; }
   .chart-svg { width: 100%; height: auto; overflow: visible; }
+  .patient-card { margin-bottom: 32px; }
+  .patient-card .metric-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
   .metric-cards { display: flex; flex-direction: column; gap: 16px; }
   .metric-cell { display: flex; align-items: center; justify-content: space-between;
     padding: 18px 22px; background: rgba(217,119,87,0.05); border: 1px solid var(--border-soft);
@@ -841,7 +847,7 @@
           SYS.STATUS — OPERATIONAL
         </div>
         <h1>Deteksi Perdarahan Otak dengan <span class="grad">Kecerdasan Buatan</span></h1>
-        <p class="lead">Synapse adalah sistem AI dua tahap yang meningkatkan kualitas citra CT scan otak yang buram, lalu mendeteksi perdarahan intrakranial secara otomatis — dalam hitungan detik.</p>
+        <p class="lead">Synapse adalah sistem AI dua tahap yang menilai kualitas citra CT scan otak, menaikkan kontrasnya bila perlu, lalu mendeteksi indikasi perdarahan intrakranial.</p>
         <div class="hero-actions">
           <a href="#scanner" class="btn btn-primary">
             Coba Deteksi Sekarang
@@ -851,16 +857,16 @@
         </div>
         <div class="hero-floatchips">
           <div class="float-chip">
-            <div class="num"><span class="accent">0.966</span></div>
-            <div class="lbl">Test AUC</div>
+            <div class="num"><span class="accent">0,966</span></div>
+            <div class="lbl">AUC per Irisan</div>
           </div>
           <div class="float-chip">
-            <div class="num">50<span class="accent">K</span></div>
-            <div class="lbl">Citra Training</div>
+            <div class="num">27.999</div>
+            <div class="lbl">Citra Latih</div>
           </div>
           <div class="float-chip">
-            <div class="num">&lt;1<span class="accent">s</span></div>
-            <div class="lbl">Waktu Inferensi</div>
+            <div class="num">±0,7<span class="accent">s</span></div>
+            <div class="lbl">Per Irisan</div>
           </div>
         </div>
       </div>
@@ -885,10 +891,10 @@
   <!-- STATS STRIP -->
   <section class="stats-strip">
     <div class="stats-row wrap" style="padding:0;">
-      <div class="stat-cell reveal"><div class="v" data-count="96.6" data-suffix="%">0%</div><div class="k">Akurasi Deteksi (AUC)</div></div>
-      <div class="stat-cell reveal d1"><div class="v" data-count="50000" data-suffix="">0</div><div class="k">Citra CT Scan</div></div>
-      <div class="stat-cell reveal d2"><div class="v" data-count="3" data-suffix=" Tahap">0</div><div class="k">Pipeline Sistem</div></div>
-      <div class="stat-cell reveal d3"><div class="v" data-count="4" data-suffix="">0</div><div class="k">Arsitektur Diuji</div></div>
+      <div class="stat-cell reveal"><div class="v">0,966</div><div class="k">AUC Model A, Tingkat Irisan</div></div>
+      <div class="stat-cell reveal d1"><div class="v" data-count="40000" data-suffix="">0</div><div class="k">Citra CT Scan</div></div>
+      <div class="stat-cell reveal d2"><div class="v" data-count="2" data-suffix=" Tahap">0</div><div class="k">Pipeline Sistem</div></div>
+      <div class="stat-cell reveal d3"><div class="v" data-count="5" data-suffix="">0</div><div class="k">Model Dibandingkan</div></div>
     </div>
   </section>
 
@@ -897,36 +903,36 @@
     <div class="wrap">
       <div class="reveal">
         <span class="eyebrow">Cara Kerja</span>
-        <h2 class="section-title">Tiga tahap menuju diagnosis</h2>
-        <p class="section-sub">Setiap citra CT scan melewati pipeline cerdas yang memastikan kualitas gambar optimal sebelum dianalisis oleh model AI.</p>
+        <h2 class="section-title">Dua tahap menuju deteksi</h2>
+        <p class="section-sub">Kualitas setiap citra CT scan diperiksa lebih dulu untuk menentukan jalur dan model yang dipakai.</p>
       </div>
 
       <div class="pipeline-flow">
         <div class="pipe-card reveal">
-          <div class="pipe-num">TAHAP 01</div>
+          <div class="pipe-num">TAHAP 1 · PENILAIAN</div>
           <div class="pipe-icon">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           </div>
           <h3>Quality Gate</h3>
-          <p>Sistem mengukur ketajaman (variance of Laplacian) dan kontras citra untuk menentukan apakah gambar perlu ditingkatkan.</p>
+          <p>Sistem mengukur ketajaman (variance of Laplacian) dan kontras setiap citra. Ketajaman di bawah 255 atau kontras di bawah 72,2 diarahkan ke jalur CLAHE.</p>
           <span class="pipe-tag">VAR-LAPLACIAN + STD-DEV</span>
         </div>
         <div class="pipe-card reveal d1">
-          <div class="pipe-num">TAHAP 02</div>
+          <div class="pipe-num">TAHAP 1 · PENINGKATAN</div>
           <div class="pipe-icon">
             <svg viewBox="0 0 24 24"><path d="M4 14c0-4 4-8 8-8s8 4 8 8"/><path d="M4 14h16"/><path d="M8 18l2-2 2 2 2-2 2 2"/></svg>
           </div>
           <h3>Enhancement CLAHE</h3>
-          <p>Jika citra buram, algoritma CLAHE meningkatkan kontras lokal secara adaptif tanpa memperkuat noise berlebihan.</p>
+          <p>CLAHE menaikkan kontras lokal citra yang berada di bawah ambang. CLAHE tidak memulihkan detail yang hilang karena buram dan dapat memperkuat noise.</p>
           <span class="pipe-tag">CLIP=2.0 · TILE 8×8</span>
         </div>
         <div class="pipe-card reveal d2">
-          <div class="pipe-num">TAHAP 03</div>
+          <div class="pipe-num">TAHAP 2 · DETEKSI</div>
           <div class="pipe-icon">
             <svg viewBox="0 0 24 24"><path d="M12 3 C8 3 5 6 5 10 C3.5 10.4 3 12 4 13 C4 16 6.5 18 9 18 C10 19.5 14 19.5 15 18 C17.5 18 20 16 20 13 C21 12 20.5 10.4 19 10 C19 6 16 3 12 3 Z"/><path d="M12 3v15"/></svg>
           </div>
           <h3>Deteksi AI</h3>
-          <p>Model MobileNetV4 hasil fine-tuning mengklasifikasikan citra: ada perdarahan intrakranial atau tidak, lengkap dengan tingkat keyakinan.</p>
+          <p>Model A menganalisis citra asli dan Model B menganalisis citra hasil CLAHE. Keluarannya: ada indikasi perdarahan intrakranial atau tidak, beserta tingkat keyakinan.</p>
           <span class="pipe-tag">MOBILENETV4-HYBRID-L</span>
         </div>
       </div>
@@ -940,50 +946,50 @@
         <div class="reveal">
           <span class="eyebrow">Sumber Data</span>
           <h2 class="section-title">Dilatih pada data klinis nyata</h2>
-          <p class="section-sub" style="margin-bottom:36px;">Model dilatih menggunakan dataset RSNA Intracranial Hemorrhage Detection — salah satu dataset CT scan otak terbesar di dunia.</p>
+          <p class="section-sub" style="margin-bottom:36px;">Model dilatih menggunakan dataset RSNA Intracranial Hemorrhage Detection — salah satu dataset CT scan otak publik terbesar.</p>
           <ul class="data-points">
             <li>
               <span class="di"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
-              <span class="dt"><strong>752.803 slice CT scan</strong><span>Diambil dari kompetisi RSNA 2019 (Radiological Society of North America).</span></span>
+              <span class="dt"><strong>Sumber: 752.803 irisan CT scan</strong><span>Berasal dari kompetisi RSNA 2019 (Radiological Society of North America).</span></span>
             </li>
             <li>
               <span class="di"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></span>
-              <span class="dt"><strong>Balanced sampling 50.000 citra</strong><span>25.000 positif + 25.000 negatif untuk mencegah bias model terhadap kelas mayoritas.</span></span>
+              <span class="dt"><strong>Dipilih 40.000 citra seimbang</strong><span>20.000 perdarahan + 20.000 nonperdarahan untuk mengurangi bias model terhadap kelas mayoritas.</span></span>
             </li>
             <li>
               <span class="di"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg></span>
-              <span class="dt"><strong>Brain window (WL=40, WW=80)</strong><span>Windowing DICOM standar radiologi, di-resize ke 224×224 piksel.</span></span>
+              <span class="dt"><strong>Brain window (WL=40, WW=80)</strong><span>Windowing DICOM standar radiologi, diubah ke ukuran 384×384 piksel.</span></span>
             </li>
           </ul>
         </div>
 
         <div class="data-viz-card reveal d1">
           <h3 style="font-size:1.2rem;margin-bottom:6px;">Komposisi Dataset</h3>
-          <div class="ch-sub mono" style="font-size:0.72rem;color:var(--text-faint);letter-spacing:0.08em;text-transform:uppercase;">Balanced 1:1 · Stratified Split</div>
+          <div class="ch-sub mono" style="font-size:0.72rem;color:var(--text-faint);letter-spacing:0.08em;text-transform:uppercase;">Seimbang 1:1 · Dibagi per Irisan</div>
           <div class="balance-bar">
             <div class="pos">50% POSITIF</div>
             <div class="neg">50% NEGATIF</div>
           </div>
           <div class="balance-legend">
-            <span>25.000 perdarahan</span>
-            <span>25.000 tanpa perdarahan</span>
+            <span>20.000 perdarahan</span>
+            <span>20.000 nonperdarahan</span>
           </div>
 
           <div class="split-rows">
             <div class="split-row">
-              <span class="name">TRAIN</span>
+              <span class="name">LATIH</span>
               <span class="track"><span class="fill" style="width:70%"></span></span>
-              <span class="val">34.998</span>
+              <span class="val">27.999</span>
             </div>
             <div class="split-row">
-              <span class="name">VAL</span>
+              <span class="name">VALIDASI</span>
               <span class="track"><span class="fill" style="width:15%"></span></span>
-              <span class="val">7.502</span>
+              <span class="val">6.001</span>
             </div>
             <div class="split-row">
-              <span class="name">TEST</span>
+              <span class="name">UJI</span>
               <span class="track"><span class="fill" style="width:15%"></span></span>
-              <span class="val">7.500</span>
+              <span class="val">6.000</span>
             </div>
           </div>
         </div>
@@ -997,7 +1003,7 @@
       <div class="reveal">
         <span class="eyebrow">Arsitektur Sistem</span>
         <h2 class="section-title">Pipeline dua tahap, dibandingkan secara ilmiah</h2>
-        <p class="section-sub">Kami menguji empat arsitektur CNN modern untuk menemukan yang paling akurat dalam mendeteksi perdarahan intrakranial.</p>
+        <p class="section-sub">Kami membandingkan tiga varian MobileNetV4 dengan EfficientNet-B0 dan ConvNeXt-Tiny untuk deteksi perdarahan intrakranial.</p>
       </div>
 
       <!-- System diagram -->
@@ -1008,7 +1014,7 @@
             <div class="arch-box">
               <div class="ai"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg></div>
               <h4>Input CT Scan</h4>
-              <p>Citra DICOM / PNG otak</p>
+              <p>Citra PNG / JPG otak</p>
             </div>
           </div>
           <div class="arch-arrow">→</div>
@@ -1040,30 +1046,41 @@
 
       <!-- Model comparison -->
       <div class="reveal d1">
-        <h3 style="font-size:1.35rem;margin-bottom:6px;">Perbandingan Varian MobileNetV4</h3>
-        <p class="mono" style="font-size:0.74rem;color:var(--text-faint);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:32px;">Validation AUC · Dari 224px ke 384px Native</p>
+        <h3 style="font-size:1.35rem;margin-bottom:6px;">Perbandingan Model</h3>
+        <p class="mono" style="font-size:0.74rem;color:var(--text-faint);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:32px;">AUC Validasi, Tingkat Irisan</p>
         <div class="model-compare" id="modelCompare">
+          <p class="compare-group">Dataset awal, citra 224×224 (28.000 latih, 6.000 validasi)</p>
           <div class="compare-bar-row">
-            <div class="cn"><b>MobileNetV4-Small</b><span class="pcount">2.5M · 224px</span></div>
-            <div class="compare-track"><div class="compare-fill dim" data-w="0.9546">0.9546</div></div>
+            <div class="cn"><b>MobileNetV4-Small</b><span class="pcount">2,5M · 224px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9546">0,9546</div></div>
           </div>
           <div class="compare-bar-row">
-            <div class="cn"><b>MobileNetV4-Medium</b><span class="pcount">9M · 224px</span></div>
-            <div class="compare-track"><div class="compare-fill dim" data-w="0.9554">0.9554</div></div>
+            <div class="cn"><b>MobileNetV4-Medium</b><span class="pcount">8,4M · 224px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9554">0,9554</div></div>
           </div>
           <div class="compare-bar-row">
-            <div class="cn"><b>Hybrid-L · 384 upscale</b><span class="pcount">37M · 224→384</span></div>
-            <div class="compare-track"><div class="compare-fill dim" data-w="0.9502">0.9502</div></div>
+            <div class="cn"><b>Hybrid-Large, diperbesar</b><span class="pcount">37M · 224→384px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9502">0,9502</div></div>
           </div>
           <div class="compare-bar-row">
-            <div class="cn"><b>Hybrid-L · 384 native</b><span class="pcount">37M · 384px</span></div>
-            <div class="compare-track"><div class="compare-fill dim" data-w="0.9570">0.9570</div></div>
+            <div class="cn"><b>ConvNeXt-Tiny</b><span class="pcount">28M · 224px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9595">0,9595</div></div>
           </div>
           <div class="compare-bar-row">
-            <div class="cn"><b>Hybrid-L · 384 + reg</b><span class="pcount">37M · final</span><span class="winner-tag">MODEL FINAL</span></div>
-            <div class="compare-track"><div class="compare-fill win" data-w="0.9608">0.9608</div></div>
+            <div class="cn"><b>EfficientNet-B0</b><span class="pcount">4M · 224px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9611">0,9611</div></div>
+          </div>
+          <p class="compare-group">Dataset akhir, citra 384×384 (27.999 latih, 6.001 validasi)</p>
+          <div class="compare-bar-row">
+            <div class="cn"><b>Hybrid-Large</b><span class="pcount">37M · 384px</span></div>
+            <div class="compare-track"><div class="compare-fill dim" data-w="0.9570">0,9570</div></div>
+          </div>
+          <div class="compare-bar-row">
+            <div class="cn"><b>Hybrid-Large + regularisasi</b><span class="pcount">37M · 384px</span><span class="winner-tag">MODEL FINAL</span></div>
+            <div class="compare-track"><div class="compare-fill win" data-w="0.9608">0,9608</div></div>
           </div>
         </div>
+        <p class="data-note">Citra validasi kedua kelompok berbeda, jadi selisih kecil antarkelompok tidak dapat dibandingkan langsung. Skala batang dimulai dari 0,94.</p>
       </div>
     </div>
   </section>
@@ -1074,42 +1091,55 @@
       <div class="reveal">
         <span class="eyebrow">Hasil Penelitian</span>
         <h2 class="section-title">Performa yang terukur</h2>
-        <p class="section-sub">Hasil eksperimen menunjukkan akurasi yang kompetitif dengan penelitian terpublikasi, serta temuan menarik tentang efisiensi data.</p>
+        <p class="section-sub">Hasil dilaporkan pada dua tingkat: per irisan (satu citra) dan per pasien (satu seri utuh).</p>
       </div>
 
       <div class="results-grid">
         <div class="result-card reveal">
-          <h3>Learning Curve</h3>
-          <div class="ch-sub">Validation AUC vs Ukuran Dataset</div>
+          <h3>Kurva Belajar</h3>
+          <div class="ch-sub">AUC Validasi vs Jumlah Citra · MobileNetV4-Small</div>
           <svg class="chart-svg" id="learningChart" viewBox="0 0 520 300"></svg>
+          <p class="data-note">Percobaan tahap awal pada citra 224×224, bukan model final.</p>
         </div>
         <div class="result-card reveal d1">
-          <h3>Metrik Final</h3>
-          <div class="ch-sub">MobileNetV4-Hybrid-L · Test Set (6.000 citra)</div>
+          <h3>Model A, Tingkat Irisan</h3>
+          <div class="ch-sub">MobileNetV4-Hybrid-L · 6.000 Citra Uji RSNA</div>
           <div class="metric-cards">
             <div class="metric-cell">
-              <span class="ml">ROC AUC</span>
-              <span class="mv">0.966</span>
+              <span class="ml">AUC</span>
+              <span class="mv">0,966</span>
             </div>
             <div class="metric-cell">
-              <span class="ml">Sensitivity</span>
-              <span class="mv">91.2<small>%</small></span>
+              <span class="ml">Sensitivitas</span>
+              <span class="mv">91,2<small>%</small></span>
             </div>
             <div class="metric-cell">
-              <span class="ml">Specificity</span>
-              <span class="mv">89.4<small>%</small></span>
+              <span class="ml">Spesifisitas</span>
+              <span class="mv">89,4<small>%</small></span>
             </div>
             <div class="metric-cell">
               <span class="ml">Akurasi</span>
-              <span class="mv">90.3<small>%</small></span>
+              <span class="mv">90,3<small>%</small></span>
             </div>
           </div>
+          <p class="data-note">Data dibagi per irisan, sehingga sebagian pasien uji juga ada di data latih. Pada 1.154 pasien uji yang tidak ada di data latih, AUC 0,970.</p>
         </div>
+      </div>
+
+      <div class="result-card patient-card reveal">
+        <h3>Sistem Lengkap, Tingkat Pasien</h3>
+        <div class="ch-sub">1.319 Pasien RSNA · 126 dengan Perdarahan</div>
+        <div class="metric-cards">
+          <div class="metric-cell"><span class="ml">Sensitivitas</span><span class="mv">88,9<small>%</small></span></div>
+          <div class="metric-cell"><span class="ml">Spesifisitas</span><span class="mv">79,3<small>%</small></span></div>
+          <div class="metric-cell"><span class="ml">PPV</span><span class="mv">31,2<small>%</small></span></div>
+        </div>
+        <p class="data-note">Pasien ditandai bila minimal 3 irisan positif. Semua pasien ini tidak pernah dipakai melatih model. PPV 31,2% berarti sekitar 7 dari 10 pasien yang ditandai ternyata tidak mengalami perdarahan, jadi setiap hasil perlu ditinjau dokter.</p>
       </div>
 
       <div class="insight-banner reveal d2">
         <span class="ii"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/><path d="M9 21h6"/></svg></span>
-        <p><b>Temuan utama:</b> Pada resolusi 224, seluruh varian MobileNetV4 mencapai plateau di sekitar ~0.955. Dengan meregenerasi dataset ke <b>resolusi native 384</b> (dari DICOM 512×512) ditambah regularisasi yang tepat, MobileNetV4-Hybrid-Large melonjak ke <b>0.9608</b> (validasi) dan <b>0.9656</b> pada test set. Ini menunjukkan <b>resolusi citra</b>, bukan sekadar ukuran model, yang menjadi kunci performa.</p>
+        <p><b>Temuan:</b> Pada MobileNetV4-Hybrid-Large, citra asli 384×384 disertai AUC validasi yang lebih tinggi (0,950 menjadi 0,957), lalu <b>0,961</b> setelah regularisasi ditambah. Model yang lebih besar tidak selalu lebih baik: EfficientNet-B0 mencapai 0,961 pada citra 224×224. Karena citra validasinya berbeda, perbandingan ini belum membuktikan pengaruh resolusi saja.</p>
       </div>
     </div>
   </section>
@@ -1120,28 +1150,28 @@
       <div class="reveal">
         <span class="eyebrow">Tutorial</span>
         <h2 class="section-title">Cara menggunakan Synapse</h2>
-        <p class="section-sub">Dirancang agar mudah digunakan oleh siapa saja, bahkan tanpa latar belakang teknis.</p>
+        <p class="section-sub">Empat langkah untuk mode Deteksi Tunggal. Hasilnya tetap perlu dibaca oleh dokter.</p>
       </div>
       <div class="tutorial-steps">
         <div class="tut-step reveal">
           <div class="tnum">01</div>
           <h4>Unggah Citra</h4>
-          <p>Pilih atau seret berkas CT scan otak (format gambar) ke area unggah pada scanner.</p>
+          <p>Pilih atau seret berkas CT scan otak (PNG, JPG, BMP, atau TIFF) ke area unggah. DICOM belum didukung.</p>
         </div>
         <div class="tut-step reveal d1">
           <div class="tnum">02</div>
           <h4>Analisis Kualitas</h4>
-          <p>Sistem otomatis memeriksa kualitas citra dan menerapkan CLAHE bila diperlukan.</p>
+          <p>Sistem memeriksa kualitas citra dan menyarankan CLAHE bila diperlukan. Pada mode Bulk dan Per Pasien, jalurnya dipilih otomatis.</p>
         </div>
         <div class="tut-step reveal d2">
           <div class="tnum">03</div>
           <h4>Proses Deteksi</h4>
-          <p>Model AI menganalisis citra dan menentukan ada-tidaknya perdarahan intrakranial.</p>
+          <p>Model AI menganalisis citra dan menentukan ada-tidaknya indikasi perdarahan intrakranial.</p>
         </div>
         <div class="tut-step reveal d3">
           <div class="tnum">04</div>
           <h4>Lihat Hasil</h4>
-          <p>Tingkat keyakinan dan visualisasi ditampilkan. Konsultasikan ke dokter untuk diagnosis final.</p>
+          <p>Tingkat keyakinan dan visualisasi ditampilkan. Diagnosis tetap ditetapkan oleh dokter.</p>
         </div>
       </div>
     </div>
@@ -1154,6 +1184,7 @@
         <span class="eyebrow" style="justify-content:center;">Live Scanner</span>
         <h2 class="section-title">Coba sistem deteksi</h2>
         <p class="section-sub" style="margin:0 auto;">Unggah citra CT scan otak untuk melihat pipeline Synapse bekerja secara langsung.</p>
+        <p class="data-note privasi">Citra dikirim ke server Hugging Face untuk dianalisis dan tidak disimpan setelah diproses. Pada mode Tunggal dan Bulk, nama berkas ikut terkirim, jadi hapus identitas pasien dari citra dan nama berkas.</p>
       </div>
 
       <div class="scanner-shell reveal d1">
@@ -1291,7 +1322,7 @@
             </div>
             <div class="verdict negative" style="background:rgba(95,214,200,0.06);">
               <span class="vi" style="background:rgba(95,214,200,0.18);"><svg viewBox="0 0 24 24" stroke="#5FD6C8"><path d="M4 14c0-4 4-8 8-8s8 4 8 8M4 14h16M8 18l2-2 2 2 2-2 2 2"/></svg></span>
-              <span class="vt"><strong>Citra ditingkatkan dengan CLAHE</strong><span id="claheMsg">Kontras citra ditingkatkan untuk analisis yang lebih akurat.</span></span>
+              <span class="vt"><strong>Citra ditingkatkan dengan CLAHE</strong><span id="claheMsg">Kontras citra dinaikkan, lalu dianalisis Model B yang dilatih dengan citra CLAHE.</span></span>
             </div>
             <div class="contrast-readout">
               <div class="cr"><div class="crv" id="cBefore">—</div><div class="crl">Kontras Awal</div></div>
@@ -1521,11 +1552,11 @@
         <h5>Penelitian</h5>
         <a href="#scanner">Live Scanner</a>
         <a href="#tutorial">Tutorial</a>
-        <a href="#hasil">Metodologi</a>
+        <a href="#cara-kerja">Metodologi</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>Made by Synapse · Olimpiade Penelitian Siswa Indonesia</p>
+      <p>Synapse · Indonesian Science Project Olympiad (ISPO)<br>Citra yang diunggah tidak disimpan di server. Prototipe penelitian, bukan alat diagnosis.</p>
       <div class="badge-row">
         <span class="fb">CLAHE</span>
         <span class="fb">MOBILENETV4-HYBRID-L</span>
@@ -1871,7 +1902,7 @@
     if (!svg) return;
     const data = [
       {x: '10K', v: 0.9221}, {x: '20K', v: 0.9437}, {x: '30K', v: 0.9505},
-      {x: '40K', v: 0.9546}, {x: '50K', v: 0.9541}
+      {x: '40K', v: 0.9546}
     ];
     const W = 520, H = 300, pad = {t: 20, r: 20, b: 45, l: 50};
     const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
@@ -1886,7 +1917,7 @@
       const yv = yMin + (yMax - yMin) * i / 5;
       const y = py(yv);
       g += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="rgba(155,166,188,0.1)" stroke-width="1"/>`;
-      g += `<text x="${pad.l-10}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#586079">${yv.toFixed(2)}</text>`;
+      g += `<text x="${pad.l-10}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#586079">${yv.toFixed(2).replace('.', ',')}</text>`;
     }
     // x labels
     data.forEach((d,i) => {
@@ -1905,15 +1936,13 @@
     data.forEach((d,i) => { if(i>0) lineP += ` L ${px(i)} ${py(d.v)}`; });
     const lineEl = `<path d="${lineP}" fill="none" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.4s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1"/></path>`;
     g += lineEl;
-    // points + plateau marker
+    // titik; ukuran data terbesar ditonjolkan
     data.forEach((d,i) => {
-      const isPlateau = i >= 3;
-      g += `<circle cx="${px(i)}" cy="${py(d.v)}" r="${isPlateau?5:4}" fill="${isPlateau?'#F0905F':'#D97757'}" stroke="#080B14" stroke-width="2" opacity="0">
+      const akhir = i === data.length - 1;
+      g += `<circle cx="${px(i)}" cy="${py(d.v)}" r="${akhir?5:4}" fill="${akhir?'#F0905F':'#D97757'}" stroke="#080B14" stroke-width="2" opacity="0">
         <animate attributeName="opacity" to="1" dur="0.4s" begin="${0.4+i*0.15}s" fill="freeze"/></circle>`;
-      g += `<text x="${px(i)}" y="${py(d.v)-14}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#EAEEF7" opacity="0">${d.v.toFixed(3)}<animate attributeName="opacity" to="${isPlateau?1:0.65}" dur="0.4s" begin="${0.5+i*0.15}s" fill="freeze"/></text>`;
+      g += `<text x="${px(i)}" y="${py(d.v)-14}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#EAEEF7" opacity="0">${d.v.toFixed(3).replace('.', ',')}<animate attributeName="opacity" to="${akhir?1:0.65}" dur="0.4s" begin="${0.5+i*0.15}s" fill="freeze"/></text>`;
     });
-    // plateau annotation
-    g += `<text x="${px(3.5)}" y="${py(0.953)+38}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#5FD6C8" opacity="0">◀ PLATEAU ▶<animate attributeName="opacity" to="0.9" dur="0.5s" begin="1.4s" fill="freeze"/></text>`;
     svg.innerHTML = g;
   })();
 
@@ -2253,7 +2282,7 @@
 
     $('pasienKinerja').textContent = `⚠ Bukan diagnosis. Hasil positif maupun negatif perlu ditinjau dokter. Pada uji ${k.pasien.toLocaleString('id-ID')} pasien RSNA (${k.positif} positif): ` +
       `sensitivitas ${angka(k.sensitivitas)}%, spesifisitas ${angka(k.spesifisitas)}%. Hanya ${angka(k.ppv)}% pasien yang ditandai ` +
-      `benar-benar positif. Belum diuji pada pasien rumah sakit lokal.`;
+      `benar-benar positif. Di rumah sakit lokal baru diuji pada 39 pasien, semuanya dengan perdarahan, dan ke-39 pasien ditandai; spesifisitasnya di sana belum diketahui.`;
     showView('pasien-result');
     muatGradcamPasien(d);
   }
@@ -2513,9 +2542,8 @@
              'pembacaan oleh dokter ahli dan pertimbangkan pemeriksaan lanjutan.');
     }
     if (gate && gate.recommend_clahe && !usedClahe) {
-      r.push('Citra terdeteksi berkontras rendah namun diproses tanpa CLAHE. ' +
-             'Pertimbangkan mengulang analisis dengan CLAHE untuk pembacaan ' +
-             'yang lebih optimal.');
+      r.push('Kualitas citra di bawah ambang, tetapi citra diproses tanpa CLAHE. ' +
+             'Pertimbangkan mengulang analisis lewat jalur CLAHE yang disarankan sistem.');
     }
     if (gate && gate.high_noise) {
       r.push('Tingkat noise citra tinggi. Pertimbangkan pengambilan ulang citra ' +
