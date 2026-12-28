@@ -92,3 +92,6 @@ results/rsism_pasien/*_LOKAL*
 # Uji per pasien RSUD SMC: peta nama dan prediksi (hanya lokal)
 results/smc_pasien/*RAHASIA*
 results/smc_pasien/*_LOKAL*
+
+# Uji waktu: citra RSNA, prediksi, dan bahan cek manual (hanya lokal)
+results/uji_lanjutan/*LOKAL*

@@ -2282,7 +2282,7 @@
 
     $('pasienKinerja').textContent = `⚠ Bukan diagnosis. Hasil positif maupun negatif perlu ditinjau dokter. Pada uji ${k.pasien.toLocaleString('id-ID')} pasien RSNA (${k.positif} positif): ` +
       `sensitivitas ${angka(k.sensitivitas)}%, spesifisitas ${angka(k.spesifisitas)}%. Hanya ${angka(k.ppv)}% pasien yang ditandai ` +
-      `benar-benar positif. Di rumah sakit lokal baru diuji pada 39 pasien, semuanya dengan perdarahan, dan ke-39 pasien ditandai; spesifisitasnya di sana belum diketahui.`;
+      `benar-benar positif. Di RSISM, ke-39 pasien perdarahan ditandai. Di RSUD SMC, 12 dari 12 pasien perdarahan ditandai, tetapi 13 dari 31 pasien nonperdarahan juga ikut ditandai. Sebanyak 41 dari 43 seri SMC hanya berisi 18-19 irisan, di bawah batas minimal 20 irisan pada website, sehingga hasil ini bukan kinerja website.`;
     showView('pasien-result');
     muatGradcamPasien(d);
   }

@@ -1,0 +1,80 @@
+{
+ "mode": "lokal",
+ "mulai": "2026-12-28T04:08:41.326Z",
+ "server": {
+  "status": "ok",
+  "backbone": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
+  "device": "cuda",
+  "max_batch": 50,
+  "models": {
+   "A": "no-CLAHE",
+   "B": "CLAHE (Platt-calibrated)"
+  },
+  "threshold_a": 0.5,
+  "threshold_b": 0.3107,
+  "blur_threshold": 255,
+  "contrast_threshold": 72.2,
+  "noise_threshold": 1.8532,
+  "patient_mode": {
+   "gate_contrast": 72.2,
+   "gate_blur": 255,
+   "min_positive": 3,
+   "min_slices": 20,
+   "max_slices": 60,
+   "min_tested_slices": 24,
+   "max_tested_slices": 55
+  },
+  "max_upload_mb": 10,
+  "allowed_formats": [
+   "BMP",
+   "JPEG",
+   "JPG",
+   "PNG",
+   "TIFF"
+  ]
+ },
+ "halaman": "http://localhost:5541/?api=8041",
+ "pemanasan_detik": 0.54,
+ "per_pasien_30_seri": {
+  "seri": 30,
+  "berhasil": 30,
+  "gagal": [],
+  "irisan_per_seri": {
+   "n": 30,
+   "median": 32.5,
+   "p95": 40,
+   "min": 28,
+   "maks": 40
+  },
+  "detik_sampai_hasil": {
+   "n": 30,
+   "median": 0.51,
+   "p95": 0.66,
+   "min": 0.39,
+   "maks": 0.71
+  },
+  "detik_server": {
+   "n": 30,
+   "median": 0.47,
+   "p95": 0.63,
+   "min": 0.36,
+   "maks": 0.67
+  },
+  "detik_per_irisan": {
+   "n": 30,
+   "median": 0.02,
+   "p95": 0.02,
+   "min": 0.01,
+   "maks": 0.02
+  },
+  "detik_sampai_semua_gradcam": {
+   "n": 15,
+   "median": 0.85,
+   "p95": 2.86,
+   "min": 0.52,
+   "maks": 2.89
+  },
+  "seri_beda_dari_evaluasi": 2
+ },
+ "selesai": "2026-12-28T04:09:24.567Z"
+}

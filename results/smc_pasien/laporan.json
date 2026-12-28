@@ -1,0 +1,790 @@
+{
+ "ik": "Wilson 95% untuk proporsi; AUC bootstrap pasien 10000x terstratifikasi seed 42",
+ "koreksi_setelah_dijalankan": "1 seri adalah salinan ekspor ulang dari folder lain (MD5 berbeda, kemiripan tertinggi antarseri [0.995, 0.878, 0.878]); dikeluarkan berdasarkan citra. Prediksi tidak dijalankan ulang.",
+ "tanpa_seri_kembar": {
+  "di_luar_20_60": {
+   "pasien": 41,
+   "perdarahan": 12,
+   "irisan": 778,
+   "persen_irisan_lewat_clahe": 10.668380462724937,
+   "Sistem": {
+    "TP": 12,
+    "TN": 18,
+    "FP": 11,
+    "FN": 0,
+    "sensitivitas": [
+     1.0,
+     0.7575059932585454,
+     0.9999999999999999
+    ],
+    "spesifisitas": [
+     0.6206896551724138,
+     0.4400254420192744,
+     0.7731197790208109
+    ],
+    "auc": [
+     0.8994252873563219,
+     0.7931034482758621,
+     0.9813218390804598
+    ],
+    "irisan_positif_perdarahan": [
+     3,
+     5,
+     5,
+     8,
+     8,
+     9,
+     9,
+     10,
+     11,
+     11,
+     12,
+     12
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     7,
+     9,
+     10,
+     13
+    ]
+   },
+   "Model A": {
+    "TP": 11,
+    "TN": 18,
+    "FP": 11,
+    "FN": 1,
+    "sensitivitas": [
+     0.9166666666666666,
+     0.6461200887821221,
+     0.9851349055999992
+    ],
+    "spesifisitas": [
+     0.6206896551724138,
+     0.4400254420192744,
+     0.7731197790208109
+    ],
+    "auc": [
+     0.8979885057471264,
+     0.7844468390804598,
+     0.9870689655172413
+    ],
+    "irisan_positif_perdarahan": [
+     2,
+     4,
+     5,
+     8,
+     8,
+     9,
+     9,
+     9,
+     11,
+     11,
+     12,
+     12
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     5,
+     7,
+     7,
+     8,
+     13
+    ]
+   },
+   "Model B": {
+    "TP": 12,
+    "TN": 11,
+    "FP": 18,
+    "FN": 0,
+    "sensitivitas": [
+     1.0,
+     0.7575059932585454,
+     0.9999999999999999
+    ],
+    "spesifisitas": [
+     0.3793103448275862,
+     0.22688022097918906,
+     0.5599745579807256
+    ],
+    "auc": [
+     0.8778735632183908,
+     0.7600574712643678,
+     0.9712643678160919
+    ],
+    "irisan_positif_perdarahan": [
+     4,
+     7,
+     7,
+     9,
+     10,
+     11,
+     11,
+     11,
+     12,
+     13,
+     14,
+     14
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     5,
+     5,
+     5,
+     5,
+     6,
+     7,
+     8,
+     9,
+     12,
+     12,
+     13
+    ]
+   }
+  },
+  "dalam_20_60": {
+   "pasien": 2,
+   "perdarahan": 0,
+   "irisan": 46,
+   "persen_irisan_lewat_clahe": 13.043478260869565,
+   "Sistem": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 2,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.6576197725990219
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     7,
+     17
+    ]
+   },
+   "Model A": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 2,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.6576197725990219
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     7,
+     15
+    ]
+   },
+   "Model B": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 2,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.6576197725990219
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     9,
+     16
+    ]
+   }
+  }
+ },
+ "hanya_yang_ada_di_labels_csv": {
+  "di_luar_20_60": {
+   "pasien": 37,
+   "perdarahan": 12,
+   "irisan": 702,
+   "persen_irisan_lewat_clahe": 10.256410256410257,
+   "Sistem": {
+    "TP": 12,
+    "TN": 15,
+    "FP": 10,
+    "FN": 0,
+    "sensitivitas": [
+     1.0,
+     0.7575059932585454,
+     0.9999999999999999
+    ],
+    "spesifisitas": [
+     0.6,
+     0.4073945735475807,
+     0.7659669762537723
+    ],
+    "auc": [
+     0.885,
+     0.76,
+     0.9766666666666667
+    ],
+    "irisan_positif_perdarahan": [
+     3,
+     5,
+     5,
+     8,
+     8,
+     9,
+     9,
+     10,
+     11,
+     11,
+     12,
+     12
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     7,
+     9,
+     10,
+     13
+    ]
+   },
+   "Model A": {
+    "TP": 11,
+    "TN": 15,
+    "FP": 10,
+    "FN": 1,
+    "sensitivitas": [
+     0.9166666666666666,
+     0.6461200887821221,
+     0.9851349055999992
+    ],
+    "spesifisitas": [
+     0.6,
+     0.4073945735475807,
+     0.7659669762537723
+    ],
+    "auc": [
+     0.8883333333333333,
+     0.7633333333333333,
+     0.9833749999999993
+    ],
+    "irisan_positif_perdarahan": [
+     2,
+     4,
+     5,
+     8,
+     8,
+     9,
+     9,
+     9,
+     11,
+     11,
+     12,
+     12
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     7,
+     7,
+     8,
+     13
+    ]
+   },
+   "Model B": {
+    "TP": 12,
+    "TN": 10,
+    "FP": 15,
+    "FN": 0,
+    "sensitivitas": [
+     1.0,
+     0.7575059932585454,
+     0.9999999999999999
+    ],
+    "spesifisitas": [
+     0.4,
+     0.23403302374622767,
+     0.5926054264524193
+    ],
+    "auc": [
+     0.8633333333333333,
+     0.7316666666666667,
+     0.965
+    ],
+    "irisan_positif_perdarahan": [
+     4,
+     7,
+     7,
+     9,
+     10,
+     11,
+     11,
+     11,
+     12,
+     13,
+     14,
+     14
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     4,
+     4,
+     5,
+     5,
+     5,
+     5,
+     5,
+     7,
+     8,
+     9,
+     12,
+     12,
+     13
+    ]
+   }
+  },
+  "dalam_20_60": {
+   "pasien": 1,
+   "perdarahan": 0,
+   "irisan": 23,
+   "persen_irisan_lewat_clahe": 17.391304347826086,
+   "Sistem": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 1,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.7934506856996815
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     17
+    ]
+   },
+   "Model A": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 1,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.7934506856996815
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     15
+    ]
+   },
+   "Model B": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 1,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.7934506856996815
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     16
+    ]
+   }
+  }
+ },
+ "seperti_dijalankan_44_seri": {
+  "di_luar_20_60": {
+   "pasien": 42,
+   "perdarahan": 12,
+   "irisan": 797,
+   "persen_irisan_lewat_clahe": 10.41405269761606,
+   "Sistem": {
+    "TP": 12,
+    "TN": 18,
+    "FP": 12,
+    "FN": 0,
+    "sensitivitas": [
+     1.0,
+     0.7575059932585454,
+     0.9999999999999999
+    ],
+    "spesifisitas": [
+     0.6,
+     0.42320360249392197,
+     0.7540937188618385
+    ],
+    "auc": [
+     0.9013888888888889,
+     0.7972222222222223,
+     0.9805555555555555
+    ],
+    "irisan_positif_perdarahan": [
+     3,
+     5,
+     5,
+     8,
+     8,
+     9,
+     9,
+     10,
+     11,
+     11,
+     12,
+     12
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     7,
+     9,
+     10,
+     13
+    ]
+   },
+   "Model A": {
+    "TP": 11,
+    "TN": 18,
+    "FP": 12,
+    "FN": 1,
+    "sensitivitas": [
+     0.9166666666666666,
+     0.6461200887821221,
+     0.9851349055999992
+    ],
+    "spesifisitas": [
+     0.6,
+     0.42320360249392197,
+     0.7540937188618385
+    ],
+    "auc": [
+     0.8986111111111111,
+     0.7860763888888889,
+     0.9875
+    ],
+    "irisan_positif_perdarahan": [
+     2,
+     4,
+     5,
+     8,
+     8,
+     9,
+     9,
+     9,
+     11,
+     11,
+     12,
+     12
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     4,
+     5,
+     7,
+     7,
+     8,
+     13
+    ]
+   },
+   "Model B": {
+    "TP": 12,
+    "TN": 11,
+    "FP": 19,
+    "FN": 0,
+    "sensitivitas": [
+     1.0,
+     0.7575059932585454,
+     0.9999999999999999
+    ],
+    "spesifisitas": [
+     0.36666666666666664,
+     0.2187392080330897,
+     0.544864363492563
+    ],
+    "auc": [
+     0.8722222222222222,
+     0.7513888888888889,
+     0.9666666666666667
+    ],
+    "irisan_positif_perdarahan": [
+     4,
+     7,
+     7,
+     9,
+     10,
+     11,
+     11,
+     11,
+     12,
+     13,
+     14,
+     14
+    ],
+    "irisan_positif_nonperdarahan": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     5,
+     5,
+     5,
+     5,
+     6,
+     7,
+     8,
+     9,
+     9,
+     12,
+     12,
+     13
+    ]
+   }
+  },
+  "dalam_20_60": {
+   "pasien": 2,
+   "perdarahan": 0,
+   "irisan": 46,
+   "persen_irisan_lewat_clahe": 13.043478260869565,
+   "Sistem": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 2,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.6576197725990219
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     7,
+     17
+    ]
+   },
+   "Model A": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 2,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.6576197725990219
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     7,
+     15
+    ]
+   },
+   "Model B": {
+    "TP": 0,
+    "TN": 0,
+    "FP": 2,
+    "FN": 0,
+    "sensitivitas": null,
+    "spesifisitas": [
+     0.0,
+     0.0,
+     0.6576197725990219
+    ],
+    "auc": null,
+    "irisan_positif_perdarahan": [],
+    "irisan_positif_nonperdarahan": [
+     9,
+     16
+    ]
+   }
+  }
+ }
+}

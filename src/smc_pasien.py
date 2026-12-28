@@ -76,6 +76,25 @@ def jalan():
     print("tersimpan:", len({b[0] for b in baris}), "seri,", len(baris), "irisan")
 
 
+def kembar(m, batas=0.98):
+    """Seri yang sama tetapi berkasnya diekspor ulang (MD5 berbeda). Hanya memakai citra, bukan hasil model.
+    Yang dibuang: salinan yang tidak ada di labels.csv."""
+    import cv2
+
+    def n(g):
+        y, x = np.where(g > 60); h = cv2.resize(g[y.min():y.max() + 1, x.min():x.max() + 1], (96, 96), interpolation=cv2.INTER_AREA).astype(float).ravel()
+        return (h - h.mean()) / h.std()
+    Z = {r["kode"]: np.array([n(g) for g in map(baca, r["berkas"].split("|")) if (g > 60).sum() > 500]) for r in csv.DictReader(open(PETA, encoding="utf-8"))}
+    k, P = list(Z), []
+    for i, a in enumerate(k):
+        P += [(float(np.median((Z[a] @ Z[b].T / 9216).max(1))), a, b) for b in k[i + 1:]]
+    P.sort(reverse=True); buang = set()
+    for r, a, b in P:
+        if r >= batas:
+            calon = [q for q in (a, b) if m.set_index("kode").di_labels_csv[q] == 0]; assert len(calon) == 1; buang |= set(calon)
+    return buang, [round(p[0], 3) for p in P[:3]]
+
+
 def laporan():
     import pandas as pd
     from manual_test_eval import wilson
@@ -88,6 +107,7 @@ def laporan():
     M = ("Sistem", "Model A", "Model B")
     m = m.merge(d.groupby("kode")[["clahe", *M]].sum().reset_index(), on="kode"); dalam = m.n_irisan.between(20, 60)
     assert m.n_irisan.sum() == len(d)
+    buang, mirip = kembar(m); unik = ~m.kode.isin(buang)
 
     def hitung(q):
         y = q.label.to_numpy(); r = {"pasien": len(q), "perdarahan": int(y.sum()), "irisan": int(q.n_irisan.sum()),
@@ -102,8 +122,10 @@ def laporan():
             h["irisan_positif_perdarahan"], h["irisan_positif_nonperdarahan"] = (sorted(map(int, c[y == v])) for v in (1, 0))
         return r
     H = {"ik": f"Wilson 95% untuk proporsi; AUC bootstrap pasien {N}x terstratifikasi seed 42",
-         "di_luar_20_60_irisan": hitung(m[~dalam]), "dalam_20_60_irisan": hitung(m[dalam]),
-         "sensitivitas_analisis_di_luar_20_60_hanya_label_tertelusur": hitung(m[~dalam & (m.di_labels_csv == 1)])}
+         "koreksi_setelah_dijalankan": f"{len(buang)} seri adalah salinan ekspor ulang dari folder lain (MD5 berbeda, kemiripan tertinggi antarseri {mirip}); dikeluarkan berdasarkan citra. Prediksi tidak dijalankan ulang.",
+         "tanpa_seri_kembar": {"di_luar_20_60": hitung(m[~dalam & unik]), "dalam_20_60": hitung(m[dalam & unik])},
+         "hanya_yang_ada_di_labels_csv": {"di_luar_20_60": hitung(m[~dalam & (m.di_labels_csv == 1)]), "dalam_20_60": hitung(m[dalam & (m.di_labels_csv == 1)])},
+         "seperti_dijalankan_44_seri": {"di_luar_20_60": hitung(m[~dalam]), "dalam_20_60": hitung(m[dalam])}}
     (OUT / "laporan.json").write_text(json.dumps(H, indent=1), encoding="utf-8"); print(json.dumps(H))
 
 

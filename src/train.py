@@ -102,7 +102,11 @@ def main():
     ap.add_argument("--clahe_all", action="store_true",
                     help="ABLATION: apply CLAHE to ALL images (bypass the gate). "
                          "Use this for Model B; do NOT also pass --no_clahe.")
+    ap.add_argument("--he_all", action="store_true",
+                    help="Model HE: HE global pada SEMUA citra, pengganti --clahe_all.")
     args = ap.parse_args()
+    if args.he_all and (args.clahe_all or not args.no_clahe):
+        ap.error("--he_all harus dipakai dengan --no_clahe dan tanpa --clahe_all")
 
     set_seed(42)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -116,7 +120,7 @@ def main():
         csv_path=args.csv, image_dir=args.img_dir,
         img_size=img_size, mean=mean, std=std,
         use_clahe_gate=(not args.no_clahe) and (not args.clahe_all),
-        clahe_all=args.clahe_all,
+        clahe_all=args.clahe_all, he_all=args.he_all,
     )
     train_ds = ICHDataset(split="train", train=True, **common)
     val_ds = ICHDataset(split="val", train=False, **common)
@@ -181,7 +185,9 @@ def main():
     if history_path.exists() and start_epoch > 0:
         history = json.loads(history_path.read_text())
 
-    if args.clahe_all:
+    if args.he_all:
+        clahe_mode = "OFF, HE global on ALL images (Model HE)"
+    elif args.clahe_all:
         clahe_mode = "ALL images (ablation)"
     elif not args.no_clahe:
         clahe_mode = "gate (low-quality only)"

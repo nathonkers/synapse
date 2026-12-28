@@ -88,9 +88,13 @@ bersama Grad-CAM, termasuk bila pasiennya tidak ditandai.
 Pada 1.319 pasien RSNA (126 positif): sensitivitas 88,9%, spesifisitas 79,3%,
 PPV 31,2%, NPV 98,5%. Model B saja memberi spesifisitas lebih tinggi (82,0%)
 dengan sensitivitas yang sama. Data uji ini sudah ditutup. Seri yang diuji berisi 24–55 irisan;
-untuk 20–23 dan 56–60 irisan web memberi peringatan. Di rumah sakit lokal mode ini
-baru diuji pada 39 pasien, semuanya dengan perdarahan, dan ke-39 pasien ditandai;
-spesifisitasnya di sana belum diketahui. DICOM belum didukung.
+untuk 20–23 dan 56–60 irisan web memberi peringatan.
+DICOM belum didukung.
+
+Di RSISM, ke-39 pasien perdarahan ditandai. Di RSUD SMC, 12 dari 12 pasien perdarahan
+ditandai, tetapi 13 dari 31 pasien nonperdarahan juga ikut ditandai. Sebanyak 41 dari 43
+seri SMC hanya berisi 18-19 irisan, di bawah batas minimal 20 irisan pada website,
+sehingga hasil ini bukan kinerja website.
 
 Uji lokal: jalankan backend di port 8000, sajikan `index.html` dari localhost, lalu
 buka dengan `?api=8000`. Cek kesesuaian dengan evaluasi (pasien validasi saja):

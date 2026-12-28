@@ -12,6 +12,7 @@ For each image, this class:
 CLAHE modes (controlled from train.py / eval_ablation.py):
   - clahe_all=True       -> apply CLAHE to EVERY image (ablation: Model B)
   - use_clahe_gate=True  -> apply CLAHE only to low-quality images (deployed gate)
+  - he_all=True          -> apply global HE to EVERY image (Model HE)
   - both False           -> never apply CLAHE (baseline: Model A)
 """
 
@@ -72,12 +73,13 @@ class ICHDataset(Dataset):
     """Loads PNG images, runs quality gate + CLAHE, returns tensors."""
 
     def __init__(self, csv_path, image_dir, split, img_size, mean, std,
-                 use_clahe_gate=True, clahe_all=False, train=False):
+                 use_clahe_gate=True, clahe_all=False, train=False, he_all=False):
         df = pd.read_csv(csv_path)
         self.df = df[df["split"] == split].reset_index(drop=True)
         self.image_dir = Path(image_dir)
         self.use_clahe_gate = use_clahe_gate
         self.clahe_all = clahe_all
+        self.he_all = he_all
         self.transform = build_transforms(img_size, mean, std, train)
 
         if len(self.df) == 0:
@@ -100,7 +102,10 @@ class ICHDataset(Dataset):
 
         # ===== STAGE 1: QUALITY GATE + CLAHE =====
         clahe_applied = False
-        if self.clahe_all:
+        if self.he_all:
+            # Model HE: sama seperti Model B, tetapi CLAHE diganti HE global.
+            img = cv2.equalizeHist(img)
+        elif self.clahe_all:
             # Ablation mode (Model B): apply CLAHE to EVERY image, no gate.
             img = apply_clahe(img)
             clahe_applied = True

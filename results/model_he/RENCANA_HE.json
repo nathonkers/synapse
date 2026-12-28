@@ -1,0 +1,14 @@
+{
+  "tanggal": "2026-12-28",
+  "status": "disiapkan, BELUM dilatih; menunggu persetujuan",
+  "tujuan": "Membandingkan CLAHE dengan HE global secara adil: masing-masing memakai model yang dilatih pada citra hasil metodenya sendiri",
+  "sama_dengan_model_b": {"csv": "data/processed_384/metadata.csv", "latih": 27999, "validasi_saat_latih": 6000, "backbone": "mnv4_hybrid_large", "epochs_maks": 80, "patience": 15, "warmup": 3, "batch": 8, "lr": 0.0002, "wd": 0.0005, "dropout": 0.2, "optimizer": "adamw", "workers": 4, "max_samples": 40000, "amp": false, "seed": 42},
+  "satu_satunya_perbedaan": "CLAHE 2.0 / 8x8 diganti cv2.equalizeHist pada semua citra",
+  "perintah": "py src/train.py --csv data/processed_384/metadata.csv --img_dir data/processed_384/images --epochs 80 --tag hybrid_large_384_he --backbone mnv4_hybrid_large --batch 8 --lr 0.0002 --wd 0.0005 --dropout 0.2 --optimizer adamw --workers 4 --warmup 3 --patience 15 --max_samples 40000 --no_amp --no_clahe --he_all",
+  "bobot_dipakai": "checkpoint dengan AUC validasi tertinggi, sama dengan Model B",
+  "kalibrasi": "Platt (C=1e6) + ambang Youden pada 6.001 citra validasi, sama dengan calibrate_model_b.py; di-commit sebelum uji",
+  "uji": "2.131 irisan uji terdegradasi yang sama (contrast_local, sedang, seed 42), satu kali; IK bootstrap berpasangan 2000x seed 42",
+  "tidak_dipakai": "1.319 pasien uji per pasien; citra RS",
+  "batasan": ["satu kali latih dengan satu seed; cudnn.benchmark aktif sehingga tidak identik bit demi bit", "versi pustaka saat Model B dilatih (8 Juni 2026) tidak tercatat", "2.131 irisan ini dibagi per irisan, jadi sebagian pasiennya juga ada di data latih, sama untuk semua model"],
+  "aturan": "hasil dilaporkan apa adanya, termasuk bila HE sama atau lebih baik daripada CLAHE; web tidak berubah"
+}
