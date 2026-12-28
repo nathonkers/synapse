@@ -88,3 +88,7 @@ results/representative/rs_local_40/model/rs_local_40_model_subset.csv
 # Uji per pasien RSISM: peta nama, prediksi, dan daftar tinjau (hanya lokal)
 results/rsism_pasien/*RAHASIA*
 results/rsism_pasien/*_LOKAL*
+
+# Uji per pasien RSUD SMC: peta nama dan prediksi (hanya lokal)
+results/smc_pasien/*RAHASIA*
+results/smc_pasien/*_LOKAL*

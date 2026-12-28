@@ -1,0 +1,26 @@
+{
+  "tanggal": "2026-12-28",
+  "tujuan": "Uji per pasien pada seri CT utuh RSUD SMC. Aturan ini di-commit sebelum model dijalankan pada seri per pasien.",
+  "konfigurasi": "results/patient_eval/KUNCI.json tanpa perubahan: gate kontras 72,2 dan ketajaman 255, ambang A 0,5 dan B 0,3107, pasien positif bila >= 3 irisan positif",
+  "aturan_seri": [
+    "satu folder = satu pasien; gambar se000 (scout) dan gambar kecil 208x256 tidak dianalisis",
+    "dipakai seri aksial jendela otak nonkontras pertama, semua irisan dari se001 sampai akhir seri",
+    "seri berakhir sebelum scout kedua, gambar pengukuran, rekonstruksi 3D, atau gambar berwarna/bukan 512x512",
+    "seri kontras dan seri jendela tulang tidak dipakai",
+    "bila seri pertama identik dengan seri folder lain, dihitung sekali; folder kedua memakai seri aksial berikutnya",
+    "irisan ganda (MD5 sama) dibuang; folder tanpa seri aksial dikeluarkan"
+  ],
+  "label": "folder berakhiran _ICH = perdarahan, lainnya nonperdarahan; menurut build_rs_dataset.py disortir manual dan divalidasi dokter, tetapi berkas buktinya tidak tercatat",
+  "praproses": "sama dengan uji RSISM: margin teks dihitamkan (deidentify), 384x384 INTER_AREA, sebelum gate",
+  "sebelum_dijalankan": {"folder": 45, "dikeluarkan_tanpa_seri_aksial": 1, "seri": 44, "di_luar_20_60": {"perdarahan": 12, "nonperdarahan": 30}, "dalam_20_60": {"perdarahan": 0, "nonperdarahan": 2}, "panjang_seri": "18 (1 seri), 19 (41 seri), 23 (2 seri)", "irisan": 843},
+  "ukuran": "TP, TN, FP, FN, sensitivitas, spesifisitas (Wilson 95%), AUC dengan skor jumlah irisan positif (bootstrap pasien 10.000x terstratifikasi seed 42); sistem lengkap sebagai utama, Model A dan B pembanding",
+  "pelaporan": "seri 20-60 irisan dan di luar 20-60 irisan dilaporkan TERPISAH, tidak digabung; tambahan: hanya seri yang labelnya tertelusur di labels.csv",
+  "batasan": [
+    "42 dari 44 seri di bawah batas 20 irisan, jadi web mode Per Pasien akan menolaknya; angkanya bukan kinerja web",
+    "aturan >=3 irisan ditetapkan pada seri RSNA yang lebih panjang",
+    "ambang ketajaman 255 berasal dari citra SMC ini, dan hasil per irisan pada sebagian citra ini sudah pernah dilihat; bukan uji eksternal yang sepenuhnya buta",
+    "6 seri nonperdarahan tidak ada di labels.csv, labelnya hanya dari nama folder; satu di antaranya seri kedua dari folder ganda, identitas pasiennya tidak dapat dipastikan"
+  ],
+  "sha256_daftar_seri": "c5c7ba1bed30d91ff8568b020fc7905dff3ed29dd21c77e37b397d829cc9c45e",
+  "dijalankan": "satu kali"
+}
