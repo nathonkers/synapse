@@ -1,0 +1,14 @@
+{
+ "tanggal": "2026-12-28",
+ "sifat": "EKSPLORATIF; dirancang setelah hasil uji HE pada 2.131 irisan dan pemeriksaan penyebabnya sudah diketahui",
+ "pertanyaan": "Bila kabut buatan hanya ada di dalam kepala dan latar hitam tidak diubah, apakah HE + Model HE masih jauh di bawah CLAHE + Model B?",
+ "data": "1.000 citra validasi yang sama dengan DIAGNOSIS_VALIDASI.json; tidak ada pelatihan; 2.131 irisan uji dan 1.319 pasien uji tidak dipakai",
+ "degradasi": "contrast_local, sedang, seed 42+i, sama persis dengan sebelumnya; di luar masker kepala piksel dikembalikan ke citra asli",
+ "masker_kepala": "dari citra asli: piksel >10, opening elips 7x7, closing elips 25x25, komponen terbesar, lubang diisi; ditetapkan dari tinjauan gambar tanpa label dan tanpa model",
+ "kondisi": ["degradasi_dalam_kepala (utama)", "degradasi_seluruh_citra (hasil lama, citra sama)", "tanpa_degradasi (acuan)"],
+ "pembanding": {"Tanpa peningkatan + Model A": 0.5, "CLAHE + Model B": 0.3107, "HE + Model HE": 0.4707},
+ "ukuran": "sensitivity, specificity, AUC, selisih AUC CLAHE dikurangi HE; IK 95% bootstrap per pasien 10.000x terstratifikasi seed 42",
+ "pelaporan": "apa pun hasilnya; tidak mengubah hasil uji 2.131 irisan, model, gate, ambang, atau web",
+ "batasan": ["bobot terbaik, kalibrasi B dan HE, serta ambang B dan HE dipilih pada data validasi yang memuat citra ini, jadi angkanya cenderung optimistis", "sebagian pasien validasi juga ada di data latih", "degradasi tetap buatan", "satu kali latih dengan satu seed"],
+ "dijalankan": "satu kali"
+}
