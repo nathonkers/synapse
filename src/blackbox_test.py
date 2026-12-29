@@ -104,6 +104,8 @@ def post_file(url, path, field="image", data=None):
                               data=data or {}, timeout=TIMEOUT)
         try:
             body = r.json()
+            if isinstance(body, dict):
+                body.pop("image_384", None)      # citra tidak disimpan di laporan
         except ValueError:
             body = {"_text": r.text[:400]}
         return True, r.status_code, body
