@@ -1,0 +1,124 @@
+{
+ "gate": "kontras < 72,2 ATAU ketajaman < 255, diukur pada citra 384x384",
+ "format": "[jumlah, persen]",
+ "RSNA_40000": {
+  "irisan": 40000,
+  "kontras_rendah": [
+   7443,
+   18.61
+  ],
+  "ketajaman_rendah": [
+   2133,
+   5.33
+  ],
+  "keduanya": [
+   1262,
+   3.16
+  ],
+  "total_ditandai": [
+   8314,
+   20.79
+  ],
+  "ket": "seluruh subset penelitian (latih, validasi, uji)"
+ },
+ "RSNA_uji_6000": {
+  "irisan": 6000,
+  "kontras_rendah": [
+   1094,
+   18.23
+  ],
+  "ketajaman_rendah": [
+   339,
+   5.65
+  ],
+  "keduanya": [
+   194,
+   3.23
+  ],
+  "total_ditandai": [
+   1239,
+   20.65
+  ],
+  "ket": "bagian uji per irisan"
+ },
+ "SMC_berlabel_585": {
+  "irisan": 585,
+  "kontras_rendah": [
+   1,
+   0.17
+  ],
+  "ketajaman_rendah": [
+   53,
+   9.06
+  ],
+  "keduanya": [
+   0,
+   0.0
+  ],
+  "total_ditandai": [
+   54,
+   9.23
+  ],
+  "ket": "citra berlabel tanpa 19 duplikat"
+ },
+ "SMC_43_seri": {
+  "irisan": 824,
+  "kontras_rendah": [
+   1,
+   0.12
+  ],
+  "ketajaman_rendah": [
+   88,
+   10.68
+  ],
+  "keduanya": [
+   0,
+   0.0
+  ],
+  "total_ditandai": [
+   89,
+   10.8
+  ],
+  "ket": "semua irisan 43 seri utuh"
+ },
+ "RSISM_set2_3000": {
+  "irisan": 3000,
+  "kontras_rendah": [
+   1125,
+   37.5
+  ],
+  "ketajaman_rendah": [
+   99,
+   3.3
+  ],
+  "keduanya": [
+   87,
+   2.9
+  ],
+  "total_ditandai": [
+   1137,
+   37.9
+  ],
+  "ket": "Set 2, uji manual"
+ },
+ "RSISM_seri_otak": {
+  "irisan": 22688,
+  "kontras_rendah": [
+   11892,
+   52.42
+  ],
+  "ketajaman_rendah": [
+   4142,
+   18.26
+  ],
+  "keduanya": [
+   2335,
+   10.29
+  ],
+  "total_ditandai": [
+   13699,
+   60.38
+  ],
+  "ket": "semua irisan seri 2 (aksial otak) dari 535 pasien dengan seri utuh"
+ }
+}

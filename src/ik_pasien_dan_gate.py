@@ -38,7 +38,7 @@ def he6000():
 
 
 def hitung(y, pat, P):
-    kode, pas = pd.factorize(pat); lp = pd.Series(y).groupby(kode).max().to_numpy(); W = U.bobot(lp)[:, kode]
+    kode, pas = pd.factorize(np.asarray(pat, dtype=object)); lp = pd.Series(y).groupby(kode).max().to_numpy(); W = U.bobot(lp)[:, kode]
     r, S = {"irisan": len(y), "perdarahan": int(y.sum()), "pasien": len(pas)}, {}
     for k, p in P.items():
         pos = p >= THR[k]; auc = auc_bobot(y, p, W); S[k] = {"auc": (roc_auc_score(y, p), auc)}
@@ -83,18 +83,14 @@ def gate():
     H["SMC_berlabel_585"] = ringkas(*zip(*[ukur(baca(D / "images" / f)) for f in d.filename]), "citra berlabel tanpa 19 duplikat")
     m = pd.read_csv("results/smc_pasien/peta_kode_RAHASIA.csv"); q = pd.read_csv("results/smc_pasien/prediksi_LOKAL.csv"); q = q[~q.kode.isin(kembar(m)[0])]
     H["SMC_43_seri"] = ringkas(q.kontras, q.blur, "semua irisan 43 seri utuh")
-    z = np.load("results/manual_test/rekap/set2_LOKAL.npz"); H["RSISM_set2_3000"] = ringkas(z["kontras"], z["blur"], "Set 2, uji manual")
-    # sensus RSISM lama memakai ukuran asli beserta teks; di sini dibaca ulang lewat praproses yang sama dengan uji
-    L = [f"{p}" for p in acak_rsism()]
-    with ThreadPoolExecutor(8) as e: v = list(e.map(lambda f: ukur(baca(f)), L))
-    H["RSISM_acak"] = ringkas(*zip(*v), "sampel acak seluruh koleksi RSISM (semua jenis seri, termasuk bukan otak/tulang), seed 42")
+    # Set 2: gate di rekap lama diukur pada ukuran asli, jadi diukur ulang pada 384. Citranya sudah tanpa teks.
+    kecil = lambda f: ukur(cv2.resize(cv2.imdecode(np.fromfile(f, np.uint8), 0), (384, 384), interpolation=cv2.INTER_AREA))
+    with ThreadPoolExecutor(8) as e: v = list(e.map(kecil, sorted(Path("F:/RS_TEST/images_deid").glob("rs_*.jpg"))))
+    H["RSISM_set2_3000"] = ringkas(*zip(*v), "Set 2, uji manual")
+    # Seri aksial otak RSISM: hanya kolom mutu yang dibaca; prediksi pasien lain tetap tidak dibuka.
+    q = pd.concat([pd.read_csv(f"results/rsism_pasien/prediksi_{g}_LOKAL.csv", usecols=["kode", "kontras", "blur"]) for g in ("ich", "lain")])
+    H["RSISM_seri_otak"] = ringkas(q.kontras, q.blur, f"semua irisan seri 2 (aksial otak) dari {q.kode.nunique()} pasien dengan seri utuh")
     (OUT / "gate_384.json").write_text(json.dumps(H, indent=1), encoding="utf-8"); print(json.dumps(H, indent=1))
-
-
-def acak_rsism(n=5000):
-    from rsism_pasien import RSISM
-    L = sorted(str(p) for p in RSISM.rglob("*") if p.suffix.lower() in (".jpg", ".png")); print("berkas RSISM", len(L))
-    return [L[i] for i in np.random.default_rng(42).choice(len(L), n, replace=False)]
 
 
 if __name__ == "__main__":
