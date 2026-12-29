@@ -2403,6 +2403,7 @@
     $('gateBlur').textContent = q.blur ?? '—';
     $('gateContrast').textContent = q.contrast ?? '—';
     $('gateNoise').textContent = q.noise ?? '—';
+    if (q.image_384) imageDataUrl = q.image_384;   // tampilkan citra 384x384 yang dinilai model
     $('gateImg').src = imageDataUrl;
 
     // Peringatan dari backend (blur berat / noise berlebih). Ditampilkan apa
@@ -2489,7 +2490,7 @@
 
   $('btnDownloadClahe').addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = claheDataUrl; a.download = 'synapse_clahe_enhanced.jpg';
+    a.href = claheDataUrl; a.download = 'synapse_clahe_enhanced.png';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   });
 

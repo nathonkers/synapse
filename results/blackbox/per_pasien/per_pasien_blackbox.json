@@ -1,5 +1,5 @@
 {
- "tanggal": "2026-12-27",
+ "tanggal": "2026-12-29",
  "lingkungan": "lokal: Chrome headless, backend deploy_model/app.py, index.html",
  "data": "RSNA validasi; bukan data uji, bukan citra RS",
  "n_skenario": 42,
@@ -390,6 +390,7 @@
   "Setelah Grad-CAM Per Pasien dan gate per citra di Bulk ditambahkan: skenario 11 dan 12 ditambah. Uji 41/41, lalu ukuran gambar dirapikan dan 11e ditambah; tabel ini putaran terakhir.",
   "Ambang dan aturan pasien tidak pernah diubah di antara putaran.",
   "Seri 55, 56, 60, dan 61 irisan adalah gabungan beberapa seri karena seri terpanjang di validasi 54 irisan; seri 10, 19, 20, dan 23 adalah potongan.",
-  "Harapan dihitung dari prediksi validasi tersimpan sebelum web dijalankan (src/blackbox_pasien_siapkan.py)."
+  "Harapan dihitung dari prediksi validasi tersimpan sebelum web dijalankan (src/blackbox_pasien_siapkan.py).",
+  "29 Desember 2026: diulang setelah gate, CLAHE, dan masukan model di Tunggal dan Bulk disamakan ke 384x384; 42/42."
  ]
 }

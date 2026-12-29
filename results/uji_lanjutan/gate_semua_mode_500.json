@@ -1,0 +1,43 @@
+{
+ "citra": 500,
+ "ukuran": "512x512",
+ "lewat_clahe": 112,
+ "beda_dari_per_pasien": {
+  "tunggal": {
+   "kontras": 0,
+   "ketajaman": 0,
+   "jalur": 0,
+   "keputusan": 0,
+   "selisih_probabilitas_maks": 0.002
+  },
+  "bulk": {
+   "kontras": 0,
+   "ketajaman": 0,
+   "jalur": 0,
+   "keputusan": 0,
+   "selisih_probabilitas_maks": 0.0015
+  }
+ },
+ "jalur_gate_lama_beda": 10,
+ "citra_tampil_beda_dari_citra_model": 0,
+ "hasil": {
+  "tunggal": {
+   "TP": 218,
+   "TN": 222,
+   "FP": 29,
+   "FN": 31
+  },
+  "bulk": {
+   "TP": 218,
+   "TN": 222,
+   "FP": 29,
+   "FN": 31
+  },
+  "per_pasien": {
+   "TP": 218,
+   "TN": 222,
+   "FP": 29,
+   "FN": 31
+  }
+ }
+}

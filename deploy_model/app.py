@@ -146,8 +146,28 @@ def estimate_noise_sigma(gray):
     return float(np.median(np.abs(hh)) / 0.6745)
 
 
+def ke_384(pil):
+    """uint8 abu-abu 384x384 (INTER_AREA). Dipakai SEMUA mode sebelum gate, supaya citra yang
+    sama mendapat nilai mutu dan jalur yang sama, berapa pun ukuran aslinya."""
+    g = np.array(pil.convert("L"))
+    if g.shape != (IMG_SIZE, IMG_SIZE):
+        g = cv2.resize(g, (IMG_SIZE, IMG_SIZE), interpolation=cv2.INTER_AREA)
+    return g
+
+
+def citra_model(pil):
+    """Citra 384x384 yang dinilai model. CLAHE diterapkan SETELAH ini, sama dengan data latih,
+    evaluasi, dan mode Per Pasien."""
+    return Image.fromarray(ke_384(pil))
+
+
+def _png_b64(gray):
+    _, buf = cv2.imencode(".png", gray)
+    return "data:image/png;base64," + base64.b64encode(buf).decode("utf-8")
+
+
 def quality_assess(pil):
-    gray = np.array(pil.convert("L"))
+    gray = ke_384(pil)
     blur = float(cv2.Laplacian(gray, cv2.CV_64F).var())
     contrast = float(gray.std())
     noise = estimate_noise_sigma(gray)
@@ -305,10 +325,7 @@ def siapkan_irisan(pil):
     if pil.mode.startswith(("I", "F")):
         raise ValueError("Citra 16-bit belum di-windowing. Ekspor sebagai PNG/JPG "
                          "8-bit dengan jendela otak (WL 40, WW 80).")
-    g = np.array(pil.convert("L"))
-    if g.shape != (IMG_SIZE, IMG_SIZE):
-        g = cv2.resize(g, (IMG_SIZE, IMG_SIZE), interpolation=cv2.INTER_AREA)
-    return g
+    return ke_384(pil)
 
 
 @torch.no_grad()
@@ -560,7 +577,8 @@ async def assess_endpoint(image: UploadFile = File(...)):
     pil, err = await read_image(image)
     if err:
         return err
-    return quality_assess(pil)
+    # image_384 = citra yang dinilai model, untuk ditampilkan di halaman
+    return {**quality_assess(pil), "image_384": _png_b64(ke_384(pil))}
 
 
 @app.post("/detect")
@@ -571,7 +589,7 @@ async def detect(image: UploadFile = File(...), apply_clahe: str = Form("false")
     if err:
         return err
     use_clahe = str(apply_clahe).lower() == "true"
-    return route_predict_one(pil, use_clahe)
+    return route_predict_one(citra_model(pil), use_clahe)
 
 
 @app.post("/detect_batch")
@@ -591,7 +609,7 @@ async def detect_batch(images: List[UploadFile] = File(...), apply_clahe: str = 
             bad.append({"filename": f.filename or "unknown",
                         "alasan": json.loads(bytes(err.body).decode())["error"]})
             continue
-        pils.append(p)
+        pils.append(citra_model(p))
         names.append(f.filename or "unknown")
     if not pils:
         return _error("Tidak ada gambar valid dalam batch.", failed=bad)
@@ -689,6 +707,8 @@ async def detect_gradcam(image: UploadFile = File(...), apply_clahe: str = Form(
             pil = Image.fromarray(siapkan_irisan(pil))
         except ValueError as e:
             return _error(str(e))
+    else:
+        pil = citra_model(pil)
     use_clahe = str(apply_clahe).lower() == "true"
     pil_in = apply_clahe_pil(pil) if use_clahe else pil
     model = model_b if use_clahe else model_a
@@ -719,12 +739,10 @@ async def clahe_endpoint(image: UploadFile = File(...)):
     pil, err = await read_image(image)
     if err:
         return err
-    img = np.array(pil.convert("L"))
+    img = ke_384(pil)               # sama dengan citra yang dinilai gate dan Model B
     contrast_before = float(img.std())
     enhanced = _clahe.apply(img)
     contrast_after = float(enhanced.std())
-    _, buf = cv2.imencode(".jpg", enhanced)
-    b64 = base64.b64encode(buf).decode("utf-8")
-    return {"enhanced_image": f"data:image/jpeg;base64,{b64}",
+    return {"enhanced_image": _png_b64(enhanced),
             "contrast_before": round(contrast_before, 1),
             "contrast_after": round(contrast_after, 1)}

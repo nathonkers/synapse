@@ -1,0 +1,107 @@
+{
+ "versi_lama": "gate dan masukan model pada ukuran asli 512x512",
+ "versi_baru": "gate, CLAHE, dan masukan model pada 384x384 INTER_AREA",
+ "ik": "bootstrap per pasien 10.000x seed 42",
+ "set2": {
+  "citra_berlabel": 2996,
+  "pasien": 539,
+  "persen_clahe": [
+   36.9,
+   37.9
+  ],
+  "jalur_berubah": 83,
+  "keputusan_berubah": 17,
+  "jadi_benar": 11,
+  "jadi_salah": 6,
+  "lama": {
+   "TP": 83,
+   "FN": 15,
+   "FP": 299,
+   "TN": 2599,
+   "sens": {
+    "benar": 83,
+    "n": 98,
+    "nilai": 0.8469387755102041,
+    "ik95": [
+     0.7473684210526316,
+     0.9212598425196851
+    ]
+   },
+   "spes": {
+    "benar": 2599,
+    "n": 2898,
+    "nilai": 0.8968253968253969,
+    "ik95": [
+     0.8799033110677693,
+     0.9131190931046443
+    ]
+   }
+  },
+  "baru": {
+   "TP": 84,
+   "FN": 14,
+   "FP": 295,
+   "TN": 2603,
+   "sens": {
+    "benar": 84,
+    "n": 98,
+    "nilai": 0.8571428571428571,
+    "ik95": [
+     0.7618912337662337,
+     0.9279279279279279
+    ]
+   },
+   "spes": {
+    "benar": 2603,
+    "n": 2898,
+    "nilai": 0.8982056590752243,
+    "ik95": [
+     0.8812380503259016,
+     0.9144830462766531
+    ]
+   }
+  }
+ },
+ "ich": {
+  "citra_berlabel": 1403,
+  "pasien": 39,
+  "persen_clahe": [
+   46.3,
+   50.0
+  ],
+  "jalur_berubah": 52,
+  "keputusan_berubah": 0,
+  "jadi_benar": 0,
+  "jadi_salah": 0,
+  "lama": {
+   "TP": 1400,
+   "FN": 3,
+   "FP": 0,
+   "TN": 0,
+   "sens": {
+    "benar": 1400,
+    "n": 1403,
+    "nilai": 0.9978617248752673,
+    "ik95": [
+     0.9933085501858736,
+     1.0
+    ]
+   }
+  },
+  "baru": {
+   "TP": 1400,
+   "FN": 3,
+   "FP": 0,
+   "TN": 0,
+   "sens": {
+    "benar": 1400,
+    "n": 1403,
+    "nilai": 0.9978617248752673,
+    "ik95": [
+     0.9933085501858736,
+     1.0
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "tanggal": "2026-12-29",
+ "validasi_500_citra_512x512": {"sampel": "acak seed 7, split validasi", "jalur_lama_beda_dari_per_pasien": 10, "jalur_baru_beda": 0, "nilai_mutu_baru_beda": 0,
+  "keputusan_bulk_beda_dari_per_pasien": {"total": 8, "jalur_model_a": 1, "jalur_clahe": 7}, "penyebab": "Tunggal/Bulk menerapkan CLAHE dan pengecilan bilinear pada ukuran asli; Per Pasien mengecilkan ke 384 INTER_AREA dulu",
+  "bila_citra_model_juga_384_dulu": {"keputusan_beda": 0, "selisih_probabilitas_maks": 0.0015},
+  "bulk_citra_asli": {"TP": 214, "TN": 224, "FP": 27, "FN": 35}, "per_pasien": {"TP": 218, "TN": 222, "FP": 29, "FN": 31}},
+ "rsism_uji_manual_512x512": {"set2_3000": {"jalur_berubah": 84, "keputusan_berubah": 3}, "ichrsism_1403": {"jalur_berubah": 52, "keputusan_berubah": 0}},
+ "ambang_derau_1.8532": {"ukuran_kalibrasi_asli": "512x512 (300 citra SMC)", "ulang_pada_384": {"derau_ditambah_pada_384": {"bersih_maks": 0.7413, "min_sigma5": 2.9652, "titik_tengah": 1.8532}, "derau_pada_512_lalu_dikecilkan": {"bersih_maks": 0.7413, "min_sigma5": 1.4826, "titik_tengah": 1.1119, "persen_ditandai_pada_1.8532": {"0": 0, "5": 39, "10": 100, "15": 100}}},
+  "salah_tandai_citra_bersih_384": {"SMC_604": 0, "RSNA_40000": 0}},
+ "ambang_ketajaman_255": {"ukuran_asal": "512x512 (persentil ke-10 dari 604 citra SMC = 255,4)", "persentil_10_pada_384": 280.7, "persen_di_bawah_255": {"512": 10.1, "384": 7.6}}
+}
