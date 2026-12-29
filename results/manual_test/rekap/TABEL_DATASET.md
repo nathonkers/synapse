@@ -14,5 +14,7 @@ Data latih Model A dan B yang dipakai web: 27.999 citra RSNA (12.779 pasien). Ti
 | ICHRSISM | RSISM | 1.403 | 39 | dokter, per irisan (pernyataan peneliti; berkas bukti tidak tercatat) | uji sensitivitas | sama seperti Set 2; 38 pasien juga ada di Set 2 |
 | Koleksi RSISM | RSISM | 268.382 | 681 folder | tidak tercatat | sensus kualitas (sampel 20.000), sumber Set 2 dan ICHRSISM | sama seperti Set 2 |
 | Berlabel SMC | RSUD SMC | 604; 585 tanpa duplikat | 40; 39 tanpa duplikat | 91 perdarahan: dokter (menurut skrip); 513 normal: nama folder | uji Model A dan B, ambang ketajaman 255, kalibrasi noise (300 citra) | tidak ada citra SMC di data latih; kecocokan identitas tidak tercatat |
-| Koleksi SMC | RSUD SMC | 977 citra CT (1.157 berkas) | 45 folder | akhiran nama folder `_ICH` | sumber data berlabel SMC | sama seperti berlabel SMC |
+| Koleksi SMC | RSUD SMC | 867 citra JPG (1.157 berkas) | 45 folder | akhiran nama folder `_ICH` | sumber data berlabel SMC | sama seperti berlabel SMC |
 | CT SCAN PENDARAHAN | tidak tercatat | 30 | tidak tercatat | tidak tercatat | tidak tercatat | tidak tercatat |
+
+Total citra sumber: 1.143.284, yaitu RSNA 874.035 (752.803 latih + 121.232 uji kompetisi), koleksi RSISM 268.382, dan koleksi SMC 867. Baris lain di tabel adalah bagian dari koleksi ini, kecuali CT SCAN PENDARAHAN yang sumbernya tidak tercatat dan tidak dihitung.
