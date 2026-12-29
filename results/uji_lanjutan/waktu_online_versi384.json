@@ -1,0 +1,176 @@
+{
+ "mode": "online",
+ "mulai": "2026-12-29T11:36:01.613Z",
+ "server": {
+  "status": "ok",
+  "backbone": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
+  "device": "cpu",
+  "max_batch": 50,
+  "models": {
+   "A": "no-CLAHE",
+   "B": "CLAHE (Platt-calibrated)"
+  },
+  "threshold_a": 0.5,
+  "threshold_b": 0.3107,
+  "blur_threshold": 255,
+  "contrast_threshold": 72.2,
+  "noise_threshold": 1.8532,
+  "patient_mode": {
+   "gate_contrast": 72.2,
+   "gate_blur": 255,
+   "min_positive": 3,
+   "min_slices": 20,
+   "max_slices": 60,
+   "min_tested_slices": 24,
+   "max_tested_slices": 55
+  },
+  "max_upload_mb": 10,
+  "allowed_formats": [
+   "BMP",
+   "JPEG",
+   "JPG",
+   "PNG",
+   "TIFF"
+  ]
+ },
+ "halaman": "https://synapseamq2026.com/",
+ "tunggal_100_citra": {
+  "permintaan": 100,
+  "berhasil": 100,
+  "gagal": [],
+  "lewat_clahe": 17,
+  "detik_deteksi": {
+   "n": 100,
+   "median": 0.7,
+   "p95": 0.84,
+   "min": 0.42,
+   "maks": 1.66
+  },
+  "detik_semua_permintaan_server": {
+   "n": 100,
+   "median": 1.52,
+   "p95": 2.39,
+   "min": 0.72,
+   "maks": 2.81
+  },
+  "detik_di_layar": {
+   "n": 100,
+   "median": 3.23,
+   "p95": 6.63,
+   "min": 2.39,
+   "maks": 7.48
+  },
+  "detik_di_layar_tanpa_clahe": {
+   "n": 83,
+   "median": 3.2,
+   "p95": 3.37,
+   "min": 2.39,
+   "maks": 4.5
+  },
+  "detik_di_layar_dengan_clahe": {
+   "n": 17,
+   "median": 6.27,
+   "p95": 7.47,
+   "min": 6.05,
+   "maks": 7.48
+  },
+  "deteksi_di_bawah_1_detik": 98,
+  "keputusan_beda_dari_evaluasi": 0,
+  "jalur_beda_dari_evaluasi": 0
+ },
+ "bersamaan_5x10": {
+  "permintaan": 50,
+  "berhasil": 50,
+  "gagal": [],
+  "detik_per_permintaan": {
+   "n": 50,
+   "median": 0.87,
+   "p95": 1.51,
+   "min": 0.41,
+   "maks": 1.9
+  },
+  "detik_sampai_kelimanya_selesai": {
+   "n": 10,
+   "median": 1.22,
+   "p95": 1.68,
+   "min": 1.01,
+   "maks": 1.9
+  }
+ },
+ "berkas_salah": [
+  {
+   "berkas": "catatan.txt",
+   "layar": "error",
+   "pesan_layar": "Format berkas tidak didukung | Berkas \"catatan.txt\" bukan berkas citra. Gunakan berkas PNG, JPG, atau format citra CT lain yang didukung.",
+   "terkirim_dari_layar": 50,
+   "server": {
+    "status": 400,
+    "ada_hasil": false,
+    "pesan": "{\"error\":\"Berkas 'berkas' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.\",\"nama_berkas\":\"berkas\"}",
+    "d": 0.39
+   }
+  },
+  {
+   "berkas": "dokumen.pdf",
+   "layar": "error",
+   "pesan_layar": "Format berkas tidak didukung | Berkas \"dokumen.pdf\" bukan berkas citra. Gunakan berkas PNG, JPG, atau format citra CT lain yang didukung.",
+   "terkirim_dari_layar": 1,
+   "server": {
+    "status": 400,
+    "ada_hasil": false,
+    "pesan": "{\"error\":\"Berkas 'berkas' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.\",\"nama_berkas\":\"berkas\"}",
+    "d": 0.29
+   }
+  },
+  {
+   "berkas": "kosong.png",
+   "layar": "error",
+   "pesan_layar": "Citra tidak dapat diproses | Berkas 'kosong.png' kosong.",
+   "terkirim_dari_layar": 1,
+   "server": {
+    "status": 400,
+    "ada_hasil": false,
+    "pesan": "{\"error\":\"Berkas 'berkas' kosong.\",\"nama_berkas\":\"berkas\"}",
+    "d": 0.28
+   }
+  },
+  {
+   "berkas": "teks_berakhiran.png",
+   "layar": "error",
+   "pesan_layar": "Citra tidak dapat diproses | Berkas 'teks_berakhiran.png' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.",
+   "terkirim_dari_layar": 1,
+   "server": {
+    "status": 400,
+    "ada_hasil": false,
+    "pesan": "{\"error\":\"Berkas 'berkas' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.\",\"nama_berkas\":\"berkas\"}",
+    "d": 0.27
+   }
+  },
+  {
+   "berkas": "terlalu_besar.png",
+   "layar": "error",
+   "pesan_layar": "Ukuran berkas terlalu besar | Berkas berukuran 13.9 MB, melebihi batas 10 MB. Gunakan citra dengan resolusi lebih kecil.",
+   "terkirim_dari_layar": 1,
+   "server": {
+    "status": 413,
+    "ada_hasil": false,
+    "pesan": "{\"error\":\"Ukuran berkas 13.9 MB melebihi batas maksimum 10 MB.\",\"nama_berkas\":\"berkas\",\"ukuran_mb\":13.87,\"batas_mb\":10}",
+    "d": 31.47
+   }
+  },
+  {
+   "berkas": "terpotong.png",
+   "layar": "error",
+   "pesan_layar": "Citra tidak dapat diproses | Berkas 'terpotong.png' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.",
+   "terkirim_dari_layar": 1,
+   "server": {
+    "status": 400,
+    "ada_hasil": false,
+    "pesan": "{\"error\":\"Berkas 'berkas' tidak dapat dibaca sebagai citra. Pastikan berkas tidak rusak dan berformat BMP, JPEG, JPG, PNG, TIFF.\",\"nama_berkas\":\"berkas\"}",
+    "d": 0.28
+   }
+  }
+ ],
+ "web_tetap_jalan_sesudahnya": true,
+ "selesai": "2026-12-29T11:43:15.814Z"
+}

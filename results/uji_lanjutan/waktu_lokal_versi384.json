@@ -1,0 +1,203 @@
+{
+ "mode": "lokal",
+ "mulai": "2026-12-29T11:35:15.983Z",
+ "server": {
+  "status": "ok",
+  "backbone": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
+  "device": "cuda",
+  "max_batch": 50,
+  "models": {
+   "A": "no-CLAHE",
+   "B": "CLAHE (Platt-calibrated)"
+  },
+  "threshold_a": 0.5,
+  "threshold_b": 0.3107,
+  "blur_threshold": 255,
+  "contrast_threshold": 72.2,
+  "noise_threshold": 1.8532,
+  "patient_mode": {
+   "gate_contrast": 72.2,
+   "gate_blur": 255,
+   "min_positive": 3,
+   "min_slices": 20,
+   "max_slices": 60,
+   "min_tested_slices": 24,
+   "max_tested_slices": 55
+  },
+  "max_upload_mb": 10,
+  "allowed_formats": [
+   "BMP",
+   "JPEG",
+   "JPG",
+   "PNG",
+   "TIFF"
+  ]
+ },
+ "halaman": "http://localhost:5541/?api=8041",
+ "pemanasan_detik": 0.63,
+ "per_pasien_30_seri": {
+  "seri": 30,
+  "berhasil": 30,
+  "gagal": [],
+  "irisan_per_seri": {
+   "n": 30,
+   "median": 32.5,
+   "p95": 40,
+   "min": 28,
+   "maks": 40
+  },
+  "detik_sampai_hasil": {
+   "n": 30,
+   "median": 0.32,
+   "p95": 0.41,
+   "min": 0.27,
+   "maks": 0.43
+  },
+  "detik_server": {
+   "n": 30,
+   "median": 0.29,
+   "p95": 0.38,
+   "min": 0.25,
+   "maks": 0.39
+  },
+  "detik_per_irisan": {
+   "n": 30,
+   "median": 0.01,
+   "p95": 0.01,
+   "min": 0.01,
+   "maks": 0.01
+  },
+  "detik_sampai_semua_gradcam": {
+   "n": 15,
+   "median": 0.62,
+   "p95": 2.34,
+   "min": 0.37,
+   "maks": 2.47
+  },
+  "keputusan_pasien_beda": 0,
+  "rincian_detik": [
+   [
+    31,
+    0.32
+   ],
+   [
+    32,
+    0.32
+   ],
+   [
+    32,
+    0.29
+   ],
+   [
+    30,
+    0.34
+   ],
+   [
+    38,
+    0.38
+   ],
+   [
+    37,
+    0.32
+   ],
+   [
+    28,
+    0.3
+   ],
+   [
+    33,
+    0.32
+   ],
+   [
+    34,
+    0.36
+   ],
+   [
+    38,
+    0.37
+   ],
+   [
+    31,
+    0.33
+   ],
+   [
+    32,
+    0.3
+   ],
+   [
+    28,
+    0.28
+   ],
+   [
+    34,
+    0.33
+   ],
+   [
+    29,
+    0.27
+   ],
+   [
+    40,
+    0.42
+   ],
+   [
+    40,
+    0.38
+   ],
+   [
+    33,
+    0.31
+   ],
+   [
+    31,
+    0.31
+   ],
+   [
+    40,
+    0.43
+   ],
+   [
+    34,
+    0.35
+   ],
+   [
+    28,
+    0.29
+   ],
+   [
+    32,
+    0.3
+   ],
+   [
+    37,
+    0.38
+   ],
+   [
+    32,
+    0.32
+   ],
+   [
+    38,
+    0.35
+   ],
+   [
+    33,
+    0.31
+   ],
+   [
+    32,
+    0.3
+   ],
+   [
+    39,
+    0.4
+   ],
+   [
+    32,
+    0.3
+   ]
+  ],
+  "seri_beda_dari_evaluasi": 2
+ },
+ "selesai": "2026-12-29T11:35:55.873Z"
+}

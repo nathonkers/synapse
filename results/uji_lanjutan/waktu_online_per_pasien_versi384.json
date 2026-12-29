@@ -1,0 +1,123 @@
+{
+ "mode": "online-pasien",
+ "mulai": "2026-12-29T11:43:21.092Z",
+ "server": {
+  "status": "ok",
+  "backbone": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
+  "device": "cpu",
+  "max_batch": 50,
+  "models": {
+   "A": "no-CLAHE",
+   "B": "CLAHE (Platt-calibrated)"
+  },
+  "threshold_a": 0.5,
+  "threshold_b": 0.3107,
+  "blur_threshold": 255,
+  "contrast_threshold": 72.2,
+  "noise_threshold": 1.8532,
+  "patient_mode": {
+   "gate_contrast": 72.2,
+   "gate_blur": 255,
+   "min_positive": 3,
+   "min_slices": 20,
+   "max_slices": 60,
+   "min_tested_slices": 24,
+   "max_tested_slices": 55
+  },
+  "max_upload_mb": 10,
+  "allowed_formats": [
+   "BMP",
+   "JPEG",
+   "JPG",
+   "PNG",
+   "TIFF"
+  ]
+ },
+ "halaman": "https://synapseamq2026.com/",
+ "pemanasan_detik": 11.44,
+ "per_pasien_online": {
+  "seri": 10,
+  "berhasil": 10,
+  "gagal": [],
+  "irisan_per_seri": {
+   "n": 10,
+   "median": 32.5,
+   "p95": 38,
+   "min": 28,
+   "maks": 38
+  },
+  "detik_sampai_hasil": {
+   "n": 10,
+   "median": 8.85,
+   "p95": 11.07,
+   "min": 7.99,
+   "maks": 11.97
+  },
+  "detik_server": {
+   "n": 10,
+   "median": 8.82,
+   "p95": 11.04,
+   "min": 7.97,
+   "maks": 11.94
+  },
+  "detik_per_irisan": {
+   "n": 10,
+   "median": 0.28,
+   "p95": 0.31,
+   "min": 0.24,
+   "maks": 0.32
+  },
+  "detik_sampai_semua_gradcam": {
+   "n": 5,
+   "median": 24.57,
+   "p95": 37.72,
+   "min": 13.37,
+   "maks": 40.77
+  },
+  "keputusan_pasien_beda": 0,
+  "rincian_detik": [
+   [
+    31,
+    8.72
+   ],
+   [
+    32,
+    9.52
+   ],
+   [
+    32,
+    8.63
+   ],
+   [
+    30,
+    8.98
+   ],
+   [
+    38,
+    9.97
+   ],
+   [
+    37,
+    9.79
+   ],
+   [
+    28,
+    7.99
+   ],
+   [
+    33,
+    8.46
+   ],
+   [
+    34,
+    8.21
+   ],
+   [
+    38,
+    11.97
+   ]
+  ],
+  "seri_beda_dari_evaluasi": 1
+ },
+ "selesai": "2026-12-29T11:46:25.864Z"
+}
