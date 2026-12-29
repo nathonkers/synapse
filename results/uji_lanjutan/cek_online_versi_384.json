@@ -1,0 +1,119 @@
+{
+ "tanggal": "2026-12-29",
+ "halaman": "https://synapseamq2026.com/",
+ "citra": "2 seri pasien validasi RSNA, 512x512",
+ "seri_a": {
+  "irisan": 30,
+  "judul": "Terindikasi Perdarahan",
+  "irisan_positif": 8,
+  "gradcam_tampil": 8,
+  "bulk_kartu": [
+   30,
+   8,
+   22,
+   10
+  ],
+  "beda_bulk_vs_per_pasien": {
+   "kontras": 0,
+   "tajam": 0,
+   "jalur": 0,
+   "keputusan": 0
+  },
+  "beda_dari_evaluasi_tersimpan": {
+   "jalur": 0,
+   "keputusan": 0
+  }
+ },
+ "seri_b": {
+  "irisan": 36,
+  "judul": "Tidak Memenuhi Batas Indikasi",
+  "irisan_positif": 0,
+  "gradcam_tampil": 0,
+  "bulk_kartu": [
+   36,
+   0,
+   36,
+   7
+  ],
+  "beda_bulk_vs_per_pasien": {
+   "kontras": 0,
+   "tajam": 0,
+   "jalur": 0,
+   "keputusan": 0
+  },
+  "beda_dari_evaluasi_tersimpan": {
+   "jalur": 0,
+   "keputusan": 0
+  }
+ },
+ "tunggal": [
+  {
+   "gambar": "512x512 > 384x384 > 384x384 > 384x384 > 384x384",
+   "clahe": true,
+   "sama": {
+    "kontras": true,
+    "tajam": true,
+    "jalur": true,
+    "keputusan": true
+   },
+   "selisih_prob": 0
+  },
+  {
+   "gambar": "512x512 > 384x384 > 384x384 > 384x384 > 384x384",
+   "clahe": true,
+   "sama": {
+    "kontras": true,
+    "tajam": true,
+    "jalur": true,
+    "keputusan": true
+   },
+   "selisih_prob": 0
+  },
+  {
+   "gambar": "512x512 > 384x384 > 384x384 > 384x384 > 384x384",
+   "clahe": true,
+   "sama": {
+    "kontras": true,
+    "tajam": true,
+    "jalur": true,
+    "keputusan": true
+   },
+   "selisih_prob": 0
+  },
+  {
+   "gambar": "512x512 > 384x384 > - > 384x384 > 384x384",
+   "clahe": false,
+   "sama": {
+    "kontras": true,
+    "tajam": true,
+    "jalur": true,
+    "keputusan": true
+   },
+   "selisih_prob": 0
+  },
+  {
+   "gambar": "512x512 > 384x384 > - > 384x384 > 384x384",
+   "clahe": false,
+   "sama": {
+    "kontras": true,
+    "tajam": true,
+    "jalur": true,
+    "keputusan": true
+   },
+   "selisih_prob": 0
+  },
+  {
+   "gambar": "512x512 > 384x384 > - > 384x384 > 384x384",
+   "clahe": false,
+   "sama": {
+    "kontras": true,
+    "tajam": true,
+    "jalur": true,
+    "keputusan": true
+   },
+   "selisih_prob": 0
+  }
+ ],
+ "kalimat_rs": true,
+ "galat_js": []
+}

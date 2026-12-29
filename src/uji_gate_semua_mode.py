@@ -23,7 +23,7 @@ from patient_eval import baca_zip, dari_bytes
 
 # dicom_to_uint8 biasanya langsung mengecilkan ke 384; di sini ukuran asli dipertahankan
 build_subset.cv2 = SimpleNamespace(resize=lambda x, *a, **k: x, INTER_AREA=cv2.INTER_AREA)
-URL, N = sys.argv[1], int(sys.argv[2]); OUT = Path(f"results/uji_lanjutan/gate_semua_mode_{N}.json")
+URL, N = sys.argv[1], int(sys.argv[2]); OUT = Path(f"results/uji_lanjutan/gate_semua_mode_{N}{'_online' if URL.startswith('https') else ''}.json")
 kecil = lambda x: cv2.resize(x, (384, 384), interpolation=cv2.INTER_AREA)
 lap = lambda x: float(cv2.Laplacian(x, cv2.CV_64F).var())
 buka = lambda s: cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[1]), np.uint8), 0)

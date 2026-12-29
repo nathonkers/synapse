@@ -1,0 +1,54 @@
+{
+ "citra": 50,
+ "ukuran": "512x512",
+ "lewat_clahe": 25,
+ "beda_dari_per_pasien": {
+  "tunggal": {
+   "kontras": 0,
+   "ketajaman": 0,
+   "jalur": 0,
+   "keputusan": 0,
+   "selisih_probabilitas_maks": 0.0
+  },
+  "bulk": {
+   "kontras": 0,
+   "ketajaman": 0,
+   "jalur": 0,
+   "keputusan": 0,
+   "selisih_probabilitas_maks": 0.0
+  }
+ },
+ "jalur_gate_lama_beda": 0,
+ "citra_tampil_beda_dari_citra_model": 0,
+ "hasil": {
+  "tunggal": {
+   "TP": 16,
+   "TN": 26,
+   "FP": 4,
+   "FN": 4
+  },
+  "bulk": {
+   "TP": 16,
+   "TN": 26,
+   "FP": 4,
+   "FN": 4
+  },
+  "per_pasien": {
+   "TP": 16,
+   "TN": 26,
+   "FP": 4,
+   "FN": 4
+  }
+ },
+ "gradcam": {
+  "tampil": 50,
+  "keputusan_beda_dari_detect": 0,
+  "selisih_probabilitas_maks": 0.0,
+  "peta_beda_dari_mode_per_pasien": 0,
+  "ukuran_peta": [
+   "384x384"
+  ]
+ },
+ "citra_clahe_tampil_beda_dari_masukan_model_b": 0,
+ "kontras_sebelum_clahe_beda_dari_gate": 0
+}
